@@ -1,6 +1,6 @@
 # AlphaDrift
 
-AlphaDrift is a tool for population-based drift modelling in electrochemical sensors.
+AlphaDrift is a tool for population-based drift modelling in electrochemical sensors (part of https://www.mdpi.com/1424-8220/21/9/3298).
 
 ## Example
 
