@@ -1083,7 +1083,26 @@ $0.10$, detection criteria $3\nu$ or $10\nu$, two further seeds, and matched lev
 single-device robust covariance never detects gain loss; network isolation forest detects at most one gain-loss target; no
 network detector detects more targets than the better residual detector; network one-class SVM, LOF and the autoencoders
 detect nearly all faults with 28 calibration days or at matched level and none in the base setting. At $\nu=0.01$ no network
-detector meets the criterion within 47 days, because the threshold lies in the heavy tail of about 350 held-out residuals.
+detector meets the criterion within 47 days, because the threshold lies in the heavy tail of about 350 held-out residuals. Table~\ref{tab:robust} lists the network detectors.
+
+\begin{table}[t]\centering\small
+\caption{Robustness of Case Study B: Network Targets Detected (of 6) for Offset CO / Offset NO$_2$ / Gain Loss; Base: 21 Calibration Days, $\nu=0.05$, Criterion $5\nu$}\label{tab:robust}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Setting & max res. & SPE & AE & SVM & LOF & IF\\\midrule
+Base & 6/6/5 & 6/6/6 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0\\
+Cal.\ 14 d & 6/6/6 & 6/6/5 & 6/4/2 & 0/0/0 & 0/6/0 & 0/0/0\\
+Cal.\ 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/5 & 6/6/6 & 0/0/0\\
+$\nu=0.01$ & 1/0/0 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0\\
+$\nu=0.10$ & 6/6/5 & 6/6/5 & 6/6/0 & 6/2/0 & 6/1/0 & 0/0/0\\
+Criterion $3\nu$ & 6/6/6 & 6/6/6 & 0/1/2 & 0/0/0 & 0/0/0 & 0/0/0\\
+Criterion $10\nu$ & 6/6/4 & 6/6/3 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0\\
+Seeds 1, 2 & 6/6/5 & 6/6/6 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0\\
+Matched level & 6/6/6 & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/5 & 0/5/0\\
+Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
+\end{tabular}
+\end{table}
+
 
 \paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
 in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
