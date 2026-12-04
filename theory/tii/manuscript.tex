@@ -111,7 +111,12 @@ methods~\cite{chow1984,gertler1998} and the detectability analysis of PCA monito
 Multiplicative and drift faults have been assessed for the $T^2$ and $Q$ statistics through detection delays and fault
 detection rates~\cite{zhangjfi2017,zhangisa2017}, incipient sensor faults including gain degradation through windowed
 statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}. Low-cost
-sensor networks recalibrate on drift alarms~\cite{delia2024} or against neighbouring nodes~\cite{ahmad2024}. We add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
+sensor networks recalibrate on drift alarms~\cite{delia2024} or against neighbouring nodes~\cite{ahmad2024}. Monte Carlo
+simulations of electrochemical sensor populations found that robust covariance, LOF, one-class SVM and isolation forest miss drift on a
+sizeable share of devices, because aging and changes of the atmosphere are often indistinguishable and drift can
+move into the calibration envelope~\cite{tancev2021}; the present theory explains these observations
+(Corollaries~\ref{cor:square}--\ref{cor:baseline}, Theorems~\ref{thm:anderson}--\ref{thm:dip}) and shows that
+redundancy, not the number of sensors, removes them. We add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
 the operating envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any
 detector; (c) a region-level analysis that covers learned detectors; and (d) the interplay with operating-condition
 dynamics. Adaptive monitoring with recursive or moving-window models~\cite{li2000} and concept-drift

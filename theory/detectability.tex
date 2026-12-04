@@ -143,6 +143,14 @@ operating conditions, with the operating envelope as the deciding constraint; (b
 law-level formulation that applies to any detector, not only to $T^2$/$Q$; (c) the
 region-level analysis (Levels~1--2) that covers learned detectors; and (d) the interplay with
 operating-condition dynamics.
+Monte Carlo simulations of electrochemical sensor populations with laboratory calibration and aging
+found that robust covariance, LOF, one-class SVM and isolation forest detect drift on most devices but fail on a
+sizeable share, because aging and changes of the atmosphere are often indistinguishable, opposite trends mask each
+other, and drift can move into the calibration envelope~\cite{tancev2021}. Those observations follow from the present
+theory: the three-sensor, three-gas device is the square case of Corollary~\ref{cor:square}, drift into the envelope
+is Corollary~\ref{cor:baseline}, and the excess failure rate over a simple geometric estimate is explained by
+contraction blindness and the initial dip (Theorems~\ref{thm:anderson} and~\ref{thm:dip}). The theory also corrects
+one expectation: adding sensors helps only through redundancy $r=m-n$, not through their number.
 
 \paragraph{Case study.} A co-located network of low-cost electrochemical air-quality sensors (six devices,
 18 channels, three gases; real data from~\cite{zimmerman2018}): the latent conditions are gas concentrations, the
@@ -1581,6 +1589,9 @@ variables seen by a single transmitter (Level~0 by feedback); the closed-loop si
 non-asymptotic bound of Proposition~\ref{prop:finite} is valid but conservative. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
 
 \begin{thebibliography}{99}
+\bibitem{tancev2021} G.~Tancev, Relevance of drift components and unit-to-unit variability in the predictive
+  maintenance of low-cost electrochemical sensor systems in air quality monitoring, \emph{Sensors} \textbf{21}(9),
+  3298 (2021).
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
   improve sensor performance for lower-cost air quality monitoring, \emph{Atmos.\ Meas.\ Tech.}
   \textbf{11}, 291--313 (2018).
