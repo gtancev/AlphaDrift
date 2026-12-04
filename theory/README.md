@@ -32,6 +32,7 @@ within an operating envelope; instruments or assets degrade through gain (multip
 | `robust_synthetic.py` | P9 | `robust_synthetic.json` | synthetic |
 | `case_study.py`, `robustness.py` | gas-sensor network (A–D) | `case_study.json`, `robustness/` | `../Zimmerman/Zimmerman2018.csv` (in repo) |
 | `real_ageing.py` | real drift against the reference (E) | `real_ageing.json` | `../Zimmerman/Zimmerman2018.csv` |
+| `tep_closed/build.sh`, `tep_closed_study.py` | closed loop (Tennessee Eastman simulator) | `tep_closed.json` | plant source downloaded by `build.sh` |
 | `tep_study.py` | Tennessee Eastman | `tep/tep.json` | download (below) |
 | `care_study.py`, `care_summary.py` | wind turbines | `care/care.json`, `care/summary.json` | download (below) |
 | `care_regime.py` | turbine diagnosis | `care/regime.json`, `care/regime_drift.json` | download (below) |
@@ -47,6 +48,9 @@ experiments: `cd experiments && python make_figures.py`.
 - **Tennessee Eastman** (fault-free runs of Rieth et al., 2017): Harvard Dataverse, doi:10.7910/DVN/6C3JR1, files
   `TEP_FaultFree_Training.RData` and `TEP_FaultFree_Testing.RData`. Put them in `experiments/tep/data/` and run
   `python tep_study.py --convert` once (needs `pyreadr`).
+- **Closed-loop Tennessee Eastman simulator**: `experiments/tep_closed/build.sh` downloads the revised plant of Bathelt,
+  Ricker and Jelali (2015) from N. L. Ricker's archive (`temexd_mod.zip`) and compiles it with gcc; the plant code is
+  not redistributed. The decentralised Mode 1 control of Ricker (1996) is ported to Python in `tep_closed/tesim.py`.
 - **Wind turbines** (CARE to Compare, Gück et al., 2024): Zenodo, doi:10.5281/zenodo.10958774. Extract
   `Wind Farm A.zip` so that `experiments/care/data/datasets/*.csv`, `event_info.csv` and `feature_description.csv` exist.
 
