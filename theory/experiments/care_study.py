@@ -154,6 +154,10 @@ def _run(eid):
         res["lambda_star"] = lam
         res["pred_ellipsoid"] = (np.sqrt(lam) * r / V).tolist()
         res["c_per_variable"] = float(-thr["Per-variable limits"])
+        c = float(-thr["Robust covariance"])               # actual threshold of the fitted ellipsoid (squared distance)
+        lam_c = optimize.brentq(lambda l: stats.ncx2.sf(c, m, l) - 0.5, 1e-6, 1e6)
+        res["thr_robust_cov"], res["chi2_quantile"] = c, float(stats.chi2.isf(lvl, m))
+        res["pred_ellipsoid_thr"] = (np.sqrt(lam_c) * r / V).tolist()
     print(eid, "levels", {nm[:8]: round(v, 3) for nm, v in res["level"].items()}, flush=True)
     return res
 

@@ -28,8 +28,8 @@ for n in NAMES:
     out["level_interleaved"][n] = float(np.mean([D[e]["level"][n] for e in D]))
     out["level_ordered"][n] = float(np.median([D[e]["ordered_level"][n] for e in D]))
     out["null_max_smoothed"][n] = float(np.max([D[e]["null_max_smoothed"][n] for e in normal]))
-    a = [D[e]["event_rate"][n] for e in anom]
-    b = [D[e]["event_rate"][n] for e in normal]
+    a = [D[e]["event_rate"][n] for e in anom if "event_rate" in D[e]]
+    b = [D[e]["event_rate"][n] for e in normal if "event_rate" in D[e]]
     out["event"][n] = dict(anomaly_mean=float(np.mean(a)), normal_mean=float(np.mean(b)), auc=auc(a, b),
                            anomaly_above_max_normal=int(np.sum(np.array(a) > max(b))))
 
