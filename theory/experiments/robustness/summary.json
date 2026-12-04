@@ -1,0 +1,1505 @@
+{
+ "configs": {
+  "base": {
+   "cal_days": 21,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 0
+  },
+  "cal14": {
+   "cal_days": 14,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 0
+  },
+  "cal28": {
+   "cal_days": 28,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 0
+  },
+  "nu01": {
+   "cal_days": 21,
+   "nu": 0.01,
+   "crit": 0.05,
+   "seed": 0
+  },
+  "nu10": {
+   "cal_days": 21,
+   "nu": 0.1,
+   "crit": 0.5,
+   "seed": 0
+  },
+  "crit3": {
+   "cal_days": 21,
+   "nu": 0.05,
+   "crit": 0.15000000000000002,
+   "seed": 0
+  },
+  "crit10": {
+   "cal_days": 21,
+   "nu": 0.05,
+   "crit": 0.5,
+   "seed": 0
+  },
+  "seed1": {
+   "cal_days": 21,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 1
+  },
+  "seed2": {
+   "cal_days": 21,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 2
+  },
+  "oracle": {
+   "cal_days": 21,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 0
+  },
+  "oracle_cal28": {
+   "cal_days": 28,
+   "nu": 0.05,
+   "crit": 0.25,
+   "seed": 0
+  }
+ },
+ "detected": {
+  "base": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 3,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 2,
+    "Network: Robust covariance": 5,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 5
+   }
+  },
+  "cal14": {
+   "offset CO": {
+    "Single device: Robust covariance": 3,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 5,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 4,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 0,
+    "Network: Robust covariance": 5,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 2,
+    "Network: Autoencoder, weighted": 2,
+    "Network: PCA-SPE": 5,
+    "Network: max sensor residual": 6
+   }
+  },
+  "cal28": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 3,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 4,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 3,
+    "Network: Robust covariance": 5,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 5,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 5,
+    "Network: max sensor residual": 6
+   }
+  },
+  "nu01": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 0,
+    "Network: max sensor residual": 1
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 3,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 0,
+    "Network: max sensor residual": 0
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 2,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 0,
+    "Network: max sensor residual": 0
+   }
+  },
+  "nu10": {
+   "offset CO": {
+    "Single device: Robust covariance": 6,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 1,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 2,
+    "Network: LOF": 1,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 1,
+    "Single device: LOF": 0,
+    "Network: Robust covariance": 2,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 2,
+    "Network: PCA-SPE": 5,
+    "Network: max sensor residual": 5
+   }
+  },
+  "crit3": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 1,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 2,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 2,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   }
+  },
+  "crit10": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 0,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 3,
+    "Network: max sensor residual": 4
+   }
+  },
+  "seed1": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 3,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 2,
+    "Network: Robust covariance": 5,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 5
+   }
+  },
+  "seed2": {
+   "offset CO": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 3,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 3,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 0,
+    "Single device: LOF": 2,
+    "Network: Robust covariance": 5,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 0,
+    "Network: LOF": 0,
+    "Network: Autoencoder": 0,
+    "Network: Autoencoder, weighted": 0,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 5
+   }
+  },
+  "oracle": {
+   "offset CO": {
+    "Single device: Robust covariance": 6,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 3,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 4,
+    "Network: Isolation forest": 5,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 4,
+    "Network: Robust covariance": 5,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 5,
+    "Network: Autoencoder": 5,
+    "Network: Autoencoder, weighted": 5,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   }
+  },
+  "oracle_cal28": {
+   "offset CO": {
+    "Single device: Robust covariance": 1,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 6,
+    "Network: Isolation forest": 0,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 1,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 6,
+    "Network: Robust covariance": 0,
+    "Network: Isolation forest": 5,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 6,
+    "Network: max sensor residual": 6
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0,
+    "Single device: One-class SVM": 6,
+    "Single device: LOF": 5,
+    "Network: Robust covariance": 3,
+    "Network: Isolation forest": 1,
+    "Network: One-class SVM": 6,
+    "Network: LOF": 6,
+    "Network: Autoencoder": 6,
+    "Network: Autoencoder, weighted": 6,
+    "Network: PCA-SPE": 5,
+    "Network: max sensor residual": 6
+   }
+  }
+ },
+ "week6": {
+  "base": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.8065476190476191,
+    "Single device: LOF": 0.9427083333333333,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.06919642857142858,
+    "Network: PCA-SPE": 0.8154761904761905,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.058779761904761904,
+    "Single device: LOF": 0.26785714285714285,
+    "Network: Robust covariance": 0.010416666666666666,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.001488095238095238,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.009672619047619048,
+    "Network: PCA-SPE": 0.4665178571428572,
+    "Network: max sensor residual": 0.9732142857142856
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.000744047619047619,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.023809523809523808,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.005208333333333333,
+    "Network: Autoencoder, weighted": 0.00744047619047619,
+    "Network: PCA-SPE": 0.11309523809523808,
+    "Network: max sensor residual": 0.3519345238095238
+   }
+  },
+  "cal14": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.8177083333333334,
+    "Single device: LOF": 0.8601190476190477,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.001488095238095238,
+    "Network: One-class SVM": 0.002976190476190476,
+    "Network: LOF": 0.001488095238095238,
+    "Network: Autoencoder": 0.06622023809523811,
+    "Network: Autoencoder, weighted": 0.10416666666666667,
+    "Network: PCA-SPE": 0.9367559523809523,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.1361607142857143,
+    "Single device: LOF": 0.0625,
+    "Network: Robust covariance": 0.013392857142857142,
+    "Network: Isolation forest": 0.001488095238095238,
+    "Network: One-class SVM": 0.002976190476190476,
+    "Network: LOF": 0.002232142857142857,
+    "Network: Autoencoder": 0.05431547619047619,
+    "Network: Autoencoder, weighted": 0.03720238095238095,
+    "Network: PCA-SPE": 0.6532738095238095,
+    "Network: max sensor residual": 0.9985119047619048
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.037946428571428575,
+    "Network: Isolation forest": 0.001488095238095238,
+    "Network: One-class SVM": 0.002976190476190476,
+    "Network: LOF": 0.001488095238095238,
+    "Network: Autoencoder": 0.027529761904761904,
+    "Network: Autoencoder, weighted": 0.019345238095238096,
+    "Network: PCA-SPE": 0.21205357142857142,
+    "Network: max sensor residual": 0.6904761904761905
+   }
+  },
+  "cal28": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0013020833333333333,
+    "Single device: One-class SVM": 0.9466145833333334,
+    "Single device: LOF": 0.8776041666666667,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.044270833333333336,
+    "Network: One-class SVM": 0.4674479166666667,
+    "Network: LOF": 0.1640625,
+    "Network: Autoencoder": 0.9973958333333334,
+    "Network: Autoencoder, weighted": 1.0,
+    "Network: PCA-SPE": 0.9986979166666667,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.009114583333333332,
+    "Single device: One-class SVM": 0.5885416666666667,
+    "Single device: LOF": 0.19401041666666666,
+    "Network: Robust covariance": 0.04296875,
+    "Network: Isolation forest": 0.04296875,
+    "Network: One-class SVM": 0.26692708333333337,
+    "Network: LOF": 0.16796875,
+    "Network: Autoencoder": 0.98828125,
+    "Network: Autoencoder, weighted": 0.9947916666666666,
+    "Network: PCA-SPE": 0.9947916666666666,
+    "Network: max sensor residual": 1.0
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.26302083333333337,
+    "Single device: LOF": 0.07682291666666667,
+    "Network: Robust covariance": 0.10026041666666669,
+    "Network: Isolation forest": 0.044270833333333336,
+    "Network: One-class SVM": 0.11979166666666666,
+    "Network: LOF": 0.11197916666666666,
+    "Network: Autoencoder": 0.66015625,
+    "Network: Autoencoder, weighted": 0.7239583333333334,
+    "Network: PCA-SPE": 0.71875,
+    "Network: max sensor residual": 0.6536458333333333
+   }
+  },
+  "nu01": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.2857142857142857,
+    "Single device: LOF": 0.8742559523809523,
+    "Network: Robust covariance": 0.002976190476190476,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.001488095238095238,
+    "Network: Autoencoder, weighted": 0.001488095238095238,
+    "Network: PCA-SPE": 0.002976190476190476,
+    "Network: max sensor residual": 0.002976190476190476
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.01636904761904762,
+    "Network: Robust covariance": 0.001488095238095238,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.001488095238095238,
+    "Network: Autoencoder, weighted": 0.001488095238095238,
+    "Network: PCA-SPE": 0.002976190476190476,
+    "Network: max sensor residual": 0.002976190476190476
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.001488095238095238,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.001488095238095238,
+    "Network: Autoencoder, weighted": 0.002232142857142857,
+    "Network: PCA-SPE": 0.002976190476190476,
+    "Network: max sensor residual": 0.002976190476190476
+   }
+  },
+  "nu10": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.5446428571428572,
+    "Single device: One-class SVM": 0.9665178571428572,
+    "Single device: LOF": 0.9590773809523809,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.005208333333333333,
+    "Network: One-class SVM": 0.38467261904761907,
+    "Network: LOF": 0.3883928571428571,
+    "Network: Autoencoder": 0.6897321428571428,
+    "Network: Autoencoder, weighted": 0.8697916666666666,
+    "Network: PCA-SPE": 1.0,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.6785714285714286,
+    "Single device: LOF": 0.5081845238095238,
+    "Network: Robust covariance": 0.04910714285714286,
+    "Network: Isolation forest": 0.00744047619047619,
+    "Network: One-class SVM": 0.13095238095238093,
+    "Network: LOF": 0.07663690476190477,
+    "Network: Autoencoder": 0.24181547619047622,
+    "Network: Autoencoder, weighted": 0.2879464285714286,
+    "Network: PCA-SPE": 0.9761904761904762,
+    "Network: max sensor residual": 1.0
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.002976190476190476,
+    "Single device: LOF": 0.002976190476190476,
+    "Network: Robust covariance": 0.06473214285714285,
+    "Network: Isolation forest": 0.003720238095238095,
+    "Network: One-class SVM": 0.03422619047619048,
+    "Network: LOF": 0.01860119047619048,
+    "Network: Autoencoder": 0.07961309523809523,
+    "Network: Autoencoder, weighted": 0.08779761904761904,
+    "Network: PCA-SPE": 0.484375,
+    "Network: max sensor residual": 0.7671130952380951
+   }
+  },
+  "crit3": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.8065476190476191,
+    "Single device: LOF": 0.9427083333333333,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.06919642857142858,
+    "Network: PCA-SPE": 0.8154761904761905,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.058779761904761904,
+    "Single device: LOF": 0.26785714285714285,
+    "Network: Robust covariance": 0.010416666666666666,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.001488095238095238,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.009672619047619048,
+    "Network: PCA-SPE": 0.4665178571428572,
+    "Network: max sensor residual": 0.9732142857142856
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.000744047619047619,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.023809523809523808,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.005208333333333333,
+    "Network: Autoencoder, weighted": 0.00744047619047619,
+    "Network: PCA-SPE": 0.11309523809523808,
+    "Network: max sensor residual": 0.3519345238095238
+   }
+  },
+  "crit10": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.8065476190476191,
+    "Single device: LOF": 0.9427083333333333,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.06919642857142858,
+    "Network: PCA-SPE": 0.8154761904761905,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.058779761904761904,
+    "Single device: LOF": 0.26785714285714285,
+    "Network: Robust covariance": 0.010416666666666666,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.001488095238095238,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.009672619047619048,
+    "Network: PCA-SPE": 0.4665178571428572,
+    "Network: max sensor residual": 0.9732142857142856
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.000744047619047619,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.023809523809523808,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.005208333333333333,
+    "Network: Autoencoder, weighted": 0.00744047619047619,
+    "Network: PCA-SPE": 0.11309523809523808,
+    "Network: max sensor residual": 0.3519345238095238
+   }
+  },
+  "seed1": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.8065476190476191,
+    "Single device: LOF": 0.9427083333333333,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.010416666666666666,
+    "Network: Autoencoder, weighted": 0.029017857142857144,
+    "Network: PCA-SPE": 0.8154761904761905,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.058779761904761904,
+    "Single device: LOF": 0.26785714285714285,
+    "Network: Robust covariance": 0.009672619047619048,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.001488095238095238,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.00744047619047619,
+    "Network: Autoencoder, weighted": 0.009672619047619048,
+    "Network: PCA-SPE": 0.4665178571428572,
+    "Network: max sensor residual": 0.9732142857142856
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.000744047619047619,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.020833333333333332,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.005208333333333333,
+    "Network: Autoencoder, weighted": 0.005952380952380952,
+    "Network: PCA-SPE": 0.11309523809523808,
+    "Network: max sensor residual": 0.3519345238095238
+   }
+  },
+  "seed2": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.8065476190476191,
+    "Single device: LOF": 0.9427083333333333,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.012648809523809524,
+    "Network: Autoencoder, weighted": 0.07738095238095238,
+    "Network: PCA-SPE": 0.8154761904761905,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.058779761904761904,
+    "Single device: LOF": 0.26785714285714285,
+    "Network: Robust covariance": 0.010416666666666666,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.001488095238095238,
+    "Network: LOF": 0.002976190476190476,
+    "Network: Autoencoder": 0.006696428571428571,
+    "Network: Autoencoder, weighted": 0.008184523809523808,
+    "Network: PCA-SPE": 0.4665178571428572,
+    "Network: max sensor residual": 0.9732142857142856
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.000744047619047619,
+    "Single device: One-class SVM": 0.0,
+    "Single device: LOF": 0.0,
+    "Network: Robust covariance": 0.021577380952380952,
+    "Network: Isolation forest": 0.0,
+    "Network: One-class SVM": 0.0,
+    "Network: LOF": 0.0,
+    "Network: Autoencoder": 0.005952380952380952,
+    "Network: Autoencoder, weighted": 0.005952380952380952,
+    "Network: PCA-SPE": 0.11309523809523808,
+    "Network: max sensor residual": 0.3519345238095238
+   }
+  },
+  "oracle": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.8891369047619048,
+    "Single device: One-class SVM": 0.9717261904761905,
+    "Single device: LOF": 0.9657738095238095,
+    "Network: Robust covariance": 1.0,
+    "Network: Isolation forest": 0.03943452380952381,
+    "Network: One-class SVM": 0.5877976190476192,
+    "Network: LOF": 0.7016369047619047,
+    "Network: Autoencoder": 1.0,
+    "Network: Autoencoder, weighted": 1.0,
+    "Network: PCA-SPE": 1.0,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.06324404761904762,
+    "Single device: One-class SVM": 0.7738095238095237,
+    "Single device: LOF": 0.5944940476190477,
+    "Network: Robust covariance": 0.036458333333333336,
+    "Network: Isolation forest": 0.05580357142857144,
+    "Network: One-class SVM": 0.390625,
+    "Network: LOF": 0.27306547619047616,
+    "Network: Autoencoder": 0.961309523809524,
+    "Network: Autoencoder, weighted": 0.9538690476190477,
+    "Network: PCA-SPE": 0.9754464285714286,
+    "Network: max sensor residual": 0.9992559523809524
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.001488095238095238,
+    "Single device: One-class SVM": 0.08184523809523808,
+    "Single device: LOF": 0.02306547619047619,
+    "Network: Robust covariance": 0.05505952380952381,
+    "Network: Isolation forest": 0.02976190476190476,
+    "Network: One-class SVM": 0.19047619047619047,
+    "Network: LOF": 0.08184523809523811,
+    "Network: Autoencoder": 0.3802083333333333,
+    "Network: Autoencoder, weighted": 0.375,
+    "Network: PCA-SPE": 0.47916666666666674,
+    "Network: max sensor residual": 0.6287202380952381
+   }
+  },
+  "oracle_cal28": {
+   "offset CO": {
+    "Single device: Robust covariance": 0.0026041666666666665,
+    "Single device: One-class SVM": 0.9505208333333334,
+    "Single device: LOF": 0.8971354166666667,
+    "Network: Robust covariance": 0.9986979166666667,
+    "Network: Isolation forest": 0.053385416666666664,
+    "Network: One-class SVM": 0.5026041666666666,
+    "Network: LOF": 0.18098958333333331,
+    "Network: Autoencoder": 0.9895833333333334,
+    "Network: Autoencoder, weighted": 0.9973958333333334,
+    "Network: PCA-SPE": 0.9973958333333334,
+    "Network: max sensor residual": 1.0
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": 0.009114583333333332,
+    "Single device: One-class SVM": 0.6067708333333334,
+    "Single device: LOF": 0.22005208333333331,
+    "Network: Robust covariance": 0.02734375,
+    "Network: Isolation forest": 0.049479166666666664,
+    "Network: One-class SVM": 0.30078125,
+    "Network: LOF": 0.18229166666666669,
+    "Network: Autoencoder": 0.9622395833333334,
+    "Network: Autoencoder, weighted": 0.9830729166666667,
+    "Network: PCA-SPE": 0.9817708333333333,
+    "Network: max sensor residual": 0.9986979166666667
+   },
+   "gain loss": {
+    "Single device: Robust covariance": 0.0,
+    "Single device: One-class SVM": 0.33333333333333337,
+    "Single device: LOF": 0.10286458333333334,
+    "Network: Robust covariance": 0.04166666666666667,
+    "Network: Isolation forest": 0.0546875,
+    "Network: One-class SVM": 0.13671875,
+    "Network: LOF": 0.13671875,
+    "Network: Autoencoder": 0.4752604166666667,
+    "Network: Autoencoder, weighted": 0.53515625,
+    "Network: PCA-SPE": 0.5638020833333333,
+    "Network: max sensor residual": 0.6041666666666666
+   }
+  }
+ },
+ "dip": {
+  "base": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 6,
+   "Single device: LOF": 6
+  },
+  "cal14": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 6,
+   "Single device: LOF": 6
+  },
+  "cal28": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 4,
+   "Single device: One-class SVM": 0,
+   "Single device: LOF": 3
+  },
+  "nu01": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 3,
+   "Single device: One-class SVM": 0,
+   "Single device: LOF": 6
+  },
+  "nu10": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 5,
+   "Single device: LOF": 4
+  },
+  "crit3": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 6,
+   "Single device: LOF": 6
+  },
+  "crit10": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 6,
+   "Single device: LOF": 6
+  },
+  "seed1": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 6,
+   "Single device: LOF": 6
+  },
+  "seed2": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 6,
+   "Single device: One-class SVM": 6,
+   "Single device: LOF": 6
+  },
+  "oracle": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 5,
+   "Single device: One-class SVM": 4,
+   "Single device: LOF": 4
+  },
+  "oracle_cal28": {
+   "Single device: Robust covariance": 6,
+   "Single device: Isolation forest": 2,
+   "Single device: One-class SVM": 0,
+   "Single device: LOF": 3
+  }
+ },
+ "bootstrap": {
+  "base": {
+   "offset CO": {
+    "Single device: Robust covariance": {
+     "mean": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "Single device: One-class SVM": {
+     "mean": 0.7703373015873015,
+     "lo": 0.713045634920635,
+     "hi": 0.8149801587301587
+    },
+    "Single device: LOF": {
+     "mean": 0.9407242063492062,
+     "lo": 0.9365079365079364,
+     "hi": 0.9446924603174603
+    },
+    "Network: Robust covariance": {
+     "mean": 0.9985119047619048,
+     "lo": 0.996031746031746,
+     "hi": 1.0
+    },
+    "Network: Isolation forest": {
+     "mean": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "Network: One-class SVM": {
+     "mean": 0.000248015873015873,
+     "lo": 0.0,
+     "hi": 0.000744047619047619
+    },
+    "Network: LOF": {
+     "mean": 0.0034722222222222216,
+     "lo": 0.00248015873015873,
+     "hi": 0.004712301587301587
+    },
+    "Network: Autoencoder": {
+     "mean": 0.006944444444444444,
+     "lo": 0.006200396825396825,
+     "hi": 0.007936507936507936
+    },
+    "Network: Autoencoder, weighted": {
+     "mean": 0.24404761904761904,
+     "lo": 0.028025793650793652,
+     "hi": 0.5394345238095238
+    },
+    "Network: PCA-SPE": {
+     "mean": 0.8167162698412699,
+     "lo": 0.7524801587301587,
+     "hi": 0.876984126984127
+    },
+    "Network: max sensor residual": {
+     "mean": 0.9967757936507936,
+     "lo": 0.9928075396825397,
+     "hi": 1.0
+    }
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": {
+     "mean": 0.001488095238095238,
+     "lo": 0.001488095238095238,
+     "hi": 0.001488095238095238
+    },
+    "Single device: One-class SVM": {
+     "mean": 0.059275793650793655,
+     "lo": 0.035714285714285705,
+     "hi": 0.08159722222222222
+    },
+    "Single device: LOF": {
+     "mean": 0.28720238095238093,
+     "lo": 0.25545634920634913,
+     "hi": 0.33779761904761907
+    },
+    "Network: Robust covariance": {
+     "mean": 0.010416666666666666,
+     "lo": 0.009424603174603174,
+     "hi": 0.011408730158730158
+    },
+    "Network: Isolation forest": {
+     "mean": 0.000248015873015873,
+     "lo": 0.0,
+     "hi": 0.000744047619047619
+    },
+    "Network: One-class SVM": {
+     "mean": 0.001488095238095238,
+     "lo": 0.001488095238095238,
+     "hi": 0.001488095238095238
+    },
+    "Network: LOF": {
+     "mean": 0.0027281746031746026,
+     "lo": 0.001488095238095238,
+     "hi": 0.0037202380952380946
+    },
+    "Network: Autoencoder": {
+     "mean": 0.006696428571428571,
+     "lo": 0.005698164682539687,
+     "hi": 0.007688492063492064
+    },
+    "Network: Autoencoder, weighted": {
+     "mean": 0.009672619047619048,
+     "lo": 0.007688492063492063,
+     "hi": 0.01165674603174603
+    },
+    "Network: PCA-SPE": {
+     "mean": 0.44642857142857145,
+     "lo": 0.2896825396825397,
+     "hi": 0.6011904761904762
+    },
+    "Network: max sensor residual": {
+     "mean": 0.8856646825396827,
+     "lo": 0.7301587301587302,
+     "hi": 0.9890873015873017
+    }
+   },
+   "gain loss": {
+    "Single device: Robust covariance": {
+     "mean": 0.000744047619047619,
+     "lo": 0.000248015873015873,
+     "hi": 0.001240079365079365
+    },
+    "Single device: One-class SVM": {
+     "mean": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "Single device: LOF": {
+     "mean": 0.000496031746031746,
+     "lo": 0.0,
+     "hi": 0.001488095238095238
+    },
+    "Network: Robust covariance": {
+     "mean": 0.02405753968253968,
+     "lo": 0.01736111111111111,
+     "hi": 0.031994047619047616
+    },
+    "Network: Isolation forest": {
+     "mean": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "Network: One-class SVM": {
+     "mean": 0.000248015873015873,
+     "lo": 0.0,
+     "hi": 0.000744047619047619
+    },
+    "Network: LOF": {
+     "mean": 0.000248015873015873,
+     "lo": 0.0,
+     "hi": 0.000744047619047619
+    },
+    "Network: Autoencoder": {
+     "mean": 0.006696428571428571,
+     "lo": 0.004712301587301587,
+     "hi": 0.010168650793650794
+    },
+    "Network: Autoencoder, weighted": {
+     "mean": 0.011904761904761904,
+     "lo": 0.005952380952380952,
+     "hi": 0.02058531746031746
+    },
+    "Network: PCA-SPE": {
+     "mean": 0.15947420634920637,
+     "lo": 0.060515873015873016,
+     "hi": 0.263640873015873
+    },
+    "Network: max sensor residual": {
+     "mean": 0.3603670634920635,
+     "lo": 0.1413690476190476,
+     "hi": 0.585813492063492
+    }
+   }
+  },
+  "oracle": {
+   "offset CO": {
+    "Single device: Robust covariance": {
+     "mean": 0.8891369047619047,
+     "lo": 0.8492063492063493,
+     "hi": 0.9216269841269842
+    },
+    "Single device: One-class SVM": {
+     "mean": 0.9712301587301587,
+     "lo": 0.9689980158730159,
+     "hi": 0.9732142857142857
+    },
+    "Single device: LOF": {
+     "mean": 0.9640376984126985,
+     "lo": 0.9593253968253967,
+     "hi": 0.9682539682539684
+    },
+    "Network: Robust covariance": {
+     "mean": 0.9992559523809524,
+     "lo": 0.9977678571428572,
+     "hi": 1.0
+    },
+    "Network: Isolation forest": {
+     "mean": 0.03968253968253968,
+     "lo": 0.037946428571428575,
+     "hi": 0.0414186507936508
+    },
+    "Network: One-class SVM": {
+     "mean": 0.6001984126984127,
+     "lo": 0.5791170634920635,
+     "hi": 0.6292162698412698
+    },
+    "Network: LOF": {
+     "mean": 0.6932043650793651,
+     "lo": 0.6649305555555556,
+     "hi": 0.7140376984126985
+    },
+    "Network: Autoencoder": {
+     "mean": 0.9987599206349206,
+     "lo": 0.9962797619047619,
+     "hi": 1.0
+    },
+    "Network: Autoencoder, weighted": {
+     "mean": 0.9977678571428571,
+     "lo": 0.9952876984126983,
+     "hi": 1.0
+    },
+    "Network: PCA-SPE": {
+     "mean": 0.9987599206349206,
+     "lo": 0.9962797619047619,
+     "hi": 1.0
+    },
+    "Network: max sensor residual": {
+     "mean": 0.9990079365079366,
+     "lo": 0.9975198412698414,
+     "hi": 1.0
+    }
+   },
+   "offset NO2": {
+    "Single device: Robust covariance": {
+     "mean": 0.10912698412698413,
+     "lo": 0.034722222222222224,
+     "hi": 0.2130456349206349
+    },
+    "Single device: One-class SVM": {
+     "mean": 0.7619047619047619,
+     "lo": 0.7249503968253967,
+     "hi": 0.7943948412698413
+    },
+    "Single device: LOF": {
+     "mean": 0.5910218253968255,
+     "lo": 0.5597718253968255,
+     "hi": 0.6262400793650794
+    },
+    "Network: Robust covariance": {
+     "mean": 0.04092261904761905,
+     "lo": 0.031001984126984128,
+     "hi": 0.052083333333333336
+    },
+    "Network: Isolation forest": {
+     "mean": 0.05555555555555556,
+     "lo": 0.0496031746031746,
+     "hi": 0.06175595238095238
+    },
+    "Network: One-class SVM": {
+     "mean": 0.3864087301587302,
+     "lo": 0.3308531746031746,
+     "hi": 0.4382440476190476
+    },
+    "Network: LOF": {
+     "mean": 0.2941468253968254,
+     "lo": 0.23958333333333334,
+     "hi": 0.3589471726190467
+    },
+    "Network: Autoencoder": {
+     "mean": 0.9590773809523809,
+     "lo": 0.9407242063492062,
+     "hi": 0.9766865079365079
+    },
+    "Network: Autoencoder, weighted": {
+     "mean": 0.9285714285714285,
+     "lo": 0.8640873015873017,
+     "hi": 0.9717261904761904
+    },
+    "Network: PCA-SPE": {
+     "mean": 0.9689980158730159,
+     "lo": 0.9446924603174603,
+     "hi": 0.9868551587301587
+    },
+    "Network: max sensor residual": {
+     "mean": 0.9970238095238096,
+     "lo": 0.9933035714285713,
+     "hi": 0.9997519841269842
+    }
+   },
+   "gain loss": {
+    "Single device: Robust covariance": {
+     "mean": 0.001488095238095238,
+     "lo": 0.001488095238095238,
+     "hi": 0.001488095238095238
+    },
+    "Single device: One-class SVM": {
+     "mean": 0.07390873015873016,
+     "lo": 0.034964037698412706,
+     "hi": 0.1121031746031746
+    },
+    "Single device: LOF": {
+     "mean": 0.029513888888888885,
+     "lo": 0.009672619047619048,
+     "hi": 0.052083333333333336
+    },
+    "Network: Robust covariance": {
+     "mean": 0.06101190476190476,
+     "lo": 0.047371031746031744,
+     "hi": 0.07886904761904762
+    },
+    "Network: Isolation forest": {
+     "mean": 0.028769841269841268,
+     "lo": 0.023561507936507936,
+     "hi": 0.03273809523809523
+    },
+    "Network: One-class SVM": {
+     "mean": 0.19097222222222224,
+     "lo": 0.12326388888888888,
+     "hi": 0.2628968253968254
+    },
+    "Network: LOF": {
+     "mean": 0.10391865079365081,
+     "lo": 0.0625,
+     "hi": 0.14608134920634921
+    },
+    "Network: Autoencoder": {
+     "mean": 0.3911210317460317,
+     "lo": 0.23809523809523805,
+     "hi": 0.5339781746031746
+    },
+    "Network: Autoencoder, weighted": {
+     "mean": 0.4069940476190476,
+     "lo": 0.1996527777777778,
+     "hi": 0.6220238095238095
+    },
+    "Network: PCA-SPE": {
+     "mean": 0.4957837301587302,
+     "lo": 0.3107638888888889,
+     "hi": 0.6656746031746031
+    },
+    "Network: max sensor residual": {
+     "mean": 0.5416666666666666,
+     "lo": 0.2584325396825397,
+     "hi": 0.800843253968254
+    }
+   }
+  }
+ },
+ "baseline_rate": {
+  "base": {
+   "Robust covariance": 0.02380458375893769,
+   "Isolation forest": 0.010241104868913858,
+   "One-class SVM": 0.004865189819543752,
+   "LOF": 0.01226006554307116,
+   "PCA-SPE": 0.018689351378958118,
+   "max sensor residual": 0.02792230592441267,
+   "Autoencoder": 0.008160963568266939,
+   "Autoencoder, weighted": 0.011057733231188287
+  },
+  "cal14": {
+   "Robust covariance": 0.03992260622604023,
+   "Isolation forest": 0.025491837836224437,
+   "One-class SVM": 0.018633447999111194,
+   "LOF": 0.023952596935281404,
+   "PCA-SPE": 0.03480703316601914,
+   "max sensor residual": 0.07091992784856396,
+   "Autoencoder": 0.029748794475480757,
+   "Autoencoder, weighted": 0.026190517645927336
+  },
+  "cal28": {
+   "Robust covariance": 0.06448337382326147,
+   "Isolation forest": 0.04496912642980059,
+   "One-class SVM": 0.04349503998380404,
+   "LOF": 0.03718430509160846,
+   "PCA-SPE": 0.06591317441036544,
+   "max sensor residual": 0.057290085028849067,
+   "Autoencoder": 0.06582460269258023,
+   "Autoencoder, weighted": 0.07578892094341533
+  },
+  "nu01": {
+   "Robust covariance": 0.004024621212121212,
+   "Isolation forest": 0.0029526302349336055,
+   "One-class SVM": 0.0014204545454545455,
+   "LOF": 0.007376255532856656,
+   "PCA-SPE": 0.004024621212121211,
+   "max sensor residual": 0.00449810606060606,
+   "Autoencoder": 0.0037878787878787876,
+   "Autoencoder, weighted": 0.0037878787878787876
+  },
+  "nu10": {
+   "Robust covariance": 0.054698140108954726,
+   "Isolation forest": 0.024775493701055498,
+   "One-class SVM": 0.022408069458631257,
+   "LOF": 0.02785314521620701,
+   "PCA-SPE": 0.052330715866530486,
+   "max sensor residual": 0.0723793411644535,
+   "Autoencoder": 0.01925593718079673,
+   "Autoencoder, weighted": 0.02377266343207354
+  },
+  "crit3": {
+   "Robust covariance": 0.02380458375893769,
+   "Isolation forest": 0.010241104868913858,
+   "One-class SVM": 0.004865189819543752,
+   "LOF": 0.01226006554307116,
+   "PCA-SPE": 0.018689351378958118,
+   "max sensor residual": 0.02792230592441267,
+   "Autoencoder": 0.008160963568266939,
+   "Autoencoder, weighted": 0.011057733231188287
+  },
+  "crit10": {
+   "Robust covariance": 0.02380458375893769,
+   "Isolation forest": 0.010241104868913858,
+   "One-class SVM": 0.004865189819543752,
+   "LOF": 0.01226006554307116,
+   "PCA-SPE": 0.018689351378958118,
+   "max sensor residual": 0.02792230592441267,
+   "Autoencoder": 0.008160963568266939,
+   "Autoencoder, weighted": 0.011057733231188287
+  },
+  "seed1": {
+   "Robust covariance": 0.023331098910452843,
+   "Isolation forest": 0.008820650323459312,
+   "One-class SVM": 0.004865189819543752,
+   "LOF": 0.01226006554307116,
+   "PCA-SPE": 0.018689351378958118,
+   "max sensor residual": 0.02792230592441267,
+   "Autoencoder": 0.008067862614913176,
+   "Autoencoder, weighted": 0.010017662580864827
+  },
+  "seed2": {
+   "Robust covariance": 0.02380458375893769,
+   "Isolation forest": 0.006615487742594484,
+   "One-class SVM": 0.004865189819543752,
+   "LOF": 0.01226006554307116,
+   "PCA-SPE": 0.018689351378958118,
+   "max sensor residual": 0.02792230592441267,
+   "Autoencoder": 0.007594377766428326,
+   "Autoencoder, weighted": 0.008796710078311202
+  },
+  "oracle": {
+   "Robust covariance": 0.05063627851549201,
+   "Isolation forest": 0.050599038134150495,
+   "One-class SVM": 0.046630277494041535,
+   "LOF": 0.05043677647259108,
+   "PCA-SPE": 0.05067351889683351,
+   "max sensor residual": 0.05048731699012598,
+   "Autoencoder": 0.0506735188968335,
+   "Autoencoder, weighted": 0.0506735188968335
+  },
+  "oracle_cal28": {
+   "Robust covariance": 0.050644042919323826,
+   "Isolation forest": 0.05059975706043122,
+   "One-class SVM": 0.049970265209029266,
+   "LOF": 0.05015689847150522,
+   "PCA-SPE": 0.05068832877821641,
+   "max sensor residual": 0.05051118534264602,
+   "Autoencoder": 0.050511185342646016,
+   "Autoencoder, weighted": 0.050555471201538624
+  }
+ },
+ "dip_total": 24
+}

@@ -11,7 +11,8 @@ Parts
   C  Real drift relative to the network: bi-weekly gain and offset of every sensor against the consensus
      of the other devices.
 
-Usage: python case_study.py [--quick]
+Usage: python case_study.py [--quick] [--cal-days 21] [--nu 0.05] [--crit-mult 5] [--seed 0] [--tag NAME]
+With --tag, only the numbers are written (robustness/case_study_NAME.json); no figures.
 """
 import json
 import sys
@@ -28,14 +29,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_experiments import Learned, SPE, C, TEXT, save  # noqa: E402  (shared detectors and style)
 
 QUICK = "--quick" in sys.argv
+
+
+def _arg(name, default, cast):
+    return cast(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+
+TAG = _arg("--tag", None, str)
+SEED = _arg("--seed", 0, int)
+ORACLE = "--oracle" in sys.argv   # thresholds at level nu on the undegraded test data (matched realised level)
 OUT = Path(__file__).resolve().parent
 DATA = OUT.parents[1] / "Zimmerman" / "Zimmerman2018.csv"
 GAS = ["CO-B41", "NO2-B43F", "OX-B431"]
 GLAB = {"CO-B41": "CO", "NO2-B43F": "NO$_2$", "OX-B431": "OX"}
 DEV = [1, 4, 7, 8, 16, 17]
 START, END = "2016-10-30", "2017-01-08"
-CAL_DAYS = 21
-NU = 0.05
+CAL_DAYS = _arg("--cal-days", 21, int)
+NU = _arg("--nu", 0.05, float)
 
 d = pd.read_csv(DATA, index_col=0, parse_dates=True)
 cols = [f"Alphasense_{g}#{k}" for k in DEV for g in GAS]
@@ -72,14 +82,16 @@ def build(scope_cols):
     Yc = Xc[scope_cols].values
     nfit = int(len(Yc) * 2 / 3)
     Yf, Yh = Yc[:nfit], Yc[nfit:]
+    if ORACLE:
+        Yh = Xt[scope_cols].values
     mu, sd = Yf.mean(0), Yf.std(0)
     std = lambda Y: (Y - mu) / sd
     from sklearn.covariance import EllipticEnvelope
     from sklearn.ensemble import IsolationForest
     from sklearn.neighbors import LocalOutlierFactor
     from sklearn.svm import OneClassSVM
-    models = {"Robust covariance": EllipticEnvelope(random_state=0),
-              "Isolation forest": IsolationForest(n_estimators=200, random_state=0, n_jobs=-1),
+    models = {"Robust covariance": EllipticEnvelope(random_state=SEED),
+              "Isolation forest": IsolationForest(n_estimators=200, random_state=SEED, n_jobs=-1),
               "One-class SVM": OneClassSVM(kernel="rbf", gamma="scale", nu=NU),
               "LOF": LocalOutlierFactor(n_neighbors=50, novelty=True, n_jobs=-1)}
     dets = {}
@@ -95,7 +107,7 @@ def build(scope_cols):
         dets["max sensor residual"] = Scored(lambda Y: -np.abs(res(Y) / rsd).max(1), Yh)
         from sklearn.neural_network import MLPRegressor
         ae = MLPRegressor(hidden_layer_sizes=(32, 3, 32), activation="tanh", alpha=1e-4, max_iter=3000,
-                          tol=1e-6, n_iter_no_change=50, random_state=0).fit(std(Yf), std(Yf))
+                          tol=1e-6, n_iter_no_change=50, random_state=SEED).fit(std(Yf), std(Yf))
         dets["Autoencoder"] = Scored(lambda Y: -((ae.predict(std(Y)) - std(Y)) ** 2).sum(1), Yh)
         aw = 1.0 / (ae.predict(std(Yf)) - std(Yf)).std(0)   # residual-weighted reconstruction error
         dets["Autoencoder, weighted"] = Scored(lambda Y: -(((ae.predict(std(Y)) - std(Y)) * aw) ** 2).sum(1), Yh)
@@ -169,7 +181,7 @@ def delay(series, base):
 
 
 kinds = ["offset CO", "offset NO2", "gain loss"]
-CRIT = 0.25            # detection: first day whose alarm rate reaches 5 x nu (and the baseline does not)
+CRIT = _arg("--crit-mult", 5.0, float) * NU   # detection: first day with alarm rate >= 5 nu (baseline below)
 CURVES = {kd: {} for kd in kinds}      # daily alarm-rate curves per scenario, detector and target device
 BASE = {}
 for kd in kinds:
@@ -205,7 +217,8 @@ for kd in kinds:
     for n, lst in CURVES[kd].items():
         B[kd][n] = [delay(c, base_for(n, i)) for i, c in enumerate(lst)]
         POWER[kd][n] = dict(week4=float(np.median([window_rate(c, 21, 28) for c in lst])),
-                            week6=float(np.median([window_rate(c, 35, 42) for c in lst])))
+                            week6=float(np.median([window_rate(c, 35, 42) for c in lst])),
+                            week6_targets=[window_rate(c, 35, 42) for c in lst])
 results["B"] = {kd: {n: [None if not np.isfinite(x) else x for x in v] for n, v in dd.items()} for kd, dd in B.items()}
 results["B_power"] = POWER
 results["B_curves"] = CURVES
@@ -241,6 +254,13 @@ for g in GAS:
         C_res[f"{GLAB[g]} #{k}"] = traj
 results["C"] = C_res
 
+results["config"] = dict(cal_days=CAL_DAYS, nu=NU, crit=CRIT, seed=SEED)
+if TAG:
+    (OUT / "robustness").mkdir(exist_ok=True)
+    slim = {k: results[k] for k in ["config", "B", "B_power", "B_dip", "A_summary", "rows", "cal_rows", "test_rows"]}
+    with open(OUT / "robustness" / f"case_study_{TAG}.json", "w") as fh:
+        json.dump(slim, fh, indent=1, default=float)
+    sys.exit(0)
 with open(OUT / "case_study.json", "w") as fh:
     json.dump(results, fh, indent=1, default=float)
 

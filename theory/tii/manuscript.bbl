@@ -115,6 +115,38 @@ R.~Dunia and S.~J. Qin, ``Subspace approach to multidimensional fault
   identification and reconstruction,'' \emph{AIChE J.}, vol.~44, no.~8, pp.
   1813--1831, 1998.
 
+\bibitem{zhangjfi2017}
+K.~Zhang, S.~X. Ding, Y.~A.~W. Shardt, Z.~Chen, and K.~Peng, ``Assessment of
+  {$T^2$}- and {$Q$}-statistics for detecting additive and multiplicative
+  faults in multivariate statistical process monitoring,'' \emph{J. Franklin
+  Inst.}, vol. 354, no.~2, pp. 668--688, 2017.
+
+\bibitem{zhangisa2017}
+K.~Zhang, Y.~A.~W. Shardt, Z.~Chen, and K.~Peng, ``Using the expected detection
+  delay to assess the performance of different multivariate statistical process
+  monitoring methods for multiplicative and drift faults,'' \emph{ISA Trans.},
+  vol.~67, pp. 56--66, 2017.
+
+\bibitem{ji2021}
+H.~Ji, ``Statistics {M}ahalanobis distance for incipient sensor fault detection
+  and diagnosis,'' \emph{Chem. Eng. Sci.}, vol. 230, p. 116233, 2021.
+
+\bibitem{tian2026}
+H.~Tian, H.~Shi, L.~Wang, B.~Song, Y.~Tao, and Y.~Yang, ``A novel
+  self-supervised orthogonal decoupling autoencoder for industrial process
+  sensor fault detection and diagnosis,'' \emph{IEEE Trans. Ind. Informat.},
+  vol.~22, no.~6, pp. 4932--4943, 2026.
+
+\bibitem{delia2024}
+G.~D'Elia, M.~Ferro, P.~Sommella, S.~Ferlito, S.~{De Vito}, and G.~{Di
+  Francia}, ``Concept drift mitigation in low-cost air quality monitoring
+  networks,'' \emph{Sensors}, vol.~24, no.~9, p. 2786, 2024.
+
+\bibitem{ahmad2024}
+R.~Ahmad, ``Enhanced drift self-calibration of low-cost sensor networks based
+  on cluster and advanced statistical tools,'' \emph{Measurement}, vol. 236, p.
+  115158, 2024.
+
 \bibitem{li2000}
 W.~Li, H.~H. Yue, S.~Valle-Cervantes, and S.~J. Qin, ``Recursive {PCA} for
   adaptive process monitoring,'' \emph{J. Process Control}, vol.~10, no.~5, pp.

@@ -58,9 +58,9 @@ process scale; early gain loss \emph{lowers} the alarm rate for any distribution
 gain and offset drift can cancel; and learned detectors can lose the advantage of classical
 residual (SPE/$Q$) monitoring if their regions are thick off the manifold, while the ellipsoid is
 minimax-optimal against drift of unknown direction. Simulations and a real-data
-case study on a co-located sensor network confirm the predictions---including that a device cannot see its own
-gain loss while the network can, and that flexible learned detectors on raw redundant signals miss degradation that
-a per-sensor residual test catches---and expose two detector-specific effects: learned regions erode the boundary of a uniform
+case study on a co-located sensor network confirm the predictions---including that a device hardly sees its own
+gain loss while the network can, and that at matched false-alarm levels residual detectors respond far more strongly to
+injected drift than flexible learned detectors on raw redundant signals---and expose two detector-specific effects: learned regions erode the boundary of a uniform
 reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift.
 Electrochemical gas-sensor networks serve as a running case study.
 \end{abstract}
@@ -976,29 +976,46 @@ and median alarm rate in week 6 after onset.}
 \label{tab:caseB}
 \end{table}
 
+Table~\ref{tab:caseB} uses thresholds set on held-out calibration data, as in deployment. Their realised levels on the
+undegraded test data are only $0.005$--$0.028$ (network: one-class SVM $0.005$, autoencoder $0.008$, isolation forest
+$0.010$, PCA-SPE $0.019$, maximum residual $0.028$), so we also set every threshold at $\nu$ on the undegraded test data
+(\emph{matched level}), which isolates the shape of the regions. Week-6 median rates at matched level (offset CO / offset
+NO$_2$ / gain loss): single-device robust covariance $0.89/0.06/0.00$, one-class SVM $0.97/0.77/0.08$, LOF
+$0.97/0.59/0.02$; network robust covariance $1.0/0.04/0.06$, isolation forest $0.04/0.06/0.03$, one-class SVM
+$0.59/0.39/0.19$, LOF $0.70/0.27/0.08$, autoencoder $1.0/0.96/0.38$ (weighted $1.0/0.95/0.38$), PCA-SPE $1.0/0.98/0.48$,
+maximum residual $1.0/1.0/0.63$.
+
 The results line up with the theory:
 \begin{itemize}
-  \item \emph{A device cannot see its own gain loss} (Corollary~\ref{cor:separable}): no single-device detector
-        exceeds a $0.00$ median alarm rate in week 6. Only network detectors respond, because gain loss of one device is
-        heterogeneous within the network and leaves $\range(S)$.
+  \item \emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}): single-device robust covariance
+        stays at $0.00$ under both threshold settings, and the flexible single-device detectors reach at most $0.08$ at
+        matched level ($0.33$ for one-class SVM with 28 calibration days). They flag contraction beyond the cleanest air seen
+        in calibration, case (b) of the box-calibration discussion, and would flag genuinely cleaner air in the same way.
+        Network detectors respond clearly, because gain loss of one device is heterogeneous within the network.
   \item \emph{Initial dip} (Theorem~\ref{thm:dip}): during the first two weeks of gain loss, all four single-device
         detectors raise \emph{fewer} alarms than without degradation, on all six devices (24 of 24 cases; mean change
-        $-0.2$ to $-0.5$ percentage points).
-  \item \emph{Dilution and directional tests} (Proposition~\ref{prop:dim}, Theorem~\ref{thm:minimax}): an offset on one
-        channel is sparse in 18 dimensions. Global scores dilute it---network robust covariance catches the CO offset but
-        never the NO$_2$ offset, whose channel has larger residual noise---while the per-sensor maximum residual detects
-        all three degradations most reliably.
-  \item \emph{Learned detectors in high dimension} (Remark~\ref{rem:shape}): network isolation forest, one-class SVM and
-        LOF never detect any degradation; their regions are far thicker than the residual noise in the 15 directions
-        off the manifold. A tanh autoencoder responds to an injected offset as strongly as PCA, but its reconstruction error on
-        held-out calibration data is about 25\% above its fit error, which raises its threshold; with 700 calibration samples,
-        residual weighting recovers only three of six CO offsets. PCA-SPE (on autoscaled signals) trails the maximum per-sensor
-        residual, which is scaled by its own residual spread.
-  \item \emph{Envelope faces} (Corollary~\ref{cor:baseline}, Remark~\ref{rem:shape}(ii)): the CO sensor's raw signal falls
-        with concentration, so the injected offset looks like air cleaner than ever observed. Single-device LOF, whose
-        region follows the skewed data, flags it ($0.94$ in week 6); the symmetric ellipsoid of robust covariance does
-        not ($0.00$).
+        $-0.2$ to $-0.5$ percentage points). Robust covariance shows the dip on all six devices in every robustness setting
+        below; the other detectors less consistently.
+  \item \emph{Dilution} (Proposition~\ref{prop:dim}): an offset on one channel is sparse in 18 dimensions; network robust
+        covariance catches the CO offset but not the NO$_2$ offset, whose channel has larger residual noise, under both
+        threshold settings.
+  \item \emph{Thick regions and saturation} (Remark~\ref{rem:shape}, Proposition~\ref{prop:saturation}): at matched level the
+        residual detectors reach $0.95$--$1.0$ on the offsets against $0.27$--$0.70$ for network one-class SVM and LOF, with
+        non-overlapping 95\% bootstrap intervals over the six targets (NO$_2$ offset: PCA-SPE $[0.94,0.99]$, one-class SVM
+        $[0.33,0.44]$). Network isolation forest barely leaves its false-alarm level.
+  \item \emph{Residual metric} (Remark~\ref{rem:shape}): the residual detectors are statistically indistinguishable here (gain
+        loss: maximum residual $[0.26,0.80]$, PCA-SPE $[0.31,0.67]$, autoencoder $[0.24,0.53]$), and plain and weighted
+        autoencoders coincide; the metric effect of P5 needs channels with very different process-to-noise ratios.
+  \item \emph{Threshold transfer}: with held-out thresholds the lowest realised levels belong to the flexible detectors, and
+        this alone makes network one-class SVM, LOF and the autoencoders miss every fault in Table~\ref{tab:caseB}.
 \end{itemize}
+
+\paragraph{Robustness.} Rerunning part B (\texttt{experiments/robustness.py}) with 14 or 28 calibration days, $\nu=0.01$ or
+$0.10$, detection criteria $3\nu$ or $10\nu$, two further seeds, and matched levels (with 21 or 28 calibration days):
+single-device robust covariance never detects gain loss; network isolation forest detects at most one gain-loss target; no
+network detector detects more targets than the better residual detector; network one-class SVM, LOF and the autoencoders
+detect nearly all faults with 28 calibration days or at matched level and none in the base setting. At $\nu=0.01$ no network
+detector meets the criterion within 47 days, because the threshold lies in the heavy tail of about 350 held-out residuals.
 
 \paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
 in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
@@ -1060,13 +1077,14 @@ The theory and the case study translate into rules for engineers who deploy unsu
         region but change second moments (Theorems~\ref{thm:anderson}, Proposition~\ref{prop:cancel}); a windowed variance
         test catches them if process variability is stable.
   \item \emph{Size windows to the process memory and compare detectors at matched levels.} Windows must be long compared
-        with the integrated autocorrelation time of the alarm sequence (Proposition~\ref{prop:floor}); thresholds should be
-        set on held-out reference data.
+        with the integrated autocorrelation time of the alarm sequence (Proposition~\ref{prop:floor}). Check the realised
+        level: thresholds set on held-out reference data transferred unevenly to later data ($0.005$--$0.028$ against $0.05$)
+        and alone decided which detectors appeared blind in case study B.
   \item \emph{Cover the envelope faces in the reference period.} Whether gain loss and offset drift towards a face are seen,
         or produce nuisance alarms in idle or clean conditions, depends on whether the reference region includes the face
         (Proposition~\ref{prop:box}, Corollary~\ref{cor:baseline}).
   \item \emph{Scale residuals by their noise, not by signal variance.} Autoscaling before PCA or autoencoder training measures
-        drift on high-variance sensors on the process scale (Remark~\ref{rem:shape}; P5; case study B).
+        drift on high-variance sensors on the process scale (Remark~\ref{rem:shape}; P5); it matters when process-to-noise ratios differ widely between channels, which they do not in case study B.
 \end{enumerate}
 
 \clearpage
