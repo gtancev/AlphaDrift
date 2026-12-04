@@ -9,7 +9,21 @@ to the revised manuscript (`manuscript.tex`); new experiments are in `experiment
 New paragraph "Nonlinear response" (Sec. When Detection Is Reliable). A fixed projection is a global linearisation,
 and curvature leaks process variation of second order in its spread into the residual. With a local linearisation
 (nonlinear least-squares fit x̂, Jacobian J at x̂, residual y − h(x̂)), the residual lies to first order in σ in
-range(J)^⊥, and Theorem 6 holds with P⊥(x̂) = I − JJ⁺. Not implemented experimentally; stated as a first-order result.
+range(J)^⊥, and Theorem 6 holds with P⊥(x̂) = I − JJ⁺. This is stated as a first-order result; the proof is not
+written out.
+
+The turbines test it empirically (`experiments/care_regime.py`, Sec. X). The test points are split by whether ambient
+temperature, which is not monitored, lies within its calibration range. Medians over the 11 normal datasets:
+
+| Residual model | Level inside the range | Level outside the range |
+|---|---|---|
+| Linear | 0.077 | 0.28 |
+| Regime-wise (one linear model per power quintile) | 0.075 | 0.17 |
+| Nonlinear (each signal predicted from all others by gradient boosting) | 0.039 (IQR 0.021–0.072) | 0.46 |
+
+The nonlinear residual still detects 99.6 % of the injected drifts, with a median detection time of 15 days against 13
+for the linear model. Curvature is therefore curable by a local model; extrapolation beyond the calibrated envelope is
+not, by any model.
 
 ## 3.2 / Q2 Conditional guarantee; feedback control
 
@@ -61,7 +75,11 @@ Validation:
 | Tennessee Eastman, model refitted on N calibration samples, 5 draws each | N = 200 | observed/certified 0.79–0.96; level 0.03–0.07 | — |
 | | N = 10⁴ | observed/certified 0.89–1.03; level 0.050–0.054 | — |
 
-Calibration uncertainty is propagated into the certificate only to first order. This is now named as open in the
+The certified time itself needs no correction. It is computed with the same estimated projection and whitening as the
+test, so the drift term of the statistic is exactly κ̂vt. Estimation enters only the null law, through leakage that
+makes alarms earlier, not later. This explains why observed times sit at or below certified ones on Tennessee Eastman
+even for small N (new remark after Proposition 3). Calibration uncertainty in the level is still treated only to first
+order. This is now named as open in the
 conclusion.
 
 ## Q4 Changes of the calibration manifold
@@ -80,6 +98,8 @@ Added under "Hypotheses and practice":
 | Scale depending on the operating point (heteroscedastic) | Breaks part (i) unless the noise is whitened locally. |
 
 ## Prominence of the turbine false-alarm failure
+
+The conclusion and rule R8 now also report the diagnosis (see 3.1): within the calibrated temperature range a nonlinear residual model restores the level; beyond it no model can.
 
 The abstract now states "The guarantee requires stationary residual noise". The conclusion says that an unseen season
 broke the guarantee on the turbines and that it must be checked on time-ordered data. Section X reports the

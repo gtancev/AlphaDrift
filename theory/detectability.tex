@@ -870,7 +870,9 @@ along the weakest direction, 200 repetitions; \texttt{experiments/calibration\_u
 $0.082$, $0.060$, $0.053$ for $N=300$, $1000$, $3000$, $10^4$ against $0.170$, $0.080$, $0.059$, $0.053$ predicted. The
 factor $(1+\sigma^2/\gamma_k)^2$ diverges for directions barely excited during calibration: a later operating change
 along such a direction enters the residual. Estimation of the noise scale is absorbed by a threshold set on held-out
-residuals.
+residuals. The certified time itself needs no correction: it is computed with the same estimated projection and
+whitening as the test, so the drift term of the statistic is exactly $\hat\kappa vt$, and estimation enters only the null
+law, through leakage that makes alarms earlier, not later.
 
 \begin{remark}[Nonlinear response]
 A fixed $\Pperp$ is a global linearisation; curvature of $\mathcal M$ then leaks process variation of second order in its
@@ -1250,7 +1252,15 @@ measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $
         $1.03$ ($10$--$90\%$: $0.89$--$1.15$) for the 389 pairs certified above three days, the resolution of the smoothed
         daily rate (Fig.~\ref{fig:certify}b). The time-ordered level, however, is $0.10$ (range $0.01$--$0.27$, against 0.062 for unwhitened PCA-SPE, which weights the low-variance residual directions less): with an
         unseen season the residual relations of temperatures and power curves change, violating hypotheses (a) and (c)
-        of Theorem~\ref{thm:reliable}. The detection-time certificate survived; the false-alarm guarantee did not.
+        of Theorem~\ref{thm:reliable}. The detection-time certificate survived; the false-alarm guarantee did not. A diagnosis (\texttt{experiments/care\_regime.py}) separates two causes. Splitting the test points by whether
+        ambient temperature, which is not monitored, lies within its calibration range, the linear residual test alarms on
+        $0.077$ of the points inside and $0.28$ outside (medians over the normal datasets). Regime-wise linear models (one
+        per power quintile) give $0.075$ and $0.17$. A nonlinear residual (each signal predicted from all others by gradient
+        boosting, residual vector whitened) restores the level inside the range, $0.039$ (interquartile range
+        $0.021$--$0.072$), and still detects $99.6\%$ of the injected drifts, with a median time of 15 days against 13;
+        outside the range it alarms on $0.46$. On the failure datasets the level inside the range stays at $0.093$, possibly
+        from early fault signatures. Curvature, hypothesis (c), is curable by a local model; extrapolation beyond the
+        calibrated envelope is not, by any model (rule R8).
 \end{itemize}
 On the Tennessee Eastman process the same certificate ($r=7$) gives a realised level of $0.052$ and observed times of
 $0.90$--$0.98$ of the certified ones for all 12 sensors certified within the horizon; the other ten are certified beyond it

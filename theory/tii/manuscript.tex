@@ -450,7 +450,9 @@ The proof (Appendix) is first-order eigenvector perturbation. The level survives
 $\sqrt{N/r}$ calibration standard deviations; with $N=10^4$ and $r=7$, a shift of ten raises it from 0.050 to 0.053.
 The factor $(1+\sigma^2/\gamma_k)^2$ diverges for directions barely excited during calibration: a later operating change
 along such a direction enters the residual. Estimation of the noise scale is absorbed by a threshold set on held-out
-residuals.
+residuals. The certified time itself needs no correction: it is computed with the same estimated projection and
+whitening as the test, so the drift term of the statistic is exactly $\hat\kappa vt$, and estimation enters only the null
+law, through leakage that makes alarms earlier, not later.
 
 \emph{Nonlinear response:} A fixed $\Pperp$ is a global linearisation; curvature of $\mathcal M$ then leaks process
 variation of second order in its spread into the residual. A local linearisation removes that leak: with $\hat x$ the
@@ -657,7 +659,13 @@ is 0.052, and observed over certified time has median 1.03 (10--90\%: 0.89--1.15
 certified above three days, the resolution of the smoothed daily rate. The time-ordered level, however, is 0.10
 (range 0.01--0.27, against 0.062 for unwhitened PCA-SPE, which weights the low-variance residual directions less): with an unseen season the residual relations of temperatures and power curves change, which
 violates hypotheses (a) and (c). The certificate for the detection time survived; the false-alarm guarantee did not,
-which is why the level check on time-ordered data belongs to the certificate. Refitting the process model on $N$
+which is why the level check on time-ordered data belongs to the certificate. A diagnosis separates two causes. Splitting the test points by whether ambient temperature, which is not monitored,
+lies within its calibration range, the linear residual test alarms on 0.077 of the points inside and 0.28 outside
+(medians over the normal datasets). A nonlinear residual (each signal predicted from all others by gradient boosting,
+residual vector whitened) restores the level inside the range, 0.039 (interquartile range 0.021--0.072), and still
+detects 99.6\% of the injected drifts, with a median time of 15 days against 13; outside the range it alarms on 0.46.
+Curvature, hypothesis (c), is curable by a local model; extrapolation beyond the calibrated envelope is not, by any
+model, which is rule R8. Refitting the process model on $N$
 random calibration samples (five draws each) keeps the certificate near or above the observed time:
 observed over certified time is
 0.79--0.96 for $N=200$ and 0.89--1.03 for $N=10^4$, and the level spread shrinks from 0.03--0.07 to 0.050--0.054, the
@@ -703,7 +711,8 @@ binomial scatter of a threshold estimated from $N$ held-out samples.
         alone decided which detectors appeared blind (case B).
   \item[R8] \emph{Cover the envelope faces in the reference period}; otherwise drift towards a face is missed or idle
         conditions raise nuisance alarms (Corollary~\ref{cor:baseline}); an unseen season inflated the false-alarm rate
-        of flexible detectors on the turbines (Section~\ref{sec:more}).
+        of flexible detectors on the turbines, and of residual tests beyond the calibrated temperature range
+        (Section~\ref{sec:more}). Within the range, use a local or nonlinear residual model.
   \item[R9] \emph{Scale residuals by their noise, not by signal variance}: autoscaling before PCA or autoencoder training
         measures drift on high-variance sensors on the process scale (Section~\ref{sec:level2}; P5). It matters when
         process-to-noise ratios differ widely between channels, as in the Tennessee Eastman process; in case B they do not.
@@ -729,7 +738,8 @@ equally sharp: residual tests are the only pointwise detectors whose false-alarm
 operating conditions, and they detect every drift with an off-manifold component within a time that can be certified
 per sensor before deployment; on the process plant and the turbines certified and observed times agreed within
 about 10\%. The guarantee rests on stationary residual noise, which an unseen season broke on the turbines; it must be
-checked on time-ordered data. It tolerates operating changes of about $\sqrt{N/r}$ calibration standard deviations
+checked on time-ordered data. Within the calibrated temperature range a nonlinear residual model restored it; beyond
+that range no model can, because the reference never covered those conditions. It tolerates operating changes of about $\sqrt{N/r}$ calibration standard deviations
 with $N$ calibration samples, and strictly causal feedback, although the latter is shown only in theory. Explicit results assume a linear map and
 Gaussian i.i.d.\ noise; contraction blindness, the closed forms and the optimal shape use Gaussian conditions, while
 the initial dip does not. Open are an empirical test in closed loop (the process-plant and turbine studies injected drift in transmitters outside
