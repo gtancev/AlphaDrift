@@ -562,8 +562,12 @@ $\lambda_t\propto mt^2$ (all sensors).
 \bibliography{references}
 
 % TODO: insert the biography text from the author's most recent paper.
+\IfFileExists{photo.jpg}{%
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo.jpg}}]{Georgi Tancev}
 [Biography to be inserted.]
-\end{IEEEbiography}
+\end{IEEEbiography}}{%
+\begin{IEEEbiographynophoto}{Georgi Tancev}
+[Biography to be inserted.]
+\end{IEEEbiographynophoto}}
 
 \end{document}
