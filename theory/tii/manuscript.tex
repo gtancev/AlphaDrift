@@ -1,0 +1,564 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../experiments/figures/}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\range}{\operatorname{range}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\FAR}{\mathrm{FAR}}
+\newcommand{\Pperp}{P_{\perp}}
+\newcommand{\Pclass}{\mathcal{P}}
+\newcommand{\X}{\mathcal{X}}
+
+\begin{document}
+
+\title{When Does Unsupervised Anomaly Detection Fail Under Drift? A Region-Based Theory of Detectability for Industrial Monitoring}
+\author{Georgi~Tancev}
+\markboth{IEEE Transactions on Industrial Informatics}{Tancev: Detectability of Drift in Unsupervised Monitoring}
+\maketitle
+
+\begin{abstract}
+Unsupervised anomaly detectors trained on a reference period are the default tool for monitoring industrial
+instruments and assets. In deployment they face two kinds of change: gain and offset drift of the measurement
+chain, which should be detected, and changes in operating conditions, which should not. We develop an
+algorithm-independent theory of when detection is possible. A pointwise detector is identified with an acceptance
+region in signal space, and operating conditions are a latent process constrained by an operating envelope. This
+yields a three-level hierarchy: degradation that no method can detect because an admissible change of operating
+conditions reproduces the data exactly; degradation that changes the signal distribution but pushes no mass out of
+any symmetric convex region; and degradation that is detected at a time equal to the region's reach divided by the
+drift speed. Consequences include: gain loss that is uniform per latent variable is undetectable for any number of
+sensors; early gain loss lowers the alarm rate of level-set detectors for any distribution of operating
+conditions; redundant sensors make drift visible on the noise scale rather than the process scale; and flexible
+learned detectors lose this advantage when their regions are thick off the calibration manifold, while isolation
+forest scores saturate beyond the training range. Simulations and a case study on a co-located network of 18
+electrochemical sensors confirm the predictions: no single-device detector sees its own gain loss, the network
+does, and a per-sensor residual test detects injected drift that isolation forest, one-class SVM and local outlier
+factor miss. We condense the results into design rules for monitoring under drift.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Anomaly detection, concept drift, fault detection, industrial monitoring, sensor drift, statistical process monitoring.
+\end{IEEEkeywords}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+\IEEEPARstart{U}{nsupervised} anomaly detection is the standard way to monitor industrial assets and instruments
+when labelled faults are rare: a model of normal behaviour is fitted on a reference period and unusual samples
+are flagged. Multivariate statistical process monitoring (MSPM) uses principal component models with Hotelling's
+$T^2$ and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003}; machine-learning
+practice uses robust covariance~\cite{rousseeuw1999}, one-class support vector machines
+(SVMs)~\cite{scholkopf2001}, local outlier factor (LOF)~\cite{breunig2000} and isolation forests~\cite{liu2008}.
+
+In deployment two kinds of change occur at once. The measurement chain or asset degrades: sensitivities decay and
+offsets wander, i.e.\ \emph{multiplicative} and \emph{additive} faults~\cite{isermann2006}. Meanwhile the
+operating conditions---load, feed, speed, ambient conditions---move the data without any fault. In
+machine-learning terms the first is concept drift and the second covariate
+shift~\cite{quionero2009,gama2014}; the monitor sees only the signals. Simulation studies show alarm rates
+rising with accumulated drift, but they do not say when detection \emph{must} fail, or why.
+
+We ask three questions. (i) When is degradation detectable at all from the signals? (ii) When is it detectable by
+a pointwise detector that scores each sample separately? (iii) When it is detectable, how fast? The key
+observation is that a pointwise detector is an acceptance region $A$ in signal space; algorithms differ only in
+the shape of the region they return. Detectability then becomes a geometric question about how degradation,
+operating conditions and $A$ relate.
+
+\emph{Contributions:}
+\begin{enumerate}
+  \item A characterisation of degradation that is indistinguishable from a change of operating conditions, for
+        nonlinear and linear measurement models (Theorems~\ref{thm:level0nl}--\ref{thm:level0}), with corollaries
+        for non-redundant instruments, per-variable gain loss and offset drift.
+  \item Region blindness: contraction is invisible to every symmetric convex region (Theorem~\ref{thm:anderson});
+        gain and offset drift cancel along an explicit line (Proposition~\ref{prop:cancel}); and the onset of
+        gain loss \emph{lowers} the alarm rate of the ideal detector for every distribution of operating
+        conditions (Theorem~\ref{thm:dip}).
+  \item A time-to-failure identity $t^\ast=w_A^\alpha(u)/v$ in terms of the region's reach
+        (Theorem~\ref{thm:reach}), which for ellipsoids splits into the noise-scale ($Q$) and process-scale ($T^2$)
+        parts of MSPM; shape properties that set the reach, including score saturation of isolation forests
+        (Proposition~\ref{prop:saturation}); and the roles of dimension and operating-condition memory.
+  \item Validation by simulation and on real data from a co-located network of electrochemical gas sensors, and
+        design rules for monitoring under drift (Section~\ref{sec:rules}).
+\end{enumerate}
+
+\emph{Relation to existing work:} For additive faults in linear models, detectability of faults in the residual
+subspace irrespective of the process state is classical; it underlies parity-space
+methods~\cite{chow1984,gertler1998} and the detectability analysis of PCA monitoring~\cite{dunia1998,qin2003}. We
+add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
+the operating envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any
+detector; (c) a region-level analysis that covers learned detectors; and (d) the interplay with operating-condition
+dynamics. Minimum-volume sets~\cite{polonik1997,scott2006} provide the link between density-based detectors and
+regions.
+
+%======================================================================
+\section{Problem Formulation}\label{sec:model}
+%======================================================================
+\subsection{Measurement Model}
+Latent operating conditions $x_t\in\X\subseteq\R^n$ generate signals $y_t\in\R^m$ through a health-dependent map,
+\begin{equation}\label{eq:modelnl}
+  y_t=h_{\theta_t}(x_t)+\varepsilon_t,\qquad \varepsilon_t\overset{\text{iid}}{\sim}\mathcal N(0,\sigma^2I_m),
+\end{equation}
+with health state $\theta_t$, reference map $h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. The set $\X$ is the
+\emph{operating envelope} (non-negative flows and concentrations, rated load ranges) and $\mathcal M:=h(\X)$ the
+\emph{calibration manifold}. The explicit results use the linear (or linearised) model
+\begin{equation}\label{eq:model}
+  y_t=S_tx_t+z_t+\varepsilon_t,
+\end{equation}
+with gain matrix $S_t$ and offset $z_t$; $S:=S_0$ has full column rank. Degradation consists of gain drift
+$\Delta S_t:=S_t-S$ and offset drift $\delta_t:=z_t-z_0$. Where a drift law is needed we use
+$S_t=S\odot D^{t/T}$, $z_t=z_0+d\,t/T$ with entrywise gain factors $D$ and offset rates $d$ per period $T$. Let
+$\Pperp:=I-SS^+$ project onto $\range(S)^\perp$, of dimension $r:=m-n$ (the \emph{redundancy}). Operating changes
+move the noise-free signal \emph{within} $\mathcal M=S\X+z_0$; offset drift translates $\mathcal M$; gain drift
+deforms it.
+
+\subsection{Operating Conditions}
+The conditions form a process with marginals $P_t$: \emph{E0}, independent and stationary; \emph{E1}, stationary
+but temporally dependent (batches, shifts, weather), so a finite window visits only part of the distribution;
+\emph{E2}, distribution shift (new grade, season, site). Prior knowledge is a class $\Pclass$ of admissible laws:
+$\Pclass_{\rm all}$, $\Pclass_\X$ (supported in $\X$) or $\Pclass_{\rm stat}\subset\Pclass_\X$ (stationary).
+
+\subsection{Detectors as Regions}
+\begin{definition}
+A \emph{pointwise detector} is a measurable acceptance region $A\subset\R^m$; $y_t$ raises an alarm iff
+$y_t\notin A$. With $Q_t:=\Law(y_t)$, its level is $\nu=Q_0(A^c)$ and its alarm rate $\FAR(t):=Q_t(A^c)$. A
+\emph{general detector} is any function of the history $(y_1,\dots,y_t)$.
+\end{definition}
+Robust covariance returns an ellipsoid; the RBF one-class SVM a kernel level set; LOF a nearest-neighbour density
+level set; isolation forest a union of axis-aligned boxes; an autoencoder a tube around its learned manifold; PCA
+with $T^2$ and $Q$ limits the intersection of a slab around $\range(S)$ with an ellipsoidal cylinder.
+
+\begin{definition}[Detectability levels]\label{def:levels}
+For a class $\Pclass$ and a degradation path: \emph{Level~0}, some healthy scenario with conditions in $\Pclass$
+produces the same law of $(y_s)_{s\le t}$; \emph{Level~1}, not Level~0, but $\FAR(s)\le\nu$ for all $s\le t$;
+\emph{Level~2}, $\FAR$ exceeds $\nu$, and the quantity of interest is the time at which it exceeds $\alpha>\nu$.
+\end{definition}
+
+%======================================================================
+\section{Level 0: What No Method Can Detect}\label{sec:level0}
+%======================================================================
+\begin{assumption}\label{ass:ident}
+$h$ is continuous and injective on a closed domain $\mathcal D\supseteq\X$ on which $\Pclass$ is defined.
+\end{assumption}
+
+\begin{theorem}[Indistinguishability]\label{thm:level0nl}
+Under Assumption~\ref{ass:ident}, degradation $(h_s)_{s\le t}$ is Level~0 with respect to $\Pclass$ iff
+(a) $h_s(x_s)\in h(\mathcal D)$ a.s.\ for all $s\le t$ (\emph{manifold condition}), and (b) the law of the
+\emph{induced conditions} $x'_s:=h^{-1}(h_s(x_s))$ belongs to $\Pclass$ (\emph{admissibility}). Then the
+degraded scenario and the healthy one with conditions $(x'_s)$ give pathwise identical signals, so every general
+detector behaves identically in both.
+\end{theorem}
+The proof (Appendix) uses that Gaussian noise can be deconvolved. In machine-learning terms: in unsupervised
+monitoring, concept drift is observationally equivalent to covariate shift unless it moves data off the
+calibration manifold or implies inadmissible conditions.
+
+\begin{theorem}[Linear form]\label{thm:level0}
+For~\eqref{eq:model} with $\mathcal D=\R^n$, the induced conditions are
+$x'_s=x_s+S^+(\Delta S_sx_s+\delta_s)$, and the degradation is Level~0 iff (a) $\Pperp(\Delta S_sx_s+\delta_s)=0$
+a.s.\ (\emph{range condition}) and (b) the law of $(x'_s)$ is in $\Pclass$.
+\end{theorem}
+\begin{proof}
+$h(\R^n)=z_0+\range(S)$ and $h^{-1}(y)=S^+(y-z_0)$; apply Theorem~\ref{thm:level0nl}.
+\end{proof}
+Detectability is thus a property of the pair (degradation, prior knowledge), not of the detector.
+
+\begin{corollary}\label{cor:square}
+If $m=n$, every degradation is Level~0 for $\Pclass_{\rm all}$, and for $\Pclass_\X$ iff
+$S^{-1}(S_sx_s+\delta_s)\in\X$ a.s.: a non-redundant instrument detects degradation only through assumptions on
+the operating conditions.
+\end{corollary}
+
+\begin{corollary}[Per-variable gain loss]\label{cor:separable}
+If $S_s=S\Lambda_s$ with $\Lambda_s$ positive diagonal (all sensors responding to variable $j$ lose gain on it by
+the same factor) and $\delta_s=0$, then $x'_s=\Lambda_sx_s$. If $\X$ is a box containing $0$ and
+$\Lambda_s\preceq I$, the degradation is Level~0 \emph{for every number of sensors}. A dead instrument is
+indistinguishable from the process sitting at $x=0$. If instead $\X$ excludes $0$ (the process never idles), gain
+loss is detectable once $\lambda_{j,s}x_{j,s}$ leaves $\X$.
+\end{corollary}
+
+\begin{corollary}[Offset and common-mode drift]\label{cor:baseline}
+Pure offset drift gives $x'_s=x_s+S^+\delta_s$. For a box envelope it is Level~0 iff $\delta_s\in\range(S)$ and the
+shifted conditions remain in the box: offset drift is detectable only towards an envelope face that the process
+actually visits. If $\Delta S_s=(g_s-1)S$ for a scalar $g_s$ and $\delta_s\in\range(S)$, the range condition holds
+for every $m$: redundancy does not help against common-mode drift.
+\end{corollary}
+
+Exactly three things break Level~0: redundancy with \emph{heterogeneous} degradation, so that signals leave
+$\mathcal M$; envelope constraints that the induced conditions violate; and dynamic priors such as
+$\Pclass_{\rm stat}$, which are only as reliable as the stationarity of the process.
+
+%======================================================================
+\section{Level 1: What No Region Can Detect}\label{sec:level1}
+%======================================================================
+\begin{assumption}\label{ass:gauss}
+$x_t\sim\mathcal N(\mu_x,\Sigma_x)$ (E0), so $y\sim\mathcal N(\mu,\Sigma)$ at reference with $\mu=S\mu_x+z_0$,
+$\Sigma=S\Sigma_xS^\top+\sigma^2I$.
+\end{assumption}
+
+\begin{theorem}[Contraction blindness]\label{thm:anderson}
+Under Assumption~\ref{ass:gauss}, let $A$ be convex and symmetric about $\mu$. If the mean is preserved and the
+covariance contracts, $\Sigma_t:=S_t\Sigma_xS_t^\top+\sigma^2I\preceq\Sigma$, then $\FAR(t)\le\nu$.
+\end{theorem}
+\begin{proof}
+Anderson's theorem~\cite{anderson1955} applied to $A-\mu$.
+\end{proof}
+
+\begin{proposition}[Cancellation]\label{prop:cancel}
+The mean is preserved iff $\delta_t=-\Delta S_t\mu_x$. For a single-variable sensor $i$ under the drift law this
+is, to first order in $t/T$, the line $d_i=-s_i\mu_x\ln D_i$; on it the mean shift is
+$\tfrac12s_i\mu_x(\ln D_i)^2(t/T)^2+O((t/T)^3)$.
+\end{proposition}
+A decaying sensor is compensated by an offset drift of the opposite sign; near this line every symmetric convex
+region is blind, and the degradation shows only in second moments.
+
+The next result needs no Gaussian assumption.
+\begin{theorem}[Initial dip]\label{thm:dip}
+Let the conditions have any law (E0) with $\E\|Sx\|<\infty$, write $\eta=Sx+z_0$, and let $q_0$ be the reference
+density of $y$. Let $A=\{q_0\ge\lambda_\nu\}$ be the ideal level set of level $\nu$, with $\lambda_\nu$ a regular
+value. Under uniform gain loss $S_\varepsilon=(1-\varepsilon)S$ and offset drift $\delta_\varepsilon=\varepsilon
+b+o(\varepsilon)$,
+\begin{equation}\label{eq:dipgen}
+  \frac{d\FAR}{d\varepsilon}\Big|_{0}=-\frac{\lambda_\nu}{\sigma^2}\int_A\tr\Cov(\eta\mid y)\,dy<0,
+\end{equation}
+unless $\eta$ is a.s.\ constant. Offset drift has no first-order effect.
+\end{theorem}
+The proof (Appendix) combines the divergence theorem with Tweedie's formula. Uniform gain loss contracts the
+noise-free signal towards $z_0$, and to first order any contraction moves mass \emph{into} every density level set;
+translations move as much mass in as out. For Gaussian conditions and the ellipsoid
+$A=\{\|y-\mu\|^2_{\Sigma^{-1}}\le q\}$, $q=\chi^2_{m,1-\nu}$, the slope is $-2qf_m(q)\tr(K)/m$, with $f_m$ the
+$\chi^2_m$ density and $K=\Sigma^{-1/2}S\Sigma_xS^\top\Sigma^{-1/2}$ the process share of whitened variance.
+\emph{Degrading instruments first look healthier.} Level~1 degradation changes second moments and is detectable by a
+windowed variance test, provided process variability is known to be stable; without that prior it reverts to
+Level~0.
+
+%======================================================================
+\section{Level 2: How Fast a Region Detects}\label{sec:level2}
+%======================================================================
+\begin{definition}
+The \emph{reach} of $A$ in unit direction $u$ at $\alpha\in(\nu,1)$ is
+$w_A^\alpha(u):=\inf\{s\ge0:Q_0((A-su)^c)\ge\alpha\}$.
+\end{definition}
+
+\begin{theorem}[Time to failure]\label{thm:reach}
+Under E0, for any measurement model and law of conditions, if $\delta_t=vtu$ then $Q_t=Q_0(\cdot-vtu)$ and the first
+time with $\FAR(t)\ge\alpha$ is $t^\ast_\alpha=w_A^\alpha(u)/v$.
+\end{theorem}
+The algorithm enters the time to failure \emph{only} through its reach function.
+
+\begin{corollary}[Noise-scale and process-scale parts]\label{cor:split}
+Under Assumption~\ref{ass:gauss}, for the ellipsoid and $\delta_t=d\,t/T$,
+\begin{equation}\label{eq:split}
+  t^\ast_\alpha=\frac{\sqrt{\lambda^\ast}}{\|d\|_{\Sigma^{-1}}}T,\quad
+  \|d\|^2_{\Sigma^{-1}}=\underbrace{\frac{\|\Pperp d\|^2}{\sigma^2}}_{Q\text{ part}}
+  +\underbrace{\sum_k\frac{d_k^2}{\gamma_k+\sigma^2}}_{T^2\text{ part}},
+\end{equation}
+where $\lambda^\ast(m,\nu,\alpha)$ solves $\Prob(\chi^2_m(\lambda)>\chi^2_{m,1-\nu})=\alpha$, and $d_k,\gamma_k$ are the
+components of $SS^+d$ and the eigenvalues of $S\Sigma_xS^\top$ in its eigenbasis.
+\end{corollary}
+\begin{proof}
+$\FAR(t)=\Prob(\chi^2_m(\lambda_t)>q)$ with $\lambda_t=(t/T)^2\|d\|^2_{\Sigma^{-1}}$; $\Sigma$ is block diagonal on
+$\range(S)\oplus\range(S)^\perp$ with block $\sigma^2I$ on the latter.
+\end{proof}
+Drift leaving the manifold is measured against sensor noise, drift along it against process variability; the
+speed-up is $\sqrt{\gamma_k+\sigma^2}/\sigma$, about 60 for a CO sensor with 120\,nA process spread and 2\,nA noise.
+This is why SPE is the sensitive statistic for sensor faults~\cite{dunia1998,qin2003}. With unit-to-unit variability,
+the fleet distribution of failure times is the law of $\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$.
+
+\emph{Optimal shape:} Among all regions of level $\nu$ under $Q_0=\mathcal N(\mu,\Sigma)$, the ellipsoid maximises the
+worst-case and the direction-averaged alarm rate against additive drift of fixed Mahalanobis size. This is the
+maximin property of the $\chi^2$ test, which is also uniformly most powerful invariant~\cite{lehmann2005}. When the
+drift direction $u$ is known, the half-space $\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal (Neyman--Pearson), which
+motivates per-sensor directional tests.
+
+\emph{What sets the reach:} (i) \emph{Thickness off the manifold.} The speed-up of~\eqref{eq:split} requires a region
+thin in the normal directions of $\mathcal M$, as an ellipsoid or a $Q$ limit is. Kernel and nearest-neighbour level
+sets are no thinner than their bandwidth, and unions of axis-aligned boxes approximate an oblique thin manifold
+poorly. A learned detector can therefore be slower than PCA-SPE at detecting sensor drift although it models normal
+data more flexibly. (ii) \emph{Symmetry.} Symmetric regions cannot exploit skewness or envelope faces. (iii)
+\emph{Extent.} A region covering the whole envelope has the largest reach. (iv) \emph{Bounded scores}:
+\begin{proposition}[Saturation of isolation forests]\label{prop:saturation}
+For a tree ensemble whose split thresholds on coordinate $j$ lie within the training range of the node, let $M_j$ be
+the training maximum of coordinate $j$. The anomaly score does not depend on $y_j$ on $\{y_j\ge M_j\}$. Hence under
+$\delta_t=vt\,e_j$ the alarm rate converges to a limit $\alpha_{\rm sat}$, and $w_A^\alpha(e_j)=\infty$ for
+$\alpha>\alpha_{\rm sat}$.
+\end{proposition}
+\begin{proof}
+Every threshold on $j$ is at most $M_j$, so a point with $y_j\ge M_j$ always goes to the upper child; its path length
+in every tree does not depend on $y_j$.
+\end{proof}
+Axis-parallel artefacts of isolation forests are known~\cite{hariri2021}; the proposition makes their consequence for
+drift exact.
+
+\emph{Box calibration:} If reference conditions are uniform on a box $B\ni0$, $m=n$ and $A$ maps exactly onto $B$,
+per-variable gain loss is never flagged, because $\Lambda x\in B$ for $x\in B$, $0\preceq\Lambda\preceq I$. Learned
+regions of level $\nu>0$, however, erode the boundary of $B$, thickest at the corners; they then flag gain loss once
+$\Lambda_tx_t$ reaches the eroded corner near $0$---at the price of nuisance alarms whenever a healthy process operates
+there (Corollary~\ref{cor:separable}).
+
+%======================================================================
+\section{Operating Dynamics and Dimension}\label{sec:env}
+%======================================================================
+\emph{Noise floor (E1):} Without degradation the alarm indicators form a stationary sequence with mean $\nu$ and
+autocorrelation $\rho_k$, so the windowed rate $\widehat\FAR_W$ satisfies
+\begin{equation}\label{eq:floor}
+  \operatorname{Var}\widehat\FAR_W\approx\frac{\nu(1-\nu)}{W}\,2\tau_{\rm int},\qquad\tau_{\rm int}=\tfrac12+\sum_{k\ge1}\rho_k,
+\end{equation}
+for $W\gg\tau_{\rm int}$. Degradation is distinguishable once $\FAR(t)-\nu$ exceeds a multiple of this floor. For
+residual-based detection the residual $\Pperp(y_t-z_0)$ is $\mathcal N(0,\sigma^2\Pperp)$ whatever the process
+does~\cite{chow1984,gertler1998}, so $\rho_k=0$.
+
+\emph{Regime changes (E2):} In the Gaussian case the mean shift splits into $\delta_t+\Delta S_t\mu_{x,t}$
+(degradation) and $S(\mu_{x,t}-\mu_{x,0})\in\range(S)$ (operating regime). With $m=n$ the two are inseparable; separation
+needs redundancy, references, logged conditions or a dynamic prior.
+
+\emph{Excitation:} With known conditions and constant degradation over a window, $(\Delta S,\delta)$ is identifiable
+iff the conditions in the window affinely span $\R^n$. Low-load or clean periods expose offset drift; high-load periods
+expose gain drift.
+
+\emph{Dimension:} Redundancy decides which degradation leaves Level~0; for an isotropic drift direction
+$\E\|\Pperp d\|^2/\|d\|^2=r/m$, and heterogeneous per-sensor gain changes generically leave $\range(S)$. For scale, a
+Berry--Esseen argument (Appendix) gives
+\begin{equation}\label{eq:lamstar}
+  \lambda^\ast(m,\nu,\alpha)=(z_{1-\nu}-z_{1-\alpha})\sqrt{2m}+O(1).
+\end{equation}
+Thus if one sensor drifts at fixed Mahalanobis speed, $t^\ast\propto m^{1/4}$ (dilution); if all $m$ whitened
+coordinates drift, $t^\ast\propto m^{-1/4}$ (accumulation). Global quadratic scores suit fleet-wide ageing; max-type
+or higher-criticism statistics~\cite{donoho2004} suit sparse drift. Learned regions add estimation error that grows
+with $m/N$.
+
+Table~\ref{tab:synth} summarises detectability by degradation type.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Detectability by Degradation Type (Envelope Prior $\Pclass_\X$)}\label{tab:synth}
+\begin{tabular}{@{}>{\raggedright}p{3.0cm}>{\raggedright}p{1.95cm}>{\raggedright\arraybackslash}p{2.35cm}@{}}
+\toprule
+Degradation & $m=n$ & $m>n$\\\midrule
+Per-variable gain loss, dead instrument & 0 & 0\\
+Common-mode drift & 0 & 0\\
+Heterogeneous gain drift & 0 if $x'\in\X$ & 2 (noise scale)\\
+Offset drift in $\range(S)$, away from faces & 0 & 0\\
+Offset drift towards a visited face & 2 & 2\\
+Offset drift off $\range(S)$ & --- & 2 (noise scale)\\
+Onset of gain loss; cancellation & 1$^\ast$ & 1$^\ast$ on manifold\\\bottomrule
+\end{tabular}\\[2pt]
+\raggedright\footnotesize Numbers are detectability levels. $^\ast$Level 1 requires $\Pclass_{\rm stat}$; otherwise Level 0.
+\end{table}
+
+%======================================================================
+\section{Synthetic Validation}\label{sec:validation}
+%======================================================================
+We test seven predictions (P1--P7) by simulation; code and data are available in the accompanying repository.
+Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3
+cross-sensitive), Gaussian conditions with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$, correlation
+$0.3$ between variables 2 and 3, $\sigma=2$, $\nu=0.05$, and $N=3000$ reference samples. Learned detectors are fitted on
+standardised signals: robust covariance (minimum covariance determinant), isolation forest (200 trees), RBF one-class
+SVM and LOF ($k=50$). P5 adds a second co-located device with gains perturbed by up to $\pm20\%$ ($m=6$). P6 uses AR(1)
+operating conditions (coefficient 0.97). P7 uses two log-normal variables (coefficients of variation 0.8 and 0.6) with
+the condition law uniform over 3000 draws, which makes $q_0$ and $\Cov(\eta\mid y)$ exact. Table~\ref{tab:valid} and
+Fig.~\ref{fig:synth} report the results.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Synthetic Validation: Theory Versus Simulation}\label{tab:valid}
+\begin{tabular}{@{}>{\raggedright}p{2.3cm}>{\raggedright}p{2.75cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
+\toprule
+Prediction & Theory & Simulation\\\midrule
+P1 dip, Gaussian (Thm.~\ref{thm:dip}) & slope $-0.29$; $\FAR(0.01)=0.0471$ & $0.0474$; all 4 detectors dip\\
+P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\
+P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (IF)\\
+P4 box calibration & no alarms for gain loss on exact box & eroded corners: 88--100\% flagged near 0\\
+P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; SPE 0.31; SVM 9.3; LOF 7.3; IF saturates at 18\%\\
+P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; iid formula $2.6\times$ low\\
+P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+  \includegraphics[width=0.33\textwidth]{p1_dip.pdf}\hfill
+  \includegraphics[width=0.30\textwidth]{p3_failure_times.pdf}\hfill
+  \includegraphics[width=0.33\textwidth]{p7_dip_nongaussian.pdf}\\[2pt]
+  \includegraphics[width=0.82\textwidth]{p5_redundancy.pdf}
+  \caption{Synthetic validation. Top left (P1): alarm rate under uniform gain loss; dotted, the first-order slope.
+  Top centre (P3): simulated versus predicted time to 50\% alarms for a fleet with random offset drift. Top right
+  (P7): ideal level-set detector with log-normal operating conditions. Bottom (P5): time to 50\% alarms for one device
+  and two co-located devices; one-class SVM and LOF lose most of the redundancy advantage and isolation forest
+  saturates.}
+  \label{fig:synth}
+\end{figure*}
+
+The dip persists: at $\varepsilon=0.6$ the alarm rates lie between $0.003$ and $0.015$, because the dead-array point lies
+inside the ellipsoid (squared Mahalanobis distance $5.48<\chi^2_{3,0.95}$). For P5 with drift on sensor 2, where process
+spread and noise are comparable, all detectors need 1.2--1.4 periods (theory 1.42 single, 1.35 joint): little speed-up,
+as~\eqref{eq:split} predicts. P4 exposes a detector-specific effect: on uniform test points the learned regions flag
+none of the interior, 36--42\% of points near two faces and 78--94\% near three faces, i.e.\ the boundary erosion
+described in Section~\ref{sec:level2}.
+
+%======================================================================
+\section{Case Study: A Co-Located Sensor Network}\label{sec:case}
+%======================================================================
+\emph{Data:} We use raw signals from the low-cost air-quality network of~\cite{zimmerman2018}. Six devices each carry
+electrochemical CO, NO$_2$ and oxidising-gas (OX) sensors and were operated side by side from 30 Oct.\ 2016 to 8 Jan.\
+2017 (15-min samples, 5279 complete samples). Median correlation between devices is 0.97 for CO and OX and 0.91 for
+NO$_2$; with $m=18$ channels and $n=3$ gases, three principal components explain 96.8\% of the variance. The first 21
+days serve for calibration: detectors are fitted on two thirds and thresholded at $\nu=0.05$ on the remaining third,
+so all operate at the same nominal level. The remaining 47 days are the test period; they include five days with
+reference CO above 450\,ppb, about twice the usual level (an E2 shift).
+
+\emph{Detectors:} Single-device detectors use one device's three channels, network detectors all 18. Besides the
+four learned detectors, the network has two residual detectors from a three-component PCA model: PCA-SPE and the
+maximum standardised per-sensor residual, the directional statistic suggested by~\eqref{eq:lamstar} and the
+half-space optimality of Section~\ref{sec:level2}.
+
+\emph{A. Nuisance alarms (Fig.~\ref{fig:case}a):} Without injected degradation every detector stays below its nominal
+level (daily rate 0.005--0.028). On the five high-CO days single-device robust covariance raises 13.8\% alarms
+against 0.5\% otherwise; network detectors halve this (7--9\%) but are not immune, because sensors respond
+nonlinearly at high concentrations and extreme episodes leave the linear subspace.
+
+\emph{B. Injected degradation (Fig.~\ref{fig:case}b, Table~\ref{tab:caseB}):} Each device in turn is degraded by an
+offset drift of 0.25 calibration standard deviations per week on its CO or its NO$_2$ channel, or by uniform gain loss
+of 5\% per week about its clean-air signal. Detection is the first day with alarm rate $\ge5\nu$ on which the
+undegraded baseline stays below that level.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Injected Degradation: Targets Detected (of 6) Within 47 Days and Median Alarm Rate in Week 6}\label{tab:caseB}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & \multicolumn{2}{c}{Offset CO} & \multicolumn{2}{c}{Offset NO$_2$} & \multicolumn{2}{c}{Gain loss}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Detector & det. & wk 6 & det. & wk 6 & det. & wk 6\\\midrule
+Device: robust cov. & 0 & 0.00 & 0 & 0.00 & 0 & 0.00\\
+Device: isol.\ forest & 0 & 0.00 & 0 & 0.00 & 0 & 0.00\\
+Device: one-class SVM & 6 & 0.81 & 3 & 0.06 & 0 & 0.00\\
+Device: LOF & 6 & 0.94 & 6 & 0.27 & 2 & 0.00\\\midrule
+Network: robust cov. & 6 & 1.00 & 0 & 0.01 & 5 & 0.02\\
+Network: isol./SVM/LOF & 0 & 0.00 & 0 & 0.00 & 0 & 0.00\\
+Network: PCA-SPE & 6 & 0.82 & 6 & 0.47 & 6 & 0.11\\
+Network: max residual & 6 & \textbf{1.00} & 6 & \textbf{0.97} & 5 & \textbf{0.35}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+  \begin{minipage}[b]{0.47\textwidth}\centering
+  \includegraphics[width=\textwidth]{case_A_nuisance.pdf}\\(a)
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.51\textwidth}\centering
+  \includegraphics[width=\textwidth]{case_B_curves.pdf}\\(b)
+  \end{minipage}\\[4pt]
+  \includegraphics[width=0.7\textwidth]{case_C_real_drift.pdf}\\(c)
+  \caption{Case study. (a) Daily alarm rates on unmodified data, with reference CO; the high-CO days are an operating
+  shift. (b) Mean daily alarm rate over the six target devices after onset of injected degradation. (c) Gain of every
+  sensor relative to the consensus of the other devices, in two-week blocks.}
+  \label{fig:case}
+\end{figure*}
+
+The results line up with the theory. \emph{A device cannot see its own gain loss} (Corollary~\ref{cor:separable}): every
+single-device detector has a median week-6 rate of 0.00; only network detectors respond, because gain loss of one
+device is heterogeneous within the network. \emph{Initial dip} (Theorem~\ref{thm:dip}): in the first two weeks of gain
+loss all four single-device detectors raise \emph{fewer} alarms than without degradation, in 24 of 24 cases (mean
+change $-0.2$ to $-0.5$ percentage points). \emph{Dilution} (Section~\ref{sec:env}): an offset on one channel is sparse
+in 18 dimensions; network robust covariance catches the CO offset but never the NO$_2$ offset, whose channel has larger
+residual noise, while the per-sensor maximum residual detects all three degradations most reliably. \emph{Thick regions}
+(Section~\ref{sec:level2}): network isolation forest, one-class SVM and LOF never detect any degradation; their regions
+are far thicker than the residual noise in the 15 directions off the manifold. \emph{Envelope faces}
+(Corollary~\ref{cor:baseline}): the CO signal falls with concentration, so the injected CO offset looks like air
+cleaner than ever observed; single-device LOF, whose region follows the skewed data, flags it, while the symmetric
+ellipsoid does not.
+
+\emph{C. Real drift (Fig.~\ref{fig:case}c):} Regressing each sensor on the consensus of the other five devices in
+two-week blocks reveals monotone relative drift over eight weeks: the OX sensor of device 8 gains 13\%, the OX sensor of
+device 1 loses 9\%, and the CO sensor of device 16 loses 10\%. This drift is heterogeneous, the kind redundancy can
+see. Part of it may be temperature-dependent response rather than ageing; without a reference the network cannot tell
+the two apart, which is Theorem~\ref{thm:level0} again.
+
+%======================================================================
+\section{Design Rules}\label{sec:rules}
+%======================================================================
+\begin{enumerate}
+  \item[R1] \emph{Do not expect an instrument to detect its own gain loss.} Budget redundant sensors or periodic
+        reference checks (Corollary~\ref{cor:separable}; case B).
+  \item[R2] \emph{Monitor the residual space.} Drift that leaves the manifold is measured against sensor noise and is
+        immune to operating changes, as far as the response is linear (Corollary~\ref{cor:split}; cases A, B).
+  \item[R3] \emph{Match the statistic to the sparsity of drift}: per-sensor or directional statistics for single-sensor
+        faults, global ones for fleet-wide ageing~\eqref{eq:lamstar}; Table~\ref{tab:caseB}.
+  \item[R4] \emph{Do not apply flexible density estimators to raw redundant signals for drift detection}: their regions
+        are thick off the manifold, and isolation forests saturate (Proposition~\ref{prop:saturation}; P5, case B).
+  \item[R5] \emph{Treat a falling alarm rate as a possible sign of degradation} (Theorem~\ref{thm:dip}; P1, P7, case B).
+  \item[R6] \emph{Add a distributional test}: contraction and gain--offset cancellation are invisible to every pointwise
+        region but change second moments (Theorem~\ref{thm:anderson}, Proposition~\ref{prop:cancel}).
+  \item[R7] \emph{Size windows to the process memory and compare detectors at matched levels} set on held-out reference
+        data~\eqref{eq:floor}.
+  \item[R8] \emph{Cover the envelope faces in the reference period}; otherwise drift towards a face is missed or idle
+        conditions raise nuisance alarms (Corollary~\ref{cor:baseline}).
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+Whether unsupervised monitoring can detect drift is decided before any algorithm is chosen: by redundancy, by the
+operating envelope and by what is assumed about the operating conditions. Algorithms enter only through the shape
+of their acceptance region, which fixes a blind spot for contracting degradation and a time to failure through the
+reach. The theory explains why classical residual monitoring remains hard to beat for sensor faults and why
+flexible learned detectors can be blind to drift on redundant data. Explicit results assume a linear map and
+Gaussian i.i.d.\ noise; contraction blindness, the closed forms and the optimal shape use Gaussian conditions, while
+the initial dip does not. Nonlinear gain laws, correlated noise and feedback control, which can mask degradation by
+moving operating conditions, remain open.
+
+\appendix[Proofs]
+\begin{proof}[Proof of Theorem~\ref{thm:level0nl}]
+If $U,U'$ are independent of $E\sim\mathcal N(0,\sigma^2I)$ and $U+E\overset d=U'+E$, then $U\overset d=U'$, because
+characteristic functions multiply and the Gaussian one never vanishes; the same holds for finite collections.
+\emph{Sufficiency:} $h(x'_s)=h_s(x_s)$, so with the same noise both scenarios give the same $y_s$. \emph{Necessity:} if a
+healthy scenario with conditions $(\tilde x_s)$, law in $\Pclass$, gives the same law of $(y_s)$, deconvolution yields
+$(h_s(x_s))\overset d=(h(\tilde x_s))$, which lies in $h(\mathcal D)$; this is (a). Applying the Borel map $h^{-1}$ gives
+$(\tilde x_s)\overset d=(x'_s)$; this is (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dip}]
+Let $u:=\eta-z_0$, $w(y):=\E[u\mid y]$ and $\varphi$ the $\mathcal N(0,\sigma^2I)$ density, so
+$q_\varepsilon(y)=\E\varphi(y-z_0-(1-\varepsilon)u-\varepsilon b)+o(\varepsilon)$. Differentiating under the expectation
+(justified by $\E\|u\|<\infty$ and bounded $\nabla\varphi$),
+$\partial_\varepsilon q_\varepsilon|_0=\E[(u-b)\cdot\nabla\varphi(y-\eta)]=\nabla\cdot(q_0(w-b))$. Since $q_0$ vanishes at
+infinity, $A$ is compact, and $\partial A=\{q_0=\lambda_\nu\}$ is smooth. By the divergence theorem, using
+$q_0=\lambda_\nu$ on $\partial A$ and $\nabla\cdot b=0$,
+\[
+  \tfrac{d}{d\varepsilon}Q_\varepsilon(A)\big|_0=\oint_{\partial A}q_0(w-b)\cdot n\,dS=\lambda_\nu\int_A\nabla\cdot w\,dy.
+\]
+Tweedie's formula, $\E[\eta\mid y]=y+\sigma^2\nabla\log q_0$, gives $\nabla_y\E[\eta\mid y]=\Cov(\eta\mid y)/\sigma^2$, so
+$\nabla\cdot w=\tr\Cov(\eta\mid y)/\sigma^2$, which is positive unless $\eta$ is degenerate. For Gaussian conditions,
+$\Cov(\eta\mid y)=\sigma^2S\Sigma_xS^\top\Sigma^{-1}$, $\operatorname{vol}(A)=|\Sigma|^{1/2}(\pi q)^{m/2}/\Gamma(\frac m2+1)$ and
+$\lambda_\nu=(2\pi)^{-m/2}|\Sigma|^{-1/2}e^{-q/2}$ give the slope $-2qf_m(q)\tr(K)/m$.
+\end{proof}
+
+\begin{proof}[Proof of the optimal shape]
+Whiten, so $Q_0=\mathcal N(0,I)$ and drifts are $su$, $\|u\|=1$. For any $A$, the infimum over $u$ is at most the average
+over $U$ uniform on the sphere, $P_s(A^c)$, where $P_s$ is the law of $g+sU$. Its likelihood ratio
+$e^{-s^2/2}\E\cosh(s\|y\|U_1)$ increases in $\|y\|$, so by Neyman--Pearson the complement of the ellipsoid maximises
+$P_s(A^c)$ at level $\nu$; by rotational invariance the ellipsoid's alarm rate does not depend on $u$.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:lamstar}]
+$\chi^2_m(\lambda)\overset d=\sum_i(g_i+\sqrt{\lambda/m})^2$ has independent terms with mean $1+\lambda/m$, variance
+$2+4\lambda/m$ and uniformly bounded third moments for $\lambda=O(\sqrt m)$. Berry--Esseen gives
+$\chi^2_{m,1-\nu}=m+z_{1-\nu}\sqrt{2m}+O(1)$ and, solving $\Prob(\chi^2_m(\lambda^\ast)>q)=\alpha$,
+$\lambda^\ast=q-m-z_{1-\alpha}\sqrt{2m}+O(1)$. The scalings follow from $\lambda_t\propto t^2$ (one sensor) and
+$\lambda_t\propto mt^2$ (all sensors).
+\end{proof}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -23,3 +23,11 @@ gain (multiplicative) and offset (additive) drift. The paper derives a three-lev
     pdflatex detectability.tex && pdflatex detectability.tex
 
 Checks need `numpy` and `scipy`; experiments also need `scikit-learn` and `matplotlib` (full run ≈ 11 min on 4 cores).
+
+## IEEE manuscript (tii/)
+
+`tii/manuscript.tex` is the condensed two-column version (IEEEtran journal, 7 pages) targeting
+IEEE Transactions on Industrial Informatics; `detectability.tex` is the extended version and can
+serve as supplementary material. Build:
+
+    cd tii && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
