@@ -152,14 +152,6 @@ W.~Li, H.~H. Yue, S.~Valle-Cervantes, and S.~J. Qin, ``Recursive {PCA} for
   adaptive process monitoring,'' \emph{J. Process Control}, vol.~10, no.~5, pp.
   471--486, 2000.
 
-\bibitem{polonik1997}
-W.~Polonik, ``Minimum volume sets and generalized quantile processes,''
-  \emph{Stoch. Process. Appl.}, vol.~69, no.~1, pp. 1--24, 1997.
-
-\bibitem{scott2006}
-C.~D. Scott and R.~D. Nowak, ``Learning minimum volume sets,'' \emph{J. Mach.
-  Learn. Res.}, vol.~7, pp. 665--704, 2006.
-
 \bibitem{anderson1955}
 T.~W. Anderson, ``The integral of a symmetric unimodal function over a
   symmetric convex set and some probability inequalities,'' \emph{Proc. Amer.
@@ -203,7 +195,7 @@ J.~J. Downs and E.~F. Vogel, ``A plant-wide industrial process control
 
 \bibitem{guck2024}
 C.~G{\"u}ck, C.~M.~A. Roelofs, and S.~Faulstich, ``{CARE} to compare: A
-  real-world dataset for anomaly detection in wind turbine data,'' \emph{Data},
-  vol.~9, no.~12, p. 138, 2024.
+  real-world benchmark dataset for early fault detection in wind turbine
+  data,'' \emph{Data}, vol.~9, no.~12, p. 138, 2024.
 
 \end{thebibliography}
