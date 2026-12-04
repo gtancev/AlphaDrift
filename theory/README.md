@@ -15,6 +15,7 @@ gain (multiplicative) and offset (additive) drift. The paper derives a three-lev
 - `detectability.tex`, `detectability.pdf` – the manuscript
 - `checks/check_dip.py` – Monte Carlo check of the initial alarm-rate dip
 - `checks/lambda_table.py` – critical noncentrality values used in the paper
+- `experiments/check_dip_nongaussian.py` – check of the distribution-free initial-dip theorem with log-normal operating conditions (P7)
 - `experiments/run_experiments.py` – numerical validation of predictions P1–P6 (`--quick` for a fast run, `--only p1,p5` for a subset); figures in `experiments/figures`, numbers in `experiments/results.json`
 
 ## Build

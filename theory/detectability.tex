@@ -54,9 +54,10 @@ unsupervised monitoring concept drift is indistinguishable from covariate shift 
 the data off the calibration manifold. Consequences include: gain loss that is uniform per
 latent variable is undetectable for any number of sensors; with no redundancy every drift can
 be explained away; redundant sensors make drift visible on the noise scale rather than the
-process scale; early gain loss \emph{lowers} the alarm rate at a rate computed in closed form;
+process scale; early gain loss \emph{lowers} the alarm rate for any distribution of operating conditions;
 gain and offset drift can cancel; and learned detectors can lose the advantage of classical
-residual (SPE/$Q$) monitoring if their regions are thick off the manifold. Simulations confirm the
+residual (SPE/$Q$) monitoring if their regions are thick off the manifold, while the ellipsoid is
+minimax-optimal against drift of unknown direction. Simulations confirm the
 predictions and expose two detector-specific effects: learned regions erode the boundary of a uniform
 reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift.
 Electrochemical gas-sensor networks serve as a running case study.
@@ -113,15 +114,17 @@ operating conditions and the region relate.
         form for linear ones (Theorem~\ref{thm:level0}), with corollaries for non-redundant arrays,
         per-variable gain loss, offset drift and dead instruments.
   \item Region-blindness: mean-preserving contraction is invisible to every symmetric convex
-        region (Theorem~\ref{thm:anderson}); the onset of gain loss lowers the alarm rate with an
-        explicit slope (Theorem~\ref{thm:dip}); gain and offset drift cancel along an explicit
+        region (Theorem~\ref{thm:anderson}); the onset of gain loss lowers the alarm rate of the ideal
+        detector for \emph{any} distribution of operating conditions, with an explicit slope
+        (Theorem~\ref{thm:dip}); gain and offset drift cancel along an explicit
         line (Proposition~\ref{prop:cancel}).
   \item An exact time-to-failure identity $t^\ast=w_A^\alpha(u)/v$ in terms of the region's reach
         (Theorem~\ref{thm:reach}), which for ellipsoids splits into a noise-scale and a
-        process-scale part (Corollary~\ref{cor:split})---the $Q$ and $T^2$ parts of MSPM.
+        process-scale part (Corollary~\ref{cor:split})---the $Q$ and $T^2$ parts of MSPM; and minimax
+        optimality of the ellipsoid against drift of unknown direction (Theorem~\ref{thm:minimax}).
   \item The roles of operating-condition dynamics (noise floor, excitation) and of dimension
         (redundancy, dilution versus accumulation, estimation).
-  \item A numerical validation of six predictions (Section~\ref{sec:validation}), including the
+  \item A numerical validation of seven predictions (Section~\ref{sec:validation}), including the
         saturation of isolation forests (Proposition~\ref{prop:saturation}).
 \end{itemize}
 
@@ -397,37 +400,84 @@ second moments.
 
 \subsection{Onset of degradation: gain loss lowers the alarm rate}
 
-\begin{theorem}[Initial dip]\label{thm:dip}
-Under Assumption~\ref{ass:gauss}, let $A=\{(y-\mu)^\top\Sigma^{-1}(y-\mu)\le q\}$,
-$q=\chi^2_{m,1-\nu}$, and let $\Delta S_\varepsilon=-\varepsilon S\Gamma+O(\varepsilon^2)$ with
-$\Gamma$ diagonal and $\delta_\varepsilon=O(\varepsilon)$. Then
+The following theorem does not need Assumption~\ref{ass:gauss}.
+
+\begin{theorem}[Initial dip, distribution-free]\label{thm:dip}
+Let the operating conditions have an arbitrary law (E0) with $\E\|Sx\|<\infty$, write
+$\eta=Sx+z$ for the noise-free signal, and let $q_0$ be the reference density of $y$ (smooth, as a
+Gaussian convolution). Let $A=\{q_0\ge\lambda_\nu\}$ be the ideal level-set region of level $\nu$, with
+$\lambda_\nu$ a regular value of $q_0$. Under uniform gain loss $S_\varepsilon=(1-\varepsilon)S$ and
+offset drift $\delta_\varepsilon=\varepsilon b+o(\varepsilon)$ for any fixed $b$,
+\begin{equation}\label{eq:dipgen}
+  \frac{d\,\FAR}{d\varepsilon}\Big|_{\varepsilon=0}
+  = -\frac{\lambda_\nu}{\sigma^2}\int_A \tr\operatorname{Cov}(\eta\mid y)\,dy \;<\;0,
+\end{equation}
+unless $\eta$ is almost surely constant. Offset drift has no first-order effect.
+\end{theorem}
+\begin{proof}
+Write $u:=\eta-z$, $w(y):=\E[u\mid y]$ and $\varphi$ for the $\mathcal N(0,\sigma^2I)$ density, so that
+$q_\varepsilon(y)=\E\,\varphi\big(y-z-(1-\varepsilon)u-\varepsilon b\big)$ up to $o(\varepsilon)$. Differentiating
+under the expectation (justified by $\E\|u\|<\infty$ and boundedness of $\nabla\varphi$),
+\[
+  \partial_\varepsilon q_\varepsilon(y)\big|_0
+  = \E\big[(u-b)\cdot\nabla\varphi(y-\eta)\big]
+  = \nabla_y\cdot\E\big[(u-b)\varphi(y-\eta)\big]
+  = \nabla\cdot\big(q_0(w-b)\big)(y).
+\]
+Since $q_0$ vanishes at infinity, $A$ is compact; as $\lambda_\nu$ is a regular value, $\partial A=\{q_0=\lambda_\nu\}$
+is a smooth hypersurface. By the divergence theorem, using $q_0=\lambda_\nu$ on $\partial A$ and then the divergence
+theorem again,
+\[
+  \frac{d}{d\varepsilon}Q_\varepsilon(A)\Big|_0=\oint_{\partial A}q_0\,(w-b)\cdot n\,dS
+  =\lambda_\nu\oint_{\partial A}(w-b)\cdot n\,dS=\lambda_\nu\int_A\nabla\cdot w\,dy ,
+\]
+because $\nabla\cdot b=0$. Tweedie's formula gives $\E[\eta\mid y]=y+\sigma^2\nabla\log q_0(y)$ and
+$\nabla_y\E[\eta\mid y]=\operatorname{Cov}(\eta\mid y)/\sigma^2$, so $\nabla\cdot w=\tr\operatorname{Cov}(\eta\mid y)/\sigma^2$.
+With $\FAR=1-Q_\varepsilon(A)$ this is~\eqref{eq:dipgen}. The posterior of $\eta$ given $y$ has the same support
+as the law of $\eta$, so its covariance is non-zero for every $y$ unless $\eta$ is degenerate; $A$ has
+positive volume.
+\end{proof}
+
+The theorem is geometric: uniform gain loss is a contraction of the noise-free signal towards the
+clean-condition point $z$, and to first order any contraction moves probability mass \emph{into} every
+density level set, whatever the distribution. Translations move as much mass in as out.
+The dip is a first-order statement; how long it lasts depends on higher-order terms. In both the Gaussian
+and the log-normal examples of Section~\ref{sec:validation} the alarm rate keeps falling over the whole
+range simulated.
+
+\begin{remark}[Non-uniform gain loss]
+For $\Delta S_\varepsilon=-\varepsilon S\Gamma$ the same argument gives
+$d\FAR/d\varepsilon=-(\lambda_\nu/\sigma^2)\int_A\tr\big(S\Gamma\operatorname{Cov}(x\mid y)S^\top\big)\,dy$, using
+$\nabla_y\E[x\mid y]=\operatorname{Cov}(x,\eta\mid y)/\sigma^2$. It is negative for $\Gamma=\gamma I$, $\gamma>0$, but its
+sign is not fixed in general.
+\end{remark}
+
+\begin{corollary}[Initial dip, Gaussian case]\label{cor:dipgauss}
+Under Assumption~\ref{ass:gauss}, let $A=\{(y-\mu)^\top\Sigma^{-1}(y-\mu)\le q\}$, $q=\chi^2_{m,1-\nu}$, and let
+$\Delta S_\varepsilon=-\varepsilon S\Gamma+O(\varepsilon^2)$ with $\Gamma$ diagonal and $\delta_\varepsilon=O(\varepsilon)$. Then
 \begin{equation}\label{eq:dip}
   \FAR(\varepsilon) = \nu - \frac{q\,f_m(q)}{m}\,
   \tr\!\Big(\Sigma^{-1}S\big(\Gamma\Sigma_x+\Sigma_x\Gamma\big)S^\top\Big)\,\varepsilon
   + O(\varepsilon^2),
 \end{equation}
-with $f_m$ the $\chi^2_m$ density. Mean shifts, including offset drift, enter at order
-$\varepsilon^2$. For uniform loss ($\Gamma=I$) the slope is $-2qf_m(q)\tr(K)/m<0$, where
-$K:=\Sigma^{-1/2}S\Sigma_xS^\top\Sigma^{-1/2}$ is the process share of signal variance in
-whitened coordinates.
-\end{theorem}
+with $f_m$ the $\chi^2_m$ density. For uniform loss ($\Gamma=I$) the slope is $-2qf_m(q)\tr(K)/m<0$, where
+$K:=\Sigma^{-1/2}S\Sigma_xS^\top\Sigma^{-1/2}$ is the process share of signal variance in whitened coordinates.
+\end{corollary}
 \begin{proof}
-Whiten: $u=\Sigma^{-1/2}(y_\varepsilon-\mu)=M_\varepsilon^{1/2}g+\varepsilon b+O(\varepsilon^2)$
-with $g\sim\mathcal N(0,I)$, $M_\varepsilon=I-\varepsilon H+O(\varepsilon^2)$,
-$H=\Sigma^{-1/2}S(\Gamma\Sigma_x+\Sigma_x\Gamma)S^\top\Sigma^{-1/2}$.
-\emph{Mean:} $\Prob(\|g+a\|^2>q)$ is even in $a$, so its derivative at $a=0$ vanishes.
-\emph{Covariance:} with $g=R\theta$, $R^2\sim\chi^2_m$ independent of $\theta$ uniform on the
-sphere, $\Prob(g^\top M_\varepsilon g>q)=\E_\theta[\bar F_m(q/\theta^\top M_\varepsilon\theta)]$;
-differentiating at $0$ gives $-qf_m(q)\E_\theta[\theta^\top H\theta]=-qf_m(q)\tr(H)/m$.
-For $\Gamma=I$, $H=2K$.
+For $\Gamma=I$ this is~\eqref{eq:dipgen}: $\operatorname{Cov}(\eta\mid y)=\sigma^2 S\Sigma_xS^\top\Sigma^{-1}$ is constant,
+$\int_A dy=\operatorname{vol}(A)=|\Sigma|^{1/2}q^{m/2}\pi^{m/2}/\Gamma(\tfrac m2+1)$ and
+$\lambda_\nu=(2\pi)^{-m/2}|\Sigma|^{-1/2}e^{-q/2}$, whose product with $\tr K$ is $2qf_m(q)\tr(K)/m$.
+For general $\Gamma$, whiten: $u=\Sigma^{-1/2}(y_\varepsilon-\mu)=M_\varepsilon^{1/2}g+\varepsilon b'+O(\varepsilon^2)$ with
+$g\sim\mathcal N(0,I)$ and $M_\varepsilon=I-\varepsilon H+O(\varepsilon^2)$,
+$H=\Sigma^{-1/2}S(\Gamma\Sigma_x+\Sigma_x\Gamma)S^\top\Sigma^{-1/2}$. $\Prob(\|g+a\|^2>q)$ is even in $a$, so the mean term
+is $O(\varepsilon^2)$; with $g=R\theta$, $\Prob(g^\top M_\varepsilon g>q)=\E_\theta[\bar F_m(q/\theta^\top M_\varepsilon\theta)]$, whose
+derivative at $0$ is $-qf_m(q)\tr(H)/m$.
 \end{proof}
 
 \begin{remark}
-The slope is negative whenever $\Gamma=\gamma I$ ($\gamma>0$), or $\Sigma_x$ is diagonal and
-$\Gamma\succeq0$. A Monte Carlo check ($m=3$, $\nu=0.05$, gas-sensor parameters) gives $\FAR=0.0474$
-at $\varepsilon=0.01$ versus $0.0471$ predicted, and $0.0422$ versus $0.0414$ at $\varepsilon=0.03$.
-Degrading instruments first look \emph{healthier}. In general, the alarm-rate response at onset is
-first order in covariance changes and second order in mean changes.
+A Monte Carlo check ($m=3$, $\nu=0.05$, gas-sensor parameters) gives $\FAR=0.0474$ at $\varepsilon=0.01$ versus
+$0.0471$ predicted by~\eqref{eq:dip}, and $0.0422$ versus $0.0414$ at $\varepsilon=0.03$. Degrading instruments first
+look \emph{healthier}, for every distribution of operating conditions.
 \end{remark}
 
 \subsection{Pointwise versus distributional detectors}
@@ -459,7 +509,7 @@ $y_t=y'_0+vtu$ with $y'_0\sim Q_0$, so $\FAR(t)=Q_0((A-vtu)^c)$.
 The algorithm enters time-to-failure \emph{only} through its reach function $u\mapsto w_A^\alpha(u)$.
 
 \begin{corollary}[Ellipsoids: noise-scale and process-scale parts]\label{cor:split}
-Under Assumption~\ref{ass:gauss} with the ellipsoid of Theorem~\ref{thm:dip} and $\delta_t=d\,t/T$,
+Under Assumption~\ref{ass:gauss} with the ellipsoid of Corollary~\ref{cor:dipgauss} and $\delta_t=d\,t/T$,
 \[
   t^\ast_\alpha=\frac{\sqrt{\lambda^\ast(m,\nu,\alpha)}}{\|d\|_{\Sigma^{-1}}}\,T,
   \qquad
@@ -564,11 +614,31 @@ coordinate is placed at the edge of the training range; it can be far below $\tf
 ranges. A score that is bounded outside the training range is a structural reason why a detector cannot
 track how far drift has gone.
 
-\begin{remark}[Optimal regions]
-For a known drift direction and Gaussian $Q_0$, the alarm-maximising region at level $\nu$ is a
-half-space (Neyman--Pearson). For unknown direction we \emph{conjecture} the ellipsoid
-(minimum-volume set) is minimax over directions of equal Mahalanobis norm; this is not proved here.
-\end{remark}
+\begin{theorem}[Minimax optimality of the ellipsoid]\label{thm:minimax}
+Let $Q_0=\mathcal N(\mu,\Sigma)$ and, for $s>0$, let $\mathcal U_s=\{u:\|u\|_{\Sigma^{-1}}=s\}$ be the additive drifts of
+Mahalanobis size $s$. Among all regions with $Q_0(A^c)\le\nu$, the ellipsoid
+$A^\ast=\{\|y-\mu\|^2_{\Sigma^{-1}}\le\chi^2_{m,1-\nu}\}$ maximises the worst-case alarm rate
+\[
+  \inf_{u\in\mathcal U_s} Q_0\big((A-u)^c\big)
+\]
+simultaneously for every $s>0$. It also maximises the alarm rate averaged over directions.
+\end{theorem}
+\begin{proof}
+Whiten, so $Q_0=\mathcal N(0,I)$ and $\mathcal U_s=s\,\mathbb S^{m-1}$. For any $A$ the infimum over directions is at most the
+average over $U$ uniform on the sphere: $\inf_u\Prob(g+su\notin A)\le\Prob(g+sU\notin A)=:P_s(A^c)$, where $P_s$ is the law of
+$g+sU$. The likelihood ratio of $P_s$ to $\mathcal N(0,I)$ is
+$L(y)=e^{-s^2/2}\,\E\big[e^{s\,U\cdot y}\big]=e^{-s^2/2}\,\E\big[\cosh(s\|y\|U_1)\big]$, strictly increasing in $\|y\|$
+because $U_1$ is symmetric and not degenerate. By the Neyman--Pearson lemma, among sets of $\mathcal N(0,I)$-probability at most
+$\nu$, the set $\{\|y\|^2>\chi^2_{m,1-\nu}\}=(A^\ast)^c$ maximises $P_s$-probability, so $P_s(A^c)\le P_s((A^\ast)^c)$. Finally,
+by rotational invariance $\Prob(g+su\notin A^\ast)$ does not depend on $u$, so it equals $P_s((A^\ast)^c)$. Altogether
+$\inf_u\Prob(g+su\notin A)\le P_s((A^\ast)^c)=\inf_u\Prob(g+su\notin A^\ast)$.
+\end{proof}
+
+The ellipsoid is thus the best region when nothing is known about the direction of drift; its alarm rate
+then depends on the drift only through $\|u\|_{\Sigma^{-1}}$ (Corollary~\ref{cor:split}). When the direction is known,
+for example an offset on one particular sensor, a half-space $\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal
+(Neyman--Pearson) and beats the ellipsoid, which is the rationale for per-sensor directional tests and
+contribution analysis.
 
 %======================================================================
 \section{Operating conditions: noise floor and excitation}\label{sec:env}
@@ -647,14 +717,26 @@ not a multiple of $I$, generically leave $\range(S)$; common-mode and per-variab
 
 \paragraph{3. Dilution versus accumulation.}
 \begin{proposition}\label{prop:dim}
-For the ellipsoid at level $\nu$ and $\alpha=\tfrac12$, $\lambda^\ast(m)=z_{1-\nu}\sqrt{2m}+O(1)$ as
-$m\to\infty$. If one sensor drifts at fixed Mahalanobis speed, $t^\ast\propto m^{1/4}$; if all $m$
-drift independently at equal speed, $t^\ast\propto m^{-1/4}$.
+For the ellipsoid at level $\nu$ and fixed $\alpha\in(\nu,1)$, as $m\to\infty$,
+\[
+  \lambda^\ast(m,\nu,\alpha)=\big(z_{1-\nu}-z_{1-\alpha}\big)\sqrt{2m}+O(1).
+\]
+Hence if one sensor drifts at fixed Mahalanobis speed, $t^\ast\propto m^{1/4}$; if all $m$ whitened coordinates
+drift at equal speed (so that $\lambda_t$ grows like $m$), $t^\ast\propto m^{-1/4}$.
 \end{proposition}
-\begin{proof}[Proof sketch]
-$\chi^2_{m,1-\nu}=m+z_{1-\nu}\sqrt{2m}+O(1)$ and the median of $\chi^2_m(\lambda)$ is $m+\lambda+O(1)$ for
-$\lambda=O(\sqrt m)$; equate and use $\lambda_t\propto t^2$.
+\begin{proof}
+$\chi^2_m(\lambda)\overset d=\sum_{i=1}^m(g_i+\sqrt{\lambda/m})^2$ is a sum of independent terms with mean $1+\lambda/m$,
+variance $2+4\lambda/m$ and third absolute moments bounded uniformly for $\lambda=O(\sqrt m)$. The Berry--Esseen theorem gives
+$\sup_t\big|\Prob\big(\chi^2_m(\lambda)\le m+\lambda+t\sqrt{2m+4\lambda}\big)-\Phi(t)\big|\le C/\sqrt m$. With $\lambda=0$ this yields
+$\chi^2_{m,1-\nu}=m+z_{1-\nu}\sqrt{2m}+O(1)$, since an $O(m^{-1/2})$ error in probability is an $O(1)$ error on the
+$\sqrt{2m}$ scale. Because $\Prob(\chi^2_m(\lambda)>q)$ increases in $\lambda$, the same bound shows $\lambda^\ast=O(\sqrt m)$, and
+solving $\Prob(\chi^2_m(\lambda^\ast)>q)=\alpha$ gives $(q-m-\lambda^\ast)/\sqrt{2m+4\lambda^\ast}=z_{1-\alpha}+O(m^{-1/2})$. As
+$\sqrt{2m+4\lambda^\ast}=\sqrt{2m}+O(1)$, $\lambda^\ast=q-m-z_{1-\alpha}\sqrt{2m}+O(1)$. The scalings follow from
+$\lambda_t\propto t^2$ (one sensor) and $\lambda_t\propto m\,t^2$ (all sensors).
 \end{proof}
+
+Numerically the $O(1)$ term settles quickly: for $\nu=0.05$ it is about $0.1$, $1.85$ and $5.4$ at $\alpha=0.2$, $0.5$
+and $0.8$ for $m$ between 3 and 200.
 
 \begin{table}[h]\centering
 \begin{tabular}{rccc}\toprule
@@ -753,7 +835,7 @@ were co-located decides whether they provide redundancy.}
 \section{Numerical validation}\label{sec:validation}
 %======================================================================
 
-We test six predictions by simulation (script and data in the accompanying repository).
+We test seven predictions by simulation (script and data in the accompanying repository).
 
 \paragraph{Setup.} Unless stated otherwise: $m=n=3$ with
 $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3 cross-sensitive),
@@ -764,7 +846,8 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
 
 \begin{description}[font=\normalfont\bfseries]
   \item[P1 Initial dip (Fig.~\ref{fig:p1}).] Under uniform gain loss every detector's alarm rate falls
-        below $\nu$, as Theorem~\ref{thm:dip} predicts for the ellipsoid; the theorem's slope ($-0.29$)
+        below $\nu$, as Theorem~\ref{thm:dip} predicts for the ideal level set; the slope of
+        Corollary~\ref{cor:dipgauss} ($-0.29$)
         matches a dedicated Monte Carlo check to within $3\times10^{-4}$ in alarm rate at
         $\varepsilon=0.01$. The rate never recovers: at $\varepsilon=0.6$ it lies between $0.003$ and
         $0.015$. This is Proposition~\ref{prop:dead} at work: the dead-array point has squared Mahalanobis
@@ -800,13 +883,20 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         sample) and no degradation, the standard deviation of $\widehat\FAR_W$ matches
         Proposition~\ref{prop:floor} to within 4\% for $W=25$--$1600$, whereas the formula for independent
         samples underestimates it by a factor of about $2.6$ ($\tau_{\mathrm{int}}\approx6.5$).
+  \item[P7 Dip without Gaussianity (Fig.~\ref{fig:p7}).] Two sensors, two log-normal operating variables
+        (coefficients of variation $0.8$ and $0.6$), cross-sensitivity, $\sigma=2$. Taking the condition law to be
+        uniform over 3000 log-normal draws makes $q_0$ and $\operatorname{Cov}(\eta\mid y)$ exact, so~\eqref{eq:dipgen}
+        can be evaluated by Monte Carlo ($2\times10^5$ samples). It predicts a slope of $-0.182$; central finite
+        differences give $-0.181$ ($\varepsilon=0.005$) and $-0.183$ ($\varepsilon=0.01$). The alarm rate keeps
+        falling, to $0.023$ at $\varepsilon=0.3$. The linear regime is short here ($\varepsilon\lesssim0.01$), because a
+        mixture of narrow components has a bumpy density whose level sets change quickly.
 \end{description}
 
 \begin{figure}[p]\centering
   \includegraphics[width=0.48\textwidth]{p1_dip.pdf}\hfill
   \includegraphics[width=0.44\textwidth]{p3_failure_times.pdf}
   \caption{\emph{Left (P1):} alarm rate under uniform gain loss; dotted, the first-order slope of
-  Theorem~\ref{thm:dip}. \emph{Right (P3):} simulated versus predicted time to 50\% alarms for a fleet
+  Corollary~\ref{cor:dipgauss}. \emph{Right (P3):} simulated versus predicted time to 50\% alarms for a fleet
   with random offset drift.}
   \label{fig:p1}\label{fig:p3}
 \end{figure}
@@ -824,9 +914,12 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
   \caption{P5: time to 50\% alarms for a single device and for two co-located devices.}
   \label{fig:p5}
   \vspace{1em}
-  \includegraphics[width=0.45\textwidth]{p6_floor.pdf}
-  \caption{P6: spread of the windowed alarm rate without degradation.}
-  \label{fig:p6}
+  \includegraphics[width=0.45\textwidth]{p6_floor.pdf}\hfill
+  \includegraphics[width=0.45\textwidth]{p7_dip_nongaussian.pdf}
+  \caption{\emph{Left (P6):} spread of the windowed alarm rate without degradation. \emph{Right (P7):} alarm
+  rate of the ideal level-set detector under uniform gain loss with log-normal operating conditions; dotted,
+  the slope of Theorem~\ref{thm:dip}.}
+  \label{fig:p6}\label{fig:p7}
 \end{figure}
 
 \clearpage
@@ -834,11 +927,12 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
 \section{Limitations}
 %======================================================================
 
-Explicit results assume a linear (or linearised) map, Gaussian iid noise and, for Level~1 and the closed
-forms, Gaussian operating conditions, whereas real conditions are bounded and skewed. Results on regions
+Explicit results assume a linear (or linearised) map and Gaussian iid noise. The initial dip
+(Theorem~\ref{thm:dip}) holds for any distribution of operating conditions, but contraction blindness, the
+closed forms and the minimax result use Gaussian operating conditions, whereas real conditions are bounded and skewed. Results on regions
 concern the region itself; learned regions add estimation error. Temporally correlated noise, nonlinear
 gain laws and feedback control (which can mask degradation by moving operating conditions) are not
-treated. The minimax optimality of the minimum-volume set is conjectured, not proved.
+treated. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
 
 \begin{thebibliography}{99}
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
