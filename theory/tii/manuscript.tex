@@ -36,21 +36,20 @@
 
 \begin{abstract}
 Unsupervised anomaly detectors trained on a reference period are the default tool for monitoring industrial
-instruments and assets. In deployment they face two kinds of change: gain and offset drift of the measurement
-chain, which should be detected, and changes in operating conditions, which should not. We develop an
-algorithm-independent theory of when detection is possible. A pointwise detector is identified with an acceptance
-region in signal space, and operating conditions are a latent process constrained by an operating envelope. This
-yields a three-level hierarchy: degradation that no method can detect because an admissible change of operating
-conditions reproduces the data exactly; degradation that changes the signal distribution but pushes no mass out of
-any symmetric convex region; and degradation that is detected at a time equal to the region's reach divided by the
-drift speed. Consequences include: gain loss that is uniform per latent variable is undetectable for any number of
-sensors; early gain loss lowers the alarm rate of level-set detectors for any distribution of operating
-conditions; redundant sensors make drift visible on the noise scale rather than the process scale; and flexible
-learned detectors lose this advantage when their regions are thick off the calibration manifold, while isolation
-forest scores saturate beyond the training range. Simulations and a case study on a co-located network of 18
-electrochemical sensors confirm the predictions: no single-device detector sees its own gain loss, the network
-does, and a per-sensor residual test detects injected drift that isolation forest, one-class SVM and local outlier
-factor miss. We condense the results into design rules for monitoring under drift.
+instruments and assets. In deployment they face gain and offset drift of the measurement chain, which should be
+detected, and changes in operating conditions, which should not. We develop an algorithm-independent theory of when
+detection is possible, identifying a pointwise detector with an acceptance region in signal space and operating
+conditions with a latent process constrained by an operating envelope. This yields a three-level hierarchy:
+degradation that no method can detect, because an admissible change of operating conditions reproduces the data;
+degradation that pushes no mass out of any symmetric convex region; and degradation that is detected at a time equal
+to the region's reach divided by the drift speed. Consequences include: gain loss that is uniform per latent variable
+is undetectable for any number of sensors; early gain loss lowers the alarm rate of level-set detectors for any
+distribution of operating conditions; and redundant sensors make drift visible on the noise scale, an advantage lost
+when regions are thick off the calibration manifold or residuals are scaled by signal variance, as standard
+autoscaling does. Simulations and a case study on a co-located network of 18 electrochemical sensors confirm the
+predictions: no single-device detector sees its own gain loss, the network does, and a per-sensor residual test
+detects injected drift that isolation forest, one-class SVM, local outlier factor and autoencoders miss. We condense
+the results into design rules for monitoring under drift.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -63,15 +62,16 @@ Anomaly detection, concept drift, fault detection, industrial monitoring, sensor
 \IEEEPARstart{U}{nsupervised} anomaly detection is the standard way to monitor industrial assets and instruments
 when labelled faults are rare: a model of normal behaviour is fitted on a reference period and unusual samples
 are flagged. Multivariate statistical process monitoring (MSPM) uses principal component models with Hotelling's
-$T^2$ and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003}; machine-learning
-practice uses robust covariance~\cite{rousseeuw1999}, one-class support vector machines
-(SVMs)~\cite{scholkopf2001}, local outlier factor (LOF)~\cite{breunig2000} and isolation forests~\cite{liu2008}.
+$T^2$ and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003,qin2012,yin2014};
+machine-learning practice uses robust covariance~\cite{rousseeuw1999}, one-class support vector machines
+(SVMs)~\cite{scholkopf2001}, local outlier factor (LOF)~\cite{breunig2000}, isolation forests~\cite{liu2008} and
+autoencoders~\cite{chandola2009,pang2021,ruff2021}.
 
 In deployment two kinds of change occur at once. The measurement chain or asset degrades: sensitivities decay and
-offsets wander, i.e.\ \emph{multiplicative} and \emph{additive} faults~\cite{isermann2006}. Meanwhile the
+offsets wander, i.e.\ \emph{multiplicative} and \emph{additive} faults~\cite{isermann2006,vergara2012}. Meanwhile the
 operating conditions---load, feed, speed, ambient conditions---move the data without any fault. In
 machine-learning terms the first is concept drift and the second covariate
-shift~\cite{quionero2009,gama2014}; the monitor sees only the signals. Simulation studies show alarm rates
+shift~\cite{quionero2009,gama2014,lu2019}; the monitor sees only the signals. Simulation studies show alarm rates
 rising with accumulated drift, but they do not say when detection \emph{must} fail, or why.
 
 We ask three questions. (i) When is degradation detectable at all from the signals? (ii) When is it detectable by
@@ -92,7 +92,8 @@ operating conditions and $A$ relate.
   \item A time-to-failure identity $t^\ast=w_A^\alpha(u)/v$ in terms of the region's reach
         (Theorem~\ref{thm:reach}), which for ellipsoids splits into the noise-scale ($Q$) and process-scale ($T^2$)
         parts of MSPM; shape properties that set the reach, including score saturation of isolation forests
-        (Proposition~\ref{prop:saturation}); and the roles of dimension and operating-condition memory.
+        (Proposition~\ref{prop:saturation}) and the effect of the residual metric: scaling by signal variance, as
+        autoscaling does, forfeits the redundancy speed-up; and the roles of dimension and operating-condition memory.
   \item Validation by simulation and on real data from a co-located network of electrochemical gas sensors, and
         design rules for monitoring under drift (Section~\ref{sec:rules}).
 \end{enumerate}
@@ -103,8 +104,11 @@ methods~\cite{chow1984,gertler1998} and the detectability analysis of PCA monito
 add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
 the operating envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any
 detector; (c) a region-level analysis that covers learned detectors; and (d) the interplay with operating-condition
-dynamics. Minimum-volume sets~\cite{polonik1997,scott2006} provide the link between density-based detectors and
-regions.
+dynamics. Adaptive monitoring with recursive or moving-window models~\cite{li2000} and concept-drift
+adaptation~\cite{gama2014,lu2019} update the reference model to follow the process; under slow sensor drift they can
+absorb the fault into the model, and Level~0 degradation (Section~\ref{sec:level0}) is necessarily absorbed, because it
+looks exactly like an admissible change of operating conditions. Minimum-volume sets~\cite{polonik1997,scott2006}
+provide the link between density-based detectors and regions.
 
 %======================================================================
 \section{Problem Formulation}\label{sec:model}
@@ -287,8 +291,8 @@ motivates per-sensor directional tests.
 
 \emph{What sets the reach:} (i) \emph{Thickness off the manifold.} The speed-up of~\eqref{eq:split} requires a region
 thin in the normal directions of $\mathcal M$, as an ellipsoid or a $Q$ limit is. Kernel and nearest-neighbour level
-sets are no thinner than their bandwidth, and unions of axis-aligned boxes approximate an oblique thin manifold
-poorly. A learned detector can therefore be slower than PCA-SPE at detecting sensor drift although it models normal
+sets are no thinner than their bandwidth, unions of axis-aligned boxes approximate an oblique thin manifold
+poorly, and an autoencoder's tube is as thick as its reconstruction threshold, including its out-of-sample error. A learned detector can therefore be slower than PCA-SPE at detecting sensor drift although it models normal
 data more flexibly. (ii) \emph{Symmetry.} Symmetric regions cannot exploit skewness or envelope faces. (iii)
 \emph{Extent.} A region covering the whole envelope has the largest reach. (iv) \emph{Bounded scores}:
 \begin{proposition}[Saturation of isolation forests]\label{prop:saturation}
@@ -303,6 +307,16 @@ in every tree does not depend on $y_j$.
 \end{proof}
 Axis-parallel artefacts of isolation forests are known~\cite{hariri2021}; the proposition makes their consequence for
 drift exact.
+
+\emph{Residual metric:} The speed-up in~\eqref{eq:split} assumes that residuals are measured in the noise metric.
+In the linear model, $\Pperp(y-\mu)\sim\mathcal N(\Pperp d\,t/T,\sigma^2\Pperp)$, so by the optimal-shape result the
+ball $\|\Pperp(y-\mu)\|^2\le\sigma^2\chi^2_{r,1-\nu}$ is the maximin residual region. Common practice instead standardises
+each signal by its total standard deviation $s_i$ (autoscaling) before fitting PCA or an autoencoder. A drift $\delta$ on
+channel $i$ then enters the residual as $\delta/s_i$, whereas the threshold is set by the scaled noise $\sigma/s_j$ of the
+low-variance channels; the speed-up shrinks by a factor of the order of $s_i/\min_js_j$, and a sensor with large
+process variation is again monitored on the process scale. Weighting each residual by its own calibration standard
+deviation, as a maximum per-sensor residual does, restores the noise metric. The effect of scaling on PCA models is
+known in chemometrics~\cite{vandenberg2006}; here it decides whether redundancy helps at all.
 
 \emph{Box calibration:} If reference conditions are uniform on a box $B\ni0$, $m=n$ and $A$ maps exactly onto $B$,
 per-variable gain loss is never flagged, because $\Lambda x\in B$ for $x\in B$, $0\preceq\Lambda\preceq I$. Learned
@@ -367,7 +381,9 @@ Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\
 cross-sensitive), Gaussian conditions with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$, correlation
 $0.3$ between variables 2 and 3, $\sigma=2$, $\nu=0.05$, and $N=3000$ reference samples. Learned detectors are fitted on
 standardised signals: robust covariance (minimum covariance determinant), isolation forest (200 trees), RBF one-class
-SVM and LOF ($k=50$). P5 adds a second co-located device with gains perturbed by up to $\pm20\%$ ($m=6$). P6 uses AR(1)
+SVM and LOF ($k=50$). P5 adds a second co-located device with gains perturbed by up to $\pm20\%$ ($m=6$), PCA-SPE on raw
+and on autoscaled signals, and a tanh autoencoder (layers 32--3--32, threshold on held-out calibration data) with plain
+and residual-weighted reconstruction error. P6 uses AR(1)
 operating conditions (coefficient 0.97). P7 uses two log-normal variables (coefficients of variation 0.8 and 0.6) with
 the condition law uniform over 3000 draws, which makes $q_0$ and $\Cov(\eta\mid y)$ exact. Table~\ref{tab:valid} and
 Fig.~\ref{fig:synth} report the results.
@@ -381,7 +397,7 @@ P1 dip, Gaussian (Thm.~\ref{thm:dip}) & slope $-0.29$; $\FAR(0.01)=0.0471$ & $0.
 P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\
 P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (IF)\\
 P4 box calibration & no alarms for gain loss on exact box & eroded corners: 88--100\% flagged near 0\\
-P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; SPE 0.31; SVM 9.3; LOF 7.3; IF saturates at 18\%\\
+P5 redundancy (Cor.~\ref{cor:split}), metric & 14.2 vs.\ 0.36 periods; autoscaling slower & 14.1 vs.\ 0.35; SPE 0.31 (autoscaled 8.5); AE 7.9 (weighted 0.50); SVM 9.3; LOF 7.3; IF saturates at 18\%\\
 P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; iid formula $2.6\times$ low\\
 P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\\bottomrule
 \end{tabular}
@@ -395,15 +411,17 @@ P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (f
   \caption{Synthetic validation. Top left (P1): alarm rate under uniform gain loss; dotted, the first-order slope.
   Top centre (P3): simulated versus predicted time to 50\% alarms for a fleet with random offset drift. Top right
   (P7): ideal level-set detector with log-normal operating conditions. Bottom (P5): time to 50\% alarms for one device
-  and two co-located devices; one-class SVM and LOF lose most of the redundancy advantage and isolation forest
-  saturates.}
+  and two co-located devices; squares mark autoscaled PCA-SPE and the residual-weighted autoencoder. Autoscaling, the
+  plain autoencoder, one-class SVM and LOF lose most of the redundancy advantage; isolation forest saturates.}
   \label{fig:synth}
 \end{figure*}
 
 The dip persists: at $\varepsilon=0.6$ the alarm rates lie between $0.003$ and $0.015$, because the dead-array point lies
 inside the ellipsoid (squared Mahalanobis distance $5.48<\chi^2_{3,0.95}$). For P5 with drift on sensor 2, where process
 spread and noise are comparable, all detectors need 1.2--1.4 periods (theory 1.42 single, 1.35 joint): little speed-up,
-as~\eqref{eq:split} predicts. P4 exposes a detector-specific effect: on uniform test points the learned regions flag
+as~\eqref{eq:split} predicts. For drift on sensor 1, autoscaled PCA-SPE is 27 times slower than PCA-SPE on raw signals,
+whose noise is isotropic, and the plain autoencoder behaves alike (7.9 periods); its reconstruction registers 73\% of
+the drift, close to PCA's 76\%, so the loss comes from the metric, and residual weighting recovers 0.50 periods. P4 exposes a detector-specific effect: on uniform test points the learned regions flag
 none of the interior, 36--42\% of points near two faces and 78--94\% near three faces, i.e.\ the boundary erosion
 described in Section~\ref{sec:level2}.
 
@@ -419,8 +437,9 @@ so all operate at the same nominal level. The remaining 47 days are the test per
 reference CO above 450\,ppb, about twice the usual level (an E2 shift).
 
 \emph{Detectors:} Single-device detectors use one device's three channels, network detectors all 18. Besides the
-four learned detectors, the network has two residual detectors from a three-component PCA model: PCA-SPE and the
-maximum standardised per-sensor residual, the directional statistic suggested by~\eqref{eq:lamstar} and the
+four learned detectors, the network has a tanh autoencoder (32--3--32) with plain and residual-weighted reconstruction
+error, and two residual detectors from a three-component PCA model on autoscaled signals: PCA-SPE and the maximum
+per-sensor residual standardised by its own calibration spread, the directional statistic suggested by~\eqref{eq:lamstar} and the
 half-space optimality of Section~\ref{sec:level2}.
 
 \emph{A. Nuisance alarms (Fig.~\ref{fig:case}a):} Without injected degradation every detector stays below its nominal
@@ -446,6 +465,8 @@ Device: one-class SVM & 6 & 0.81 & 3 & 0.06 & 0 & 0.00\\
 Device: LOF & 6 & 0.94 & 6 & 0.27 & 2 & 0.00\\\midrule
 Network: robust cov. & 6 & 1.00 & 0 & 0.01 & 5 & 0.02\\
 Network: isol./SVM/LOF & 0 & 0.00 & 0 & 0.00 & 0 & 0.00\\
+Network: autoencoder & 0 & 0.01 & 0 & 0.01 & 0 & 0.01\\
+Network: AE, weighted & 3 & 0.07 & 0 & 0.01 & 0 & 0.01\\
 Network: PCA-SPE & 6 & 0.82 & 6 & 0.47 & 6 & 0.11\\
 Network: max residual & 6 & \textbf{1.00} & 6 & \textbf{0.97} & 5 & \textbf{0.35}\\\bottomrule
 \end{tabular}
@@ -471,9 +492,12 @@ device is heterogeneous within the network. \emph{Initial dip} (Theorem~\ref{thm
 loss all four single-device detectors raise \emph{fewer} alarms than without degradation, in 24 of 24 cases (mean
 change $-0.2$ to $-0.5$ percentage points). \emph{Dilution} (Section~\ref{sec:env}): an offset on one channel is sparse
 in 18 dimensions; network robust covariance catches the CO offset but never the NO$_2$ offset, whose channel has larger
-residual noise, while the per-sensor maximum residual detects all three degradations most reliably. \emph{Thick regions}
-(Section~\ref{sec:level2}): network isolation forest, one-class SVM and LOF never detect any degradation; their regions
-are far thicker than the residual noise in the 15 directions off the manifold. \emph{Envelope faces}
+residual noise, while the per-sensor maximum residual detects all three degradations most reliably. \emph{Thick regions and the
+metric} (Section~\ref{sec:level2}): network isolation forest, one-class SVM and LOF never detect any degradation; their
+regions are far thicker than the residual noise in the 15 directions off the manifold. The autoencoder responds to an
+injected offset as strongly as PCA, but its reconstruction error on held-out calibration data is about 25\% larger than
+on its fit data, which raises its threshold; with 700 calibration samples, residual weighting recovers only three of six
+CO offsets. PCA-SPE on autoscaled signals trails the maximum per-sensor residual, which uses the noise metric. \emph{Envelope faces}
 (Corollary~\ref{cor:baseline}): the CO signal falls with concentration, so the injected CO offset looks like air
 cleaner than ever observed; single-device LOF, whose region follows the skewed data, flags it, while the symmetric
 ellipsoid does not.
@@ -496,6 +520,7 @@ the two apart, which is Theorem~\ref{thm:level0} again.
         faults, global ones for fleet-wide ageing~\eqref{eq:lamstar}; Table~\ref{tab:caseB}.
   \item[R4] \emph{Do not apply flexible density estimators to raw redundant signals for drift detection}: their regions
         are thick off the manifold, and isolation forests saturate (Proposition~\ref{prop:saturation}; P5, case B).
+        Autoencoders behave as residual detectors only with enough data to keep their out-of-sample error near the noise.
   \item[R5] \emph{Treat a falling alarm rate as a possible sign of degradation} (Theorem~\ref{thm:dip}; P1, P7, case B).
   \item[R6] \emph{Add a distributional test}: contraction and gain--offset cancellation are invisible to every pointwise
         region but change second moments (Theorem~\ref{thm:anderson}, Proposition~\ref{prop:cancel}).
@@ -503,6 +528,8 @@ the two apart, which is Theorem~\ref{thm:level0} again.
         data~\eqref{eq:floor}.
   \item[R8] \emph{Cover the envelope faces in the reference period}; otherwise drift towards a face is missed or idle
         conditions raise nuisance alarms (Corollary~\ref{cor:baseline}).
+  \item[R9] \emph{Scale residuals by their noise, not by signal variance}: autoscaling before PCA or autoencoder training
+        measures drift on high-variance sensors on the process scale (Section~\ref{sec:level2}; P5, case B).
 \end{enumerate}
 
 %======================================================================
@@ -511,11 +538,17 @@ the two apart, which is Theorem~\ref{thm:level0} again.
 Whether unsupervised monitoring can detect drift is decided before any algorithm is chosen: by redundancy, by the
 operating envelope and by what is assumed about the operating conditions. Algorithms enter only through the shape
 of their acceptance region, which fixes a blind spot for contracting degradation and a time to failure through the
-reach. The theory explains why classical residual monitoring remains hard to beat for sensor faults and why
-flexible learned detectors can be blind to drift on redundant data. Explicit results assume a linear map and
+reach. The theory explains why classical residual monitoring remains hard to beat for sensor faults, why flexible
+learned detectors can be blind to drift on redundant data, and why the residual metric matters as much as the
+model: scaled by signal variance, even PCA and autoencoders forfeit the benefit of redundancy. Explicit results assume a linear map and
 Gaussian i.i.d.\ noise; contraction blindness, the closed forms and the optimal shape use Gaussian conditions, while
 the initial dip does not. Nonlinear gain laws, correlated noise and feedback control, which can mask degradation by
 moving operating conditions, remain open.
+
+\section*{Acknowledgment}
+% DRAFT -- the author should review and complete this statement (IEEE policy on AI-generated content).
+The author used an AI assistant (Claude, Anthropic) to draft parts of the text, the analysis code and the figures. The
+author reviewed and edited all content and takes full responsibility for it.
 
 \appendix[Proofs]
 \begin{proof}[Proof of Theorem~\ref{thm:level0nl}]

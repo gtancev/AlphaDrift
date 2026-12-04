@@ -591,6 +591,12 @@ Independently of the algorithm, three properties set the reach.
         the face, which is why it misses a dead CO sensor (Table~\ref{tab:zimm}).
   \item \emph{Extent.} A region covering the whole reference envelope (e.g.\ box calibration) has
         the largest reach in every direction.
+  \item \emph{Residual metric.} The speed-up assumes residuals measured in the noise metric, where the ball
+        $\|\Pperp(y-\mu)\|^2\le\sigma^2\chi^2_{r,1-\nu}$ is maximin (Theorem~\ref{thm:minimax} applied to the residual).
+        Autoscaling each signal by its total standard deviation $s_i$ before PCA or autoencoder training lets a drift
+        $\delta$ on channel $i$ enter as $\delta/s_i$, while the threshold is set by the scaled noise $\sigma/s_j$ of
+        low-variance channels; the speed-up shrinks by a factor of the order of $s_i/\min_js_j$. Weighting residuals by
+        their own calibration spread restores the noise metric.
   \item \emph{Boundedness of the score.} Some detectors stop responding beyond the training range,
         so their alarm rate saturates and their reach is infinite for large $\alpha$
         (Proposition~\ref{prop:saturation}).
@@ -865,7 +871,10 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         (theory $0.36$) and PCA-SPE $0.31$, a 40-fold speed-up. The one-class SVM ($9.3$) and LOF ($7.3$)
         recover less than a factor of two, as Remark~\ref{rem:shape}(i) predicts for regions thick off the
         manifold, and isolation forest never reaches 50\%: its alarm rate saturates at 18\%
-        (Proposition~\ref{prop:saturation}). For an offset on sensor 2 (small process spread) all
+        (Proposition~\ref{prop:saturation}). PCA-SPE on autoscaled signals needs $8.5$ periods, 27 times longer than on raw
+        signals with isotropic noise, and a tanh autoencoder (32--3--32) needs $7.9$; its reconstruction registers 73\% of the
+        drift, close to PCA's 76\%, so the loss comes from the metric, and weighting its residuals by their calibration
+        spread brings it to $0.50$ (Remark~\ref{rem:shape}). For an offset on sensor 2 (small process spread) all
         detectors take $1.2$--$1.4$ periods (theory $1.42$ single, $1.35$ joint): little speed-up, because
         process spread and noise are comparable in that direction (Corollary~\ref{cor:split}).
   \item[P6 Noise floor (Fig.~\ref{fig:p6}).] With AR(1) operating conditions (coefficient $0.97$ per
@@ -957,6 +966,8 @@ Network: robust covariance & 6/6 & 1.00 & 0/6 & 0.01 & 5/6 & 0.02\\
 Network: isolation forest & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
 Network: one-class SVM & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
 Network: LOF & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
+Network: autoencoder & 0/6 & 0.01 & 0/6 & 0.01 & 0/6 & 0.01\\
+Network: autoencoder, weighted & 3/6 & 0.07 & 0/6 & 0.01 & 0/6 & 0.01\\
 Network: PCA-SPE & 6/6 & 0.82 & 6/6 & 0.47 & 6/6 & 0.11\\
 Network: max sensor residual & 6/6 & \textbf{1.00} & 6/6 & \textbf{0.97} & 5/6 & \textbf{0.35}\\\bottomrule
 \end{tabular}
@@ -979,7 +990,10 @@ The results line up with the theory:
         all three degradations most reliably.
   \item \emph{Learned detectors in high dimension} (Remark~\ref{rem:shape}): network isolation forest, one-class SVM and
         LOF never detect any degradation; their regions are far thicker than the residual noise in the 15 directions
-        off the manifold.
+        off the manifold. A tanh autoencoder responds to an injected offset as strongly as PCA, but its reconstruction error on
+        held-out calibration data is about 25\% above its fit error, which raises its threshold; with 700 calibration samples,
+        residual weighting recovers only three of six CO offsets. PCA-SPE (on autoscaled signals) trails the maximum per-sensor
+        residual, which is scaled by its own residual spread.
   \item \emph{Envelope faces} (Corollary~\ref{cor:baseline}, Remark~\ref{rem:shape}(ii)): the CO sensor's raw signal falls
         with concentration, so the injected offset looks like air cleaner than ever observed. Single-device LOF, whose
         region follows the skewed data, flags it ($0.94$ in week 6); the symmetric ellipsoid of robust covariance does
@@ -1051,6 +1065,8 @@ The theory and the case study translate into rules for engineers who deploy unsu
   \item \emph{Cover the envelope faces in the reference period.} Whether gain loss and offset drift towards a face are seen,
         or produce nuisance alarms in idle or clean conditions, depends on whether the reference region includes the face
         (Proposition~\ref{prop:box}, Corollary~\ref{cor:baseline}).
+  \item \emph{Scale residuals by their noise, not by signal variance.} Autoscaling before PCA or autoencoder training measures
+        drift on high-variance sensors on the process scale (Remark~\ref{rem:shape}; P5; case study B).
 \end{enumerate}
 
 \clearpage

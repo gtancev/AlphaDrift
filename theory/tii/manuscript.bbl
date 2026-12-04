@@ -34,6 +34,15 @@ J.~F. MacGregor and T.~Kourti, ``Statistical process control of multivariate
 S.~J. Qin, ``Statistical process monitoring: basics and beyond,'' \emph{J.
   Chemometrics}, vol.~17, pp. 480--502, 2003.
 
+\bibitem{qin2012}
+------, ``Survey on data-driven industrial process monitoring and diagnosis,''
+  \emph{Annu. Rev. Control}, vol.~36, no.~2, pp. 220--234, 2012.
+
+\bibitem{yin2014}
+S.~Yin, S.~X. Ding, X.~Xie, and H.~Luo, ``A review on basic data-driven
+  approaches for industrial process monitoring,'' \emph{IEEE Trans. Ind.
+  Electron.}, vol.~61, no.~11, pp. 6418--6428, 2014.
+
 \bibitem{rousseeuw1999}
 P.~J. Rousseeuw and K.~V. Driessen, ``A fast algorithm for the minimum
   covariance determinant estimator,'' \emph{Technometrics}, vol.~41, no.~3, pp.
@@ -53,9 +62,29 @@ M.~M. Breunig, H.-P. Kriegel, R.~T. Ng, and J.~Sander, ``{LOF}: Identifying
 F.~T. Liu, K.~M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \emph{Proc.
   IEEE Int. Conf. Data Mining (ICDM)}, 2008, pp. 413--422.
 
+\bibitem{chandola2009}
+V.~Chandola, A.~Banerjee, and V.~Kumar, ``Anomaly detection: A survey,''
+  \emph{ACM Comput. Surv.}, vol.~41, no.~3, pp. 15:1--15:58, 2009.
+
+\bibitem{pang2021}
+G.~Pang, C.~Shen, L.~Cao, and A.~van~den Hengel, ``Deep learning for anomaly
+  detection: A review,'' \emph{ACM Comput. Surv.}, vol.~54, no.~2, pp.
+  38:1--38:38, 2021.
+
+\bibitem{ruff2021}
+L.~Ruff, J.~R. Kauffmann, R.~A. Vandermeulen, G.~Montavon, W.~Samek, M.~Kloft,
+  T.~G. Dietterich, and K.-R. M{\"u}ller, ``A unifying review of deep and
+  shallow anomaly detection,'' \emph{Proc. IEEE}, vol. 109, no.~5, pp.
+  756--795, 2021.
+
 \bibitem{isermann2006}
 R.~Isermann, \emph{Fault-Diagnosis Systems}.\hskip 1em plus 0.5em minus
   0.4em\relax Berlin: Springer, 2006.
+
+\bibitem{vergara2012}
+A.~Vergara, S.~Vembu, T.~Ayhan, M.~A. Ryan, M.~L. Homer, and R.~Huerta,
+  ``Chemical gas sensor drift compensation using classifier ensembles,''
+  \emph{Sens. Actuators B, Chem.}, vol. 166--167, pp. 320--329, 2012.
 
 \bibitem{quionero2009}
 J.~Qui{\~n}onero-Candela, M.~Sugiyama, A.~Schwaighofer, and N.~D. Lawrence,
@@ -66,6 +95,11 @@ J.~Qui{\~n}onero-Candela, M.~Sugiyama, A.~Schwaighofer, and N.~D. Lawrence,
 J.~Gama, I.~{\v{Z}}liobait{\.e}, A.~Bifet, M.~Pechenizkiy, and A.~Bouchachia,
   ``A survey on concept drift adaptation,'' \emph{ACM Comput. Surv.}, vol.~46,
   no.~4, pp. 44:1--44:37, 2014.
+
+\bibitem{lu2019}
+J.~Lu, A.~Liu, F.~Dong, F.~Gu, J.~Gama, and G.~Zhang, ``Learning under concept
+  drift: A review,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol.~31, no.~12, pp.
+  2346--2363, 2019.
 
 \bibitem{chow1984}
 E.~Y. Chow and A.~S. Willsky, ``Analytical redundancy and the design of robust
@@ -80,6 +114,11 @@ J.~Gertler, \emph{Fault Detection and Diagnosis in Engineering Systems}.\hskip
 R.~Dunia and S.~J. Qin, ``Subspace approach to multidimensional fault
   identification and reconstruction,'' \emph{AIChE J.}, vol.~44, no.~8, pp.
   1813--1831, 1998.
+
+\bibitem{li2000}
+W.~Li, H.~H. Yue, S.~Valle-Cervantes, and S.~J. Qin, ``Recursive {PCA} for
+  adaptive process monitoring,'' \emph{J. Process Control}, vol.~10, no.~5, pp.
+  471--486, 2000.
 
 \bibitem{polonik1997}
 W.~Polonik, ``Minimum volume sets and generalized quantile processes,''
@@ -101,6 +140,12 @@ E.~L. Lehmann and J.~P. Romano, \emph{Testing Statistical Hypotheses},
 \bibitem{hariri2021}
 S.~Hariri, M.~C. Kind, and R.~J. Brunner, ``Extended isolation forest,''
   \emph{IEEE Trans. Knowl. Data Eng.}, vol.~33, no.~4, pp. 1479--1489, 2021.
+
+\bibitem{vandenberg2006}
+R.~A. van~den Berg, H.~C.~J. Hoefsloot, J.~A. Westerhuis, A.~K. Smilde, and
+  M.~J. van~der Werf, ``Centering, scaling, and transformations: Improving the
+  biological information content of metabolomics data,'' \emph{BMC Genomics},
+  vol.~7, p. 142, 2006.
 
 \bibitem{donoho2004}
 D.~Donoho and J.~Jin, ``Higher criticism for detecting sparse heterogeneous
