@@ -1,7 +1,8 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
-\usepackage{booktabs,array}
+\usepackage{booktabs,array,graphicx}
+\graphicspath{{experiments/figures/}}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 
@@ -55,8 +56,10 @@ latent variable is undetectable for any number of sensors; with no redundancy ev
 be explained away; redundant sensors make drift visible on the noise scale rather than the
 process scale; early gain loss \emph{lowers} the alarm rate at a rate computed in closed form;
 gain and offset drift can cancel; and learned detectors can lose the advantage of classical
-residual (SPE/$Q$) monitoring if their regions are thick off the manifold. Electrochemical
-gas-sensor networks serve as a running case study.
+residual (SPE/$Q$) monitoring if their regions are thick off the manifold. Simulations confirm the
+predictions and expose two detector-specific effects: learned regions erode the boundary of a uniform
+reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift.
+Electrochemical gas-sensor networks serve as a running case study.
 \end{abstract}
 
 \tableofcontents
@@ -118,6 +121,8 @@ operating conditions and the region relate.
         process-scale part (Corollary~\ref{cor:split})---the $Q$ and $T^2$ parts of MSPM.
   \item The roles of operating-condition dynamics (noise floor, excitation) and of dimension
         (redundancy, dilution versus accumulation, estimation).
+  \item A numerical validation of six predictions (Section~\ref{sec:validation}), including the
+        saturation of isolation forests (Proposition~\ref{prop:saturation}).
 \end{itemize}
 
 \paragraph{Relation to existing work.} For \emph{additive} faults in linear models, the
@@ -726,7 +731,7 @@ conditions ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}
 \end{itemize}
 
 %======================================================================
-\section{Case study and testable predictions}\label{sec:predictions}
+\section{Case study}\label{sec:predictions}
 %======================================================================
 
 \begin{table}[h]\centering\small
@@ -743,23 +748,88 @@ were co-located decides whether they provide redundancy.}
 \label{tab:zimm}
 \end{table}
 
-Predictions for simulation and field data:
-\begin{enumerate}[label=P\arabic*.]
-  \item \textbf{Initial dip.} Under gain loss only, the ellipsoid's alarm rate falls below $\nu$ with
-        slope~\eqref{eq:dip} before rising.
-  \item \textbf{Cancellation.} Units near~\eqref{eq:cancel} show no alarm-rate rise while the first-order
-        approximation holds, for any approximately symmetric convex region.
-  \item \textbf{Failure-time law.} Under offset drift, fleet failure times follow
-        $\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ for the ellipsoid.
-  \item \textbf{Box blindness.} Under box calibration, gain-only drift is never flagged and offset drift
-        is flagged for one sign only.
-  \item \textbf{Redundancy speed-up.} With co-located or redundant sensors, residual-based detection beats
-        per-device detection by roughly process spread over noise; learned detectors with thick regions
-        recover only part of this.
-  \item \textbf{Noise floor.} Without degradation, the spread of $\widehat\FAR_W$ scales as $W^{-1/2}$ with
-        the prefactor of Proposition~\ref{prop:floor}.
-\end{enumerate}
 
+%======================================================================
+\section{Numerical validation}\label{sec:validation}
+%======================================================================
+
+We test six predictions by simulation (script and data in the accompanying repository).
+
+\paragraph{Setup.} Unless stated otherwise: $m=n=3$ with
+$S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3 cross-sensitive),
+Gaussian conditions with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$ and correlation
+$0.3$ between variables 2 and 3, noise $\sigma=2$, level $\nu=0.05$, and $N=3000$ reference samples.
+Learned detectors are fitted on standardised signals: robust covariance (MCD), isolation forest (200 trees),
+RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
+
+\begin{description}[font=\normalfont\bfseries]
+  \item[P1 Initial dip (Fig.~\ref{fig:p1}).] Under uniform gain loss every detector's alarm rate falls
+        below $\nu$, as Theorem~\ref{thm:dip} predicts for the ellipsoid; the theorem's slope ($-0.29$)
+        matches a dedicated Monte Carlo check to within $3\times10^{-4}$ in alarm rate at
+        $\varepsilon=0.01$. The rate never recovers: at $\varepsilon=0.6$ it lies between $0.003$ and
+        $0.015$. This is Proposition~\ref{prop:dead} at work: the dead-array point has squared Mahalanobis
+        distance $5.48<\chi^2_{3,0.95}=7.81$, so it lies inside the ellipsoid.
+  \item[P2 Cancellation (Fig.~\ref{fig:p2}).] For a single-variable sensor ($s=0.5$, $\mu_x=100$,
+        $\sigma_x=20$), the alarm rate after one period has a valley along the exact mean-preserving line
+        $d=s\mu_x(1-D)$; on it the ideal interval's alarm rate never exceeds $0.049\le\nu$
+        (Theorem~\ref{thm:anderson}). Isolation forest shows the same valley. The first-order line
+        \eqref{eq:cancel} is accurate for $D\gtrsim0.85$.
+  \item[P3 Failure-time law (Fig.~\ref{fig:p3}).] For 150 units with offset rates drawn uniformly from
+        $\pm(50,12,10)$ per period, robust covariance reaches 50\% alarms at
+        $0.996\times$ the predicted $t^\ast$ (interquartile range $0.981$--$1.004$; rank correlation
+        $0.999$). Isolation forest is $1.21\times$ slower (IQR $1.06$--$1.33$; rank correlation $0.96$):
+        its region has larger reach.
+  \item[P4 Box calibration (Fig.~\ref{fig:p4}).] With reference conditions uniform on
+        $[0,1000]\times[0,100]^2$ and log-normal operating data near the zero face, offset drift into the
+        box is never flagged (alarm rates fall to $\le0.025$), while drift toward the zero face is
+        (0.64--0.83 after three periods). Contrary to the idealised case (a) of
+        Proposition~\ref{prop:box}, gain loss \emph{is} flagged (0.62--0.96). The cause is case (b):
+        on uniform test points, the learned regions flag 0\% of the interior, 36--42\% of points near two
+        faces and 78--94\% near three faces, and 88--100\% around the zero corner. The detectors buy this
+        ``sensitivity'' with nuisance alarms whenever the process is genuinely near zero.
+  \item[P5 Redundancy (Fig.~\ref{fig:p5}).] A second co-located device with gains perturbed by up to
+        $\pm20\%$ gives $m=6$, $n=3$. For an offset on sensor 1 (large process spread), one device needs
+        $14.1$ periods to reach 50\% alarms (theory $14.2$); robust covariance on both devices needs $0.35$
+        (theory $0.36$) and PCA-SPE $0.31$, a 40-fold speed-up. The one-class SVM ($9.3$) and LOF ($7.3$)
+        recover less than a factor of two, as Remark~\ref{rem:shape}(i) predicts for regions thick off the
+        manifold, and isolation forest never reaches 50\%: its alarm rate saturates at 18\%
+        (Proposition~\ref{prop:saturation}). For an offset on sensor 2 (small process spread) all
+        detectors take $1.2$--$1.4$ periods (theory $1.42$ single, $1.35$ joint): little speed-up, because
+        process spread and noise are comparable in that direction (Corollary~\ref{cor:split}).
+  \item[P6 Noise floor (Fig.~\ref{fig:p6}).] With AR(1) operating conditions (coefficient $0.97$ per
+        sample) and no degradation, the standard deviation of $\widehat\FAR_W$ matches
+        Proposition~\ref{prop:floor} to within 4\% for $W=25$--$1600$, whereas the formula for independent
+        samples underestimates it by a factor of about $2.6$ ($\tau_{\mathrm{int}}\approx6.5$).
+\end{description}
+
+\begin{figure}[p]\centering
+  \includegraphics[width=0.48\textwidth]{p1_dip.pdf}\hfill
+  \includegraphics[width=0.44\textwidth]{p3_failure_times.pdf}
+  \caption{\emph{Left (P1):} alarm rate under uniform gain loss; dotted, the first-order slope of
+  Theorem~\ref{thm:dip}. \emph{Right (P3):} simulated versus predicted time to 50\% alarms for a fleet
+  with random offset drift.}
+  \label{fig:p1}\label{fig:p3}
+\end{figure}
+\begin{figure}[p]\centering
+  \includegraphics[width=0.85\textwidth]{p2_cancel.pdf}
+  \caption{P2: alarm rate after one period as a function of gain factor $D$ and offset drift $d$.}
+  \label{fig:p2}
+  \vspace{1em}
+  \includegraphics[width=\textwidth]{p4_box.pdf}
+  \caption{P4: box calibration with learned detectors.}
+  \label{fig:p4}
+\end{figure}
+\begin{figure}[p]\centering
+  \includegraphics[width=\textwidth]{p5_redundancy.pdf}
+  \caption{P5: time to 50\% alarms for a single device and for two co-located devices.}
+  \label{fig:p5}
+  \vspace{1em}
+  \includegraphics[width=0.45\textwidth]{p6_floor.pdf}
+  \caption{P6: spread of the windowed alarm rate without degradation.}
+  \label{fig:p6}
+\end{figure}
+
+\clearpage
 %======================================================================
 \section{Limitations}
 %======================================================================

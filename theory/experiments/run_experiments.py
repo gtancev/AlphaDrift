@@ -1,6 +1,6 @@
 """Numerical validation of the detectability paper (predictions P1-P6).
 
-Usage:  python run_experiments.py [--quick]
+Usage:  python run_experiments.py [--quick] [--only p1,p5]
 Writes figures to ./figures and numbers to ./results.json.
 """
 import json
@@ -18,6 +18,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -155,7 +156,7 @@ def p1():
     ax.set_xlabel(r"uniform gain loss $\varepsilon$")
     ax.set_ylabel("alarm rate")
     ax.set_title("P1  Gain loss first lowers the alarm rate")
-    ax.legend(loc="upper left", ncol=1)
+    ax.legend(loc="upper right", ncol=1)
     save(fig, "p1_dip")
 
 
@@ -339,6 +340,8 @@ def p5():
         ax.axvline(pred[cname]["single"], color=C["dev"], ls=":", lw=1.0)
         ax.axvline(pred[cname]["joint"], color=C["ell"], ls=":", lw=1.0)
         ax.set_xscale("log")
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.set_title(cname)
         ax.set_xlabel(r"time to 50% alarms [periods]")
         ax.set_yticks(yv); ax.set_yticklabels(names)
@@ -389,12 +392,19 @@ def p6():
     save(fig, "p6_floor")
 
 
+ONLY = next((a.split("=", 1)[1] if "=" in a else sys.argv[sys.argv.index(a) + 1]
+             for a in sys.argv if a.startswith("--only")), None)
+if ONLY and (OUT / "results.json").exists():
+    results.update(json.load(open(OUT / "results.json")))
 for f in [p1, p2, p3, p4, p5, p6]:
+    if ONLY and f.__name__ not in ONLY.split(","):
+        continue
     t0 = time.time()
     f()
     print(f"{f.__name__} done in {time.time() - t0:.1f}s", flush=True)
 
-results["runtime_s"] = time.time() - t_start
+if not ONLY:
+    results["runtime_s"] = time.time() - t_start
 with open(OUT / "results.json", "w") as fh:
     json.dump(results, fh, indent=1, default=float)
 print(json.dumps({k: v for k, v in results.items() if k in ("P3", "P5", "P6")}, indent=1, default=float)[:3000])
