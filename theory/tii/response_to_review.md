@@ -9,7 +9,21 @@ to the revised manuscript (`manuscript.tex`); new experiments are in `experiment
 New paragraph "Nonlinear response" (Sec. When Detection Is Reliable). A fixed projection is a global linearisation,
 and curvature leaks process variation of second order in its spread into the residual. With a local linearisation
 (nonlinear least-squares fit x̂, Jacobian J at x̂, residual y − h(x̂)), the residual lies to first order in σ in
-range(J)^⊥, and Theorem 6 holds with P⊥(x̂) = I − JJ⁺. Not implemented experimentally; stated as a first-order result.
+range(J)^⊥, and Theorem 6 holds with P⊥(x̂) = I − JJ⁺. This is stated as a first-order result; the proof is not
+written out.
+
+The turbines test it empirically (`experiments/care_regime.py`, Sec. X). The test points are split by whether ambient
+temperature, which is not monitored, lies within its calibration range. Medians over the 11 normal datasets:
+
+| Residual model | Level inside the range | Level outside the range |
+|---|---|---|
+| Linear | 0.077 | 0.28 |
+| Regime-wise (one linear model per power quintile) | 0.075 | 0.17 |
+| Nonlinear (each signal predicted from all others by gradient boosting) | 0.039 (IQR 0.021–0.072) | 0.46 |
+
+The nonlinear residual still detects 99.6 % of the injected drifts, with a median detection time of 15 days against 13
+for the linear model. Curvature is therefore curable by a local model; extrapolation beyond the calibrated envelope is
+not, by any model.
 
 ## 3.2 / Q2 Conditional guarantee; feedback control
 
@@ -61,7 +75,11 @@ Validation:
 | Tennessee Eastman, model refitted on N calibration samples, 5 draws each | N = 200 | observed/certified 0.79–0.96; level 0.03–0.07 | — |
 | | N = 10⁴ | observed/certified 0.89–1.03; level 0.050–0.054 | — |
 
-Calibration uncertainty is propagated into the certificate only to first order. This is now named as open in the
+The certified time itself needs no correction. It is computed with the same estimated projection and whitening as the
+test, so the drift term of the statistic is exactly κ̂vt. Estimation enters only the null law, through leakage that
+makes alarms earlier, not later. This explains why observed times sit at or below certified ones on Tennessee Eastman
+even for small N (new remark after Proposition 3). Calibration uncertainty in the level is still treated only to first
+order. This is now named as open in the
 conclusion.
 
 ## Q4 Changes of the calibration manifold
@@ -69,17 +87,24 @@ conclusion.
 Added: sensor replacement, re-mounting or process modifications change h itself. The residual test flags them like
 degradation; telling them apart needs maintenance records and a new reference after each such change.
 
-## Q5 / Noise model
+## Q5 / Noise model, fault diversity
 
-Added under "Hypotheses and practice":
+Added under "Hypotheses and practice", and tested in a new synthetic study (P9;
+`experiments/robust_synthetic.py`). The setup is m = 10, n = 3, the true projection, and 400 runs per case; theory is in
+parentheses. The full table is in the extended draft.
 
-| Noise property | Effect on the guarantees |
-|---|---|
-| Heavy tails | Keep the level with a held-out threshold, with λ* solved at that threshold. This is what the turbine study does. |
-| Temporal correlation | Keeps the per-sample level but correlates alarms, so windows must follow the noise-floor result (eq. floor). |
-| Scale depending on the operating point (heteroscedastic) | Breaks part (i) unless the noise is whitened locally. |
+| Case | Effect on the guarantees | Simulation (theory) |
+|---|---|---|
+| AR(1) noise, coefficient 0.9 | Keeps the per-sample level and the detection time; correlates alarms, so windows must follow eq. floor. | Level 0.050 (0.05); t* 5.8 (6.06); alarm τ_int 2.63 (2.65) |
+| Noise scale growing with an operating variable | Breaks part (i); local whitening repairs it. | Level 0.197 (0.196); 0.743 (0.744) after an operating shift; 0.050 with local whitening |
+| Multivariate t noise, 4 degrees of freedom | Needs a held-out threshold; the certificate solved at that threshold is then slightly early. | Level 0.096 with the χ² threshold, 0.048 held out; t* 8.95, certified 8.51 |
+| Offset present 30 % of the time | Follows Theorem 6(ii) conditional on the operating point. | Alarm plateau 0.333 (0.335); t*₀.₂₅ 7.2 (7.5) |
+| Two sensors drifting together | Certificate with the combined direction. | t* 5.95 (6.18) |
+| Gain loss | Operating-point average of Theorem 6(ii). | Alarm-curve RMS error 0.021, ensemble sd 0.025 |
 
 ## Prominence of the turbine false-alarm failure
+
+The conclusion and rule R8 now also report the diagnosis (see 3.1): within the calibrated temperature range a nonlinear residual model restores the level; beyond it no model can.
 
 The abstract now states "The guarantee requires stationary residual noise". The conclusion says that an unseen season
 broke the guarantee on the turbines and that it must be checked on time-ordered data. Section X reports the
@@ -87,12 +112,10 @@ time-ordered level (0.10, range 0.01–0.27) next to the successful detection-ti
 
 ## Points not addressed experimentally
 
-- **Fault diversity** (nonlinear, intermittent, interacting faults). The theory covers any path through Theorem 6(ii)
-  conditional on x_t, but the experiments use ramps.
-- **Closed loop:** see 3.2.
-- **Fully non-Gaussian calibration experiments** beyond the turbine data.
-
-These would need new simulations or plant data and are left for future work.
+- **Closed loop:** see 3.2. A test needs a simulation with the drifting transmitter inside a control loop.
+- **Real ageing against an independent reference:** all quantitative fault tests use injected faults. A real test needs
+  data with reference measurements, which none of the three datasets has.
+- **Calibration uncertainty in the level beyond first order** (Proposition 3).
 
 ## Reproducibility
 

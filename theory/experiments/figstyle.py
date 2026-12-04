@@ -83,6 +83,6 @@ def panel(ax, letter):
 
 def save(fig, path):
     """Save at exact size (no tight bbox) as PDF and PNG preview."""
-    fig.savefig(f"{path}.pdf")
+    fig.savefig(f"{path}.pdf", metadata={"CreationDate": None})          # reproducible bytes
     fig.savefig(f"{path}.png", dpi=200)
     plt.close(fig)
