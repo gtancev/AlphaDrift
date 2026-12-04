@@ -486,17 +486,29 @@ alarm curves from simulation studies.
 \subsection{What sets the reach: region geometry}
 
 \begin{proposition}[Box calibration]\label{prop:box}
-Let reference conditions be uniform on a box $B$, $m=n$, and take the noise-free limit with
-ideal region $A=SB+z$. If the operating data lie in $B$, a sample is flagged iff
-$S^{-1}(S_tx_t+\delta_t)\notin B$. Per-variable gain loss ($S_t=S\Lambda_t$,
-$0\preceq\Lambda_t\preceq I$, $0\in B$) is never flagged; offset drift is flagged once a
-coordinate of $x_t+S^{-1}\delta_t$ leaves $B$---quickly towards a face near which the process
-operates, slowly towards a distant one.
+Let reference conditions be uniform on a box $B\ni0$, $m=n$, and work in the noise-free limit. For a
+region $A$ write $A_x:=S^{-1}(A-z)$ for its image in condition coordinates. A sample is flagged iff
+$S^{-1}(S_tx_t+\delta_t)\notin A_x$. Hence:
+\begin{enumerate}[label=(\alph*)]
+  \item if $A_x=B$, per-variable gain loss ($S_t=S\Lambda_t$, $0\preceq\Lambda_t\preceq I$) is never
+        flagged, and offset drift is flagged once a coordinate of $x_t+S^{-1}\delta_t$ leaves $B$:
+        quickly towards a face near which the process operates, slowly towards a distant one;
+  \item if $A_x\subsetneq B$ excludes a neighbourhood $U$ of $0$, gain loss is flagged as soon as
+        $\Lambda_tx_t\in U$ with positive probability.
+\end{enumerate}
 \end{proposition}
 \begin{proof}
-$y_t\in A$ iff $S^{-1}(y_t-z)\in B$; for $x\in B\ni0$ and diagonal $0\preceq\Lambda\preceq I$,
-$\Lambda x\in B$ when $B$ is a box with $0\in B$.
+$y_t\in A$ iff $S^{-1}(y_t-z)\in A_x$. For $x\in B\ni0$ and diagonal $0\preceq\Lambda\preceq I$,
+$\Lambda x\in B$.
 \end{proof}
+
+Case (a) is the $\nu\to0$ idealisation: a region of level $\nu>0$ must exclude mass $\nu$, and since a
+uniform density has no interior level structure, which mass is excluded is decided by the estimator.
+Kernel, nearest-neighbour and tree-based estimators have boundary bias and remove a shell along the
+faces that is thickest at the corners (Section~\ref{sec:validation}), which puts them in case (b).
+By Corollary~\ref{cor:separable} this is \emph{not} a way around Level~0: the same region also flags a
+healthy instrument whenever the process genuinely operates near $x=0$. Gain loss is ``detected'' only
+at the price of nuisance alarms (F1) in clean or idle conditions.
 
 \begin{proposition}[Dead instrument]\label{prop:dead}
 If $S_t\to0$ with $\delta_t=0$, then $Q_t\to\mathcal N(z,\sigma^2I)$ and, as $\sigma\to0$, the
@@ -520,8 +532,32 @@ Independently of the algorithm, three properties set the reach.
         the face, which is why it misses a dead CO sensor (Table~\ref{tab:zimm}).
   \item \emph{Extent.} A region covering the whole reference envelope (e.g.\ box calibration) has
         the largest reach in every direction.
+  \item \emph{Boundedness of the score.} Some detectors stop responding beyond the training range,
+        so their alarm rate saturates and their reach is infinite for large $\alpha$
+        (Proposition~\ref{prop:saturation}).
 \end{enumerate}
 \end{remark}
+
+\begin{proposition}[Saturation of isolation forests]\label{prop:saturation}
+Consider an isolation forest, or any tree ensemble whose split thresholds on a coordinate lie within the
+range of the training values in that node. Let $M_j$ be the maximum training value of coordinate $j$.
+Then the anomaly score of $y$ does not depend on $y_j$ on $\{y_j\ge M_j\}$. Consequently, for an
+axis-aligned additive drift $\delta_t=vt\,e_j$, $\FAR(t)$ is constant once all drifted samples exceed
+$M_j$: it converges to a limit $\alpha_{\mathrm{sat}}$, and $w_A^\alpha(e_j)=\infty$ for every
+$\alpha>\alpha_{\mathrm{sat}}$.
+\end{proposition}
+\begin{proof}
+At every node splitting on $j$, the threshold is at most the node's maximum, hence at most $M_j$. A
+point with $y_j\ge M_j$ therefore always goes to the upper child, whatever its exact value, so its path,
+and hence its path length in every tree, does not depend on $y_j$. The same holds for $y_j\le$ the
+training minimum.
+\end{proof}
+
+The limit $\alpha_{\mathrm{sat}}$ is the fraction of samples that are anomalous when their drifted
+coordinate is placed at the edge of the training range; it can be far below $\tfrac12$
+(Section~\ref{sec:validation}). The same holds for oblique drift once several coordinates leave their
+ranges. A score that is bounded outside the training range is a structural reason why a detector cannot
+track how far drift has gone.
 
 \begin{remark}[Optimal regions]
 For a known drift direction and Gaussian $Q_0$, the alarm-maximising region at level $\nu$ is a
