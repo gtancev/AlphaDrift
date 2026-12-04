@@ -392,19 +392,20 @@ def p6():
     save(fig, "p6_floor")
 
 
-ONLY = next((a.split("=", 1)[1] if "=" in a else sys.argv[sys.argv.index(a) + 1]
-             for a in sys.argv if a.startswith("--only")), None)
-if ONLY and (OUT / "results.json").exists():
-    results.update(json.load(open(OUT / "results.json")))
-for f in [p1, p2, p3, p4, p5, p6]:
-    if ONLY and f.__name__ not in ONLY.split(","):
-        continue
-    t0 = time.time()
-    f()
-    print(f"{f.__name__} done in {time.time() - t0:.1f}s", flush=True)
+if __name__ == "__main__":
+    ONLY = next((a.split("=", 1)[1] if "=" in a else sys.argv[sys.argv.index(a) + 1]
+                 for a in sys.argv if a.startswith("--only")), None)
+    if ONLY and (OUT / "results.json").exists():
+        results.update(json.load(open(OUT / "results.json")))
+    for f in [p1, p2, p3, p4, p5, p6]:
+        if ONLY and f.__name__ not in ONLY.split(","):
+            continue
+        t0 = time.time()
+        f()
+        print(f"{f.__name__} done in {time.time() - t0:.1f}s", flush=True)
 
-if not ONLY:
-    results["runtime_s"] = time.time() - t_start
-with open(OUT / "results.json", "w") as fh:
-    json.dump(results, fh, indent=1, default=float)
-print(json.dumps({k: v for k, v in results.items() if k in ("P3", "P5", "P6")}, indent=1, default=float)[:3000])
+    if not ONLY:
+        results["runtime_s"] = time.time() - t_start
+    with open(OUT / "results.json", "w") as fh:
+        json.dump(results, fh, indent=1, default=float)
+    print(json.dumps({k: v for k, v in results.items() if k in ("P3", "P5", "P6")}, indent=1, default=float)[:3000])
