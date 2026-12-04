@@ -246,6 +246,34 @@ region(s) considered.
 it exceeds a given $\alpha>\nu$.
 \end{definition}
 
+\subsection{Standing assumptions}\label{sec:assumptions}
+All results are derived from the following assumptions; each result states the subset it uses.
+\begin{description}[font=\normalfont\bfseries]
+  \item[A1 (measurement)] Signals obey~\eqref{eq:modelnl} with $h$ continuous and injective on a closed domain
+        $\mathcal D\supseteq\X$ (Assumption~\ref{ass:ident}); explicit results use the linear form~\eqref{eq:model}
+        with $S$ of full column rank, or its local linearisation.
+  \item[A2 (degradation)] Degradation changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
+        $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and are
+        not distinguished from degradation.
+  \item[A3 (noise)] $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and past
+        conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by whitening;
+        non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
+  \item[A4 (operating conditions)] Their law is unknown; prior knowledge is only the class $\Pclass$
+        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Level~1 and the
+        ellipsoid results add Gaussian E0 conditions (Assumption~\ref{ass:gauss}).
+  \item[A5 (detectors)] A pointwise detector is a fixed acceptance region whose level $\nu$ is set on healthy reference
+        data; general detectors are used only in Level~0.
+  \item[A6 (calibration)] Healthy calibration data are available: i.i.d.\ Gaussian for Proposition~\ref{prop:estimated},
+        exchangeable with the monitored healthy data for Proposition~\ref{prop:finite}.
+\end{description}
+The hierarchy is monotone in the assumptions. Level~0 results need A1, A2 and the noise law of A3 only, and hold for
+every detector, however it uses the history. Level~1 adds A5 and Gaussian conditions; the reach results of Level~2
+use A5 and E0. The certificate (Theorem~\ref{thm:reliable}) uses A1--A3 in linear form and drops every assumption
+on the conditions, which is why it survives E1, E2 and strictly causal feedback. The one closed-loop exception, a
+controlled variable seen by its own transmitter only, is not a failure of A3: feedback places the offset in
+$\range(S)$, a Level~0 case (Section~\ref{sec:more}). The design rules of Section~\ref{sec:rules} are traced back to
+these assumptions in Table~\ref{tab:trace}.
+
 %======================================================================
 \section{Level 0: what no method can detect}\label{sec:level0}
 %======================================================================
@@ -260,7 +288,7 @@ Characteristic functions multiply under independent sums, and the Gaussian chara
 function never vanishes.
 \end{proof}
 
-\begin{assumption}[Identifiable reference model]\label{ass:ident}
+\begin{assumption}[Identifiable reference model; A1, nonlinear form]\label{ass:ident}
 $h$ is continuous and injective on a closed domain $\mathcal D\supseteq\X$ (the domain over
 which $\Pclass$ is defined), so that $h^{-1}:h(\mathcal D)\to\mathcal D$ is Borel.
 \end{assumption}
@@ -363,7 +391,7 @@ reliable as the stationarity of the process itself (Section~\ref{sec:env}).
 
 Even when $Q_t$ changes, a pointwise detector sees only the mass outside $A$. In this section:
 
-\begin{assumption}[Gaussian conditions]\label{ass:gauss}
+\begin{assumption}[Gaussian conditions; A4]\label{ass:gauss}
 $x_t\sim\mathcal N(\mu_x,\Sigma_x)$ (E0), so at reference $y\sim\mathcal N(\mu,\Sigma)$ with
 $\mu=S\mu_x+z$, $\Sigma=S\Sigma_xS^\top+\sigma^2I$.
 \end{assumption}
@@ -1476,7 +1504,33 @@ xmeas & variable & & certified & outside & inside & outside & inside\\\midrule
 \section{Design rules for monitoring under drift}\label{sec:rules}
 %======================================================================
 
-The theory and the case study translate into rules for engineers who deploy unsupervised monitoring.
+The theory and the case study translate into rules for engineers who deploy unsupervised monitoring. They are
+consequences, not recommendations from experience alone: Table~\ref{tab:trace} lists for each the results it follows
+from, the assumptions of Section~\ref{sec:assumptions} those results use, and the experiments that tested it. A rule
+is only as safe as its assumptions; where an experiment found an assumption violated, the rule carries the exception.
+
+\begin{table}[ht]
+\centering\small
+\caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
+that tested it.}\label{tab:trace}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\toprule
+Rule & Statement (short) & Results & Assumptions & Tested in\\
+\midrule
+R1 & no self-detection of gain loss & Thm.~\ref{thm:level0nl}, Cor.~\ref{cor:separable}, Prop.~\ref{prop:dead} & A1, A2, A3; A4 ($\Pclass_\X$, box $\ni0$) & case B\\
+R2 & monitor the residual space & Cor.~\ref{cor:split}, Thm.~\ref{thm:reliable}(i)--(ii) & A1 (linear), A2, A3 & P5, P9, cases A, B, TEP\\
+R3 & match statistic to drift sparsity & Thm.~\ref{thm:reliable}(iii), Prop.~\ref{prop:dim}, Thm.~\ref{thm:minimax} & A1 (linear), A3, A5 & Table~\ref{tab:caseB}\\
+R4 & no flexible density estimators on raw redundant signals & Thm.~\ref{thm:reach}, Prop.~\ref{prop:saturation} & A4 (E0), A5 & P3, P5, case B, Sec.~\ref{sec:more}\\
+R5 & falling alarm rate may signal degradation & Thm.~\ref{thm:dip}, Cor.~\ref{cor:dipgauss} & A1 (linear), A2 (uniform gain), A3, A4 (E0), A5 & P1, P7, case B\\
+R6 & add a distributional test & Thm.~\ref{thm:anderson}, Prop.~\ref{prop:cancel} & A1 (linear), A3, A4 (Gaussian), A5 & P2\\
+R7 & windows to process memory; matched realised levels & Prop.~\ref{prop:floor} & A4 (E1), A5 & P6, case B\\
+R8 & cover the envelope faces & Cor.~\ref{cor:baseline}, Prop.~\ref{prop:box} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
+R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
+R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
+\bottomrule
+\end{tabular}
+\end{table}
 \begin{enumerate}[label=R\arabic*.]
   \item \emph{Do not expect an instrument to detect its own gain loss.} Without redundancy or a reference, uniform gain
         loss is indistinguishable from a change of operating conditions (Corollary~\ref{cor:separable}; case study B).
