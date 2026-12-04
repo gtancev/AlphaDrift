@@ -38,7 +38,7 @@ def load(eid):
     d = pd.read_csv(DATA / "datasets" / f"{eid}.csv", sep=";")
     cols = [c for c in d.columns if c.endswith("_avg") and c not in DROP]
     d["t"] = pd.to_datetime(d["time_stamp"])
-    return d, cols
+    return d.dropna(subset=cols), cols
 
 
 def build(Zfit, rng):
@@ -79,6 +79,16 @@ def thresholds(S, Zref):
 
 
 def run(eid):
+    cache = HERE / "care" / ("per_oracle" if ORACLE else "per") / f"{eid}.json"
+    if cache.exists() and "--rerun" not in sys.argv:
+        return json.loads(cache.read_text())
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    res = _run(eid)
+    cache.write_text(json.dumps(res))
+    return res
+
+
+def _run(eid):
     rng = np.random.default_rng(SEED)
     d, cols = load(eid)
     d = d[d.status_type_id == 0]
