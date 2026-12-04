@@ -127,6 +127,42 @@ def care(v=0.05):
     return dict(datasets=out, normal=sorted(int(e) for e in cs.NORMAL), unit="test days")
 
 
+# ------------------------------------------------------------------ calibration size (Tennessee Eastman)
+def tep_ncal(sizes=(200, 500, 2000, 10000), reps=5, ntest=150, v=0.1, onset=160, dt=0.05):
+    """Certified vs observed time and realised level when the residual model is fitted on N calibration samples."""
+    D = HERE / "tep" / "data"
+    Xtr = np.load(D / "TEP_FaultFree_Training.npz")["X"][:, 20:, :22].astype(float)
+    Xte = np.load(D / "TEP_FaultFree_Testing.npz")["X"][:ntest, 20:, :22].astype(float)
+    T0 = onset - 21
+    t_h = (np.arange(Xte.shape[1]) - T0) * dt
+    ramp = np.clip(t_h, 0, None)
+    Yfit_all, Yhold_all = Xtr[:150].reshape(-1, 22), Xtr[150:250].reshape(-1, 22)
+    rng = np.random.default_rng(1)
+    out = []
+    for N in sizes:
+        for rep in range(reps):
+            Yfit = Yfit_all[rng.choice(len(Yfit_all), N, replace=False)]
+            Yhold = Yhold_all[rng.choice(len(Yhold_all), N, replace=False)]
+            mu, sd = Yfit.mean(0), Yfit.std(0)
+            std = lambda Y: (Y - mu) / sd
+            T, kappa, r, k = residual_test(std(Yfit))
+            _, c, _, cert = certificate(T, kappa, r, std(Yhold), v)
+            Tn = T(std(Xte.reshape(-1, 22)))
+            ratios = []
+            for j in np.flatnonzero(cert < 40):
+                X = Xte.copy()
+                X[:, :, j] += v * sd[j] * ramp
+                p_ = (T(std(X.reshape(-1, 22))) > c).reshape(X.shape[:2]).mean(0)
+                i = np.flatnonzero((p_ >= 0.5) & (t_h >= 0))
+                ratios.append(float(t_h[i[0]]) / cert[j] if len(i) else np.inf)
+            out.append(dict(N=N, rep=rep, k=k, level=float((Tn > c).mean()), n_cert=len(ratios),
+                            ratio_median=float(np.median(ratios)), ratio_max=float(np.max(ratios)),
+                            ratio_min=float(np.min(ratios)), cert=cert.tolist()))
+            print(out[-1]["N"], rep, k, round(out[-1]["level"], 3), len(ratios), round(out[-1]["ratio_median"], 2),
+                  round(out[-1]["ratio_min"], 2), round(out[-1]["ratio_max"], 2), flush=True)
+    return out
+
+
 def summary(R):
     def ratio(cert, obs, horizon):
         cert, obs = np.asarray(cert, float), np.array([np.nan if o is None else o for o in obs])
@@ -135,11 +171,19 @@ def summary(R):
         return dict(n=int(m.sum()), detected=int(np.isfinite(q).sum()), median=float(np.nanmedian(q)),
                     q10=float(np.nanquantile(q, .1)), q90=float(np.nanquantile(q, .9)),
                     frac_within=float(np.nanmean(np.where(np.isfinite(q), q, np.inf) <= 1.1)))
+    nc = R.get("tep_ncal", [])
     t = R["tep"]
-    s = {"tep": dict(level_chi2=t["level_chi2"], level_fitted=t["level_fitted"], r=t["r"],
+    s = {"tep_ncal": {N: dict(level_mean=float(np.mean([x["level"] for x in nc if x["N"] == N])),
+                              level_range=[float(min(x["level"] for x in nc if x["N"] == N)),
+                                           float(max(x["level"] for x in nc if x["N"] == N))],
+                              ratio_median=float(np.median([x["ratio_median"] for x in nc if x["N"] == N])),
+                              ratio_range=[float(min(x["ratio_min"] for x in nc if x["N"] == N)),
+                                           float(max(x["ratio_max"] for x in nc if x["N"] == N))])
+                      for N in sorted({x["N"] for x in nc})},
+         "tep": dict(level_chi2=t["level_chi2"], level_fitted=t["level_fitted"], r=t["r"],
                      chi2=ratio(t["cert_chi2"], t["obs"]["chi2"], 40),
                      fitted=ratio(t["cert_fitted"], t["obs"]["fitted"], 40))}
-    C = R["care"]["datasets"]
+    C = {int(k): v for k, v in R["care"]["datasets"].items()}
     N = R["care"]["normal"]
     cert = np.concatenate([C[e]["cert_fitted"] for e in N])
     obs = sum([C[e]["obs"] for e in N], [])
@@ -160,6 +204,9 @@ if __name__ == "__main__":
         R["tep"] = tep()
     if "care" in sys.argv[1:] or "care" not in R:
         R["care"] = care()
+    if "ncal" in sys.argv[1:] or "tep_ncal" not in R:
+        R["tep_ncal"] = tep_ncal()
+        f.write_text(json.dumps(R, indent=1))
     R["summary"] = summary(R)
     f.write_text(json.dumps(R, indent=1))
     print(json.dumps(R["summary"], indent=1))
