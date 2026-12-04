@@ -37,8 +37,33 @@ that acts on past measurements. The proof is unchanged, because conditioning on 
 - Feedback hides degradation from the drifting signal itself, which is what per-variable limits watch, not from the
   residual.
 
-We state plainly that this is theory only. The case studies inject drift outside the control loops; this limitation is
-now in the conclusion ("Open are an empirical test in closed loop ...") and in the extended draft's Limitations.
+**Tested in closed loop, with one correction to the claim.** We simulated the revised Tennessee Eastman plant (Bathelt,
+Ricker and Jelali, 2015) under Ricker's decentralised Mode 1 control, ported from his Simulink model to Python
+(`experiments/tep_closed/`, `experiments/tep_closed_study.py`). An offset ramp of 0.2 calibration sd per hour went into
+each of the 22 sensors, 20 runs per case. In one variant only the monitor sees it ("outside the loop"); in the other the
+controllers see it too ("inside").
+
+| Sensors | Observed / certified time, outside | Inside |
+|---|---|---|
+| 9 uncontrolled (8 certified within 44 h) | 0.93–1.16 | identical |
+| 8 controlled variables also seen by other sensors (pressure, flows, separator temperature) | 0.98–1.13 | 0.67–1.17 |
+| 4 controlled variables seen only by their own transmitter (reactor level and temperature, separator and stripper levels) | 0.94–1.04 | **never detected** |
+
+- Limits on the drifting signal itself are blind inside the loop for 6 of 13 controlled transmitters, and for none
+  outside. This confirms that feedback hides degradation from the drifting signal.
+- Where other sensors see the controlled variable, the loop moves the displacement onto them. With drift on the reactor
+  pressure transmitter, the separator and stripper pressures shift by −7.4 sd each; the certificate holds.
+- Where only the drifting transmitter sees the variable, the loop turns the offset into a real change of an unmeasured
+  state. No measurement then shifts by more than 0.8 sd: the drift has become Level 0 (offset in range(S),
+  Corollary 3). Closed-loop calibration had held that direction still, so the data-fitted certificate wrongly reported it
+  detectable. This is the weak point of Proposition 3 (γ_k → 0).
+- On eight further normal runs the realised level is 0.086 (0.01–0.37 per run): slow feed-composition excursions leave
+  the operating range of the 16 calibration runs.
+
+The "Feedback" paragraph, the contribution list, rule R10 and the conclusion now state the condition and the
+exception. A new paragraph "Closed loop" in Section X gives the results, and the extended draft adds a per-sensor table.
+Open-loop injection, the usual protocol and ours on recorded data, overstates detectability exactly where a controlled
+variable has no second sensor. The simulation omits Ricker's override loops.
 
 ## 3.3 / Q3 Admissible operating-condition classes in practice
 
@@ -147,9 +172,19 @@ separate ageing from temperature-dependent response, as the manuscript says. A r
 calibration days alone extrapolates its temperature terms and would predict a rate of 0.63. Fitting over the whole
 period avoids this. Details and a figure are in the extended draft.
 
+## Broader implication: GMP manufacturing (point 9)
+
+We agree, and added a paragraph "Regulated manufacturing" to the extended draft (section Mapping to industrial
+settings); the manuscript has no space for it.
+- The theory changes the question a justification answers: not how well a model performed on historical anomalies,
+  but whether the instrumentation can detect the degradation modes that matter, and within what time.
+- Levels 0–1 list the drifts no monitor can see. These include, after the closed-loop study, drift of controlled
+  variables that only a single transmitter measures.
+- Theorem 6 gives a per-sensor detection time to set against the calibration interval (R10).
+- As the reviewer says, this supplements instrument qualification and calibration; it does not replace them.
+
 ## Points not addressed experimentally
 
-- **Closed loop:** see 3.2. A test needs a simulation with the drifting transmitter inside a control loop.
 - **A tight non-asymptotic bound for operating shifts:** the bound of Proposition 4 is valid but conservative (see Q1).
 
 ## Reproducibility

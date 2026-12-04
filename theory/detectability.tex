@@ -840,10 +840,14 @@ $\Sigma_\varepsilon$, all statements hold after whitening by $\Sigma_\varepsilon
 \end{remark}
 
 \begin{remark}[Feedback]
-A controller moves $x_t$ but not $c_t$ for offset drift, so~\eqref{eq:cert} holds in closed loop. A loop that holds a
-drifting sensor at its set point under gain loss raises $|s_j^\top x|$ and with it $\|c_t\|$: feedback hides degradation
-from the drifting signal itself, which is what per-variable limits watch, not from the residual. The assumption is
-strict causality; the case studies injected drift outside the control loops and do not test this.
+A controller moves $x_t$, not the offset. If other sensors also see the controlled variable, the loop only moves the
+displacement onto them and~\eqref{eq:cert} holds. If only the drifting transmitter sees it, the loop turns the offset into
+a real change of that variable, so $\delta\in\range(S)$ and the drift becomes Level~0 (Corollary~\ref{cor:baseline}).
+Closed-loop calibration holds that direction still ($\gamma_k\to0$ in Proposition~\ref{prop:estimated}), so a
+certificate fitted on such data wrongly reports it detectable. Under gain loss, a loop that holds the drifting sensor at
+its set point raises $|s_j^\top x|$ and with it $\|c_t\|$. Either way feedback hides degradation from the drifting
+signal itself, which is what per-variable limits watch. The closed-loop simulation in Section~\ref{sec:more} confirms
+both effects.
 \end{remark}
 
 \begin{proposition}[Estimated residual subspace]\label{prop:estimated}
@@ -992,6 +996,16 @@ operating conditions decide detectability (Remark~\ref{rem:break}).}
 Where the map is nonlinear (machinery, many process units), Theorem~\ref{thm:level0nl} applies directly:
 degradation is detectable from signals alone only if it moves data off $\mathcal M=h(\X)$ or implies
 infeasible operating conditions. Linearisation around an operating point recovers the explicit results.
+
+\paragraph{Regulated manufacturing.} In GMP manufacturing an instrument that measures a critical process parameter is
+qualified and calibrated on a schedule, and any monitoring added to it must be justified. The theory changes the question
+such a justification answers: not how well a model performed on historical anomalies, but whether the instrumentation
+can detect the degradation modes that matter, and within what time. Levels~0--1 say which drifts no monitor can see
+(common-mode drift, gain loss of non-redundant instruments, and drift of controlled variables that a single transmitter
+measures); Theorem~\ref{thm:reliable} gives, for the rest, a detection time per sensor that can be set against the
+calibration interval (rule R10). This supports a science-based choice of redundancy and calibration intervals. It does
+not replace instrument qualification, calibration or established quality controls: residual monitoring is a
+supplement between calibrations, and its own level must be checked on time-ordered data.
 
 %======================================================================
 \section{Synthesis}\label{sec:synthesis}
@@ -1396,6 +1410,68 @@ a threshold estimated from $N$ held-out samples.
   \label{fig:certify}
 \end{figure}
 
+\paragraph{Closed loop.} The case studies above inject drift after simulation, outside the control loops. To test the
+feedback remark we simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under the decentralised Mode~1
+control of Ricker~\cite{ricker1996}, ported from his Simulink model to Python (\texttt{experiments/tep\_closed}; override
+loops omitted; feed-composition random walk IDV8 on, as in his model). Calibration: 24 runs of 48~h after a 12~h
+burn-in, 0.05~h sampling, xmeas 1--22; the residual test of Fig.~\ref{fig:certify} ($r=13$, threshold $1.04$ times the
+$\chi^2$ quantile) fitted on 16 runs, threshold on 8. An offset ramp of $0.2$ calibration standard deviations per hour
+starts 4~h after the burn-in on one sensor at a time, 20 runs per case with common seeds, seen either by the
+controllers and the monitor (inside the loop) or by the monitor only (outside). Table~\ref{tab:closed} lists the
+results.
+\begin{itemize}
+  \item \emph{Outside the loop} observed over certified time is $0.93$--$1.16$ for all 20 sensors certified within 44~h.
+  \item \emph{Inside the loop} uncontrolled sensors are unchanged, and controlled variables that other sensors also see give
+        $0.67$--$1.17$. The loop moves the displacement rather than removing it: with drift on the reactor pressure
+        transmitter, the measured pressure stays within $0.4$ standard deviations of normal, while the separator and
+        stripper pressures shift by $-7.4$ standard deviations each.
+  \item \emph{Level~0 by feedback.} The four controlled variables seen only by their own transmitter (reactor level and
+        temperature, separator and stripper levels) are never detected inside the loop: no measurement shifts by more
+        than $0.8$ standard deviations in the last ten hours. The loop turns the offset into a real change of an
+        unmeasured state, $\delta\in\range(S)$ (Corollary~\ref{cor:baseline}); closed-loop calibration held that direction
+        still, so the fitted residual space contained it and the certificate was wrong.
+  \item \emph{Per-variable limits} on the drifting signal are blind inside the loop for six of the 13 controlled
+        transmitters (pressure, the four above, stripper underflow) and for none outside.
+  \item \emph{Level.} On eight further normal runs the realised level is $0.086$, varying between runs from $0.01$ to $0.37$:
+        slow excursions of the feed composition leave the operating range of the calibration runs.
+\end{itemize}
+Open-loop injection, the usual protocol and ours on recorded data, therefore overstates detectability exactly where a
+controlled variable has no second sensor.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Closed-loop Tennessee Eastman simulation: time to 50\% alarms (h) under an offset ramp of 0.2 calibration
+standard deviations per hour, outside or inside the control loops (20 runs each; --- not reached within 44~h). C:
+controlled; C$^\ast$: controlled and seen by no other sensor.}\label{tab:closed}
+\begin{tabular}{@{}rllrrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{residual test} & \multicolumn{2}{c}{own limit}\\
+xmeas & variable & & certified & outside & inside & outside & inside\\\midrule
+1 & A feed & C & 4.6 & 4.8 & 5.0 & 8.7 & 8.9\\
+2 & D feed & C & 59.2 & --- & 41.2 & 10.8 & 16.0\\
+3 & E feed & C & 24.6 & 24.9 & 25.7 & 10.1 & 15.8\\
+4 & A and C feed & C & 4.8 & 5.0 & 4.3 & 10.9 & 11.8\\
+5 & recycle flow &  & 3.6 & 3.5 & 3.5 & 10.4 & 10.4\\
+6 & reactor feed &  & 3.7 & 3.6 & 3.6 & 10.4 & 10.4\\
+7 & reactor pressure & C & 0.5 & 0.5 & 0.5 & 8.4 & ---\\
+8 & reactor level & C$^\ast$ & 10.9 & 11.2 & --- & 9.8 & ---\\
+9 & reactor temperature & C$^\ast$ & 29.3 & 30.5 & --- & 9.9 & ---\\
+10 & purge rate & C & 6.8 & 6.7 & 6.8 & 6.1 & 6.1\\
+11 & separator temperature & C & 1.9 & 1.9 & 2.0 & 11.5 & 11.4\\
+12 & separator level & C$^\ast$ & 7.5 & 7.2 & --- & 8.4 & ---\\
+13 & separator pressure &  & 0.5 & 0.5 & 0.5 & 8.3 & 8.3\\
+14 & separator underflow & C & 7.4 & 7.9 & 8.8 & 8.3 & 8.2\\
+15 & stripper level & C$^\ast$ & 10.6 & 10.0 & --- & 9.1 & ---\\
+16 & stripper pressure &  & 0.5 & 0.5 & 0.5 & 8.3 & 8.3\\
+17 & stripper underflow & C & 19.9 & 20.1 & 13.4 & 9.4 & ---\\
+18 & stripper temperature &  & 2.3 & 2.2 & 2.2 & 11.2 & 11.2\\
+19 & stripper steam flow &  & 386.2 & --- & --- & 9.2 & 9.2\\
+20 & compressor work &  & 1.6 & 1.5 & 1.5 & 10.5 & 10.5\\
+21 & reactor coolant outlet &  & 5.1 & 5.3 & 5.3 & 10.0 & 10.0\\
+22 & condenser coolant outlet &  & 1.4 & 1.4 & 1.4 & 11.1 & 11.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 %======================================================================
 \section{Design rules for monitoring under drift}\label{sec:rules}
 %======================================================================
@@ -1446,8 +1522,8 @@ The theory and the case study translate into rules for engineers who deploy unsu
 Explicit results assume a linear (or linearised) map and Gaussian iid noise. The initial dip
 (Theorem~\ref{thm:dip}) holds for any distribution of operating conditions, but contraction blindness, the
 closed forms and the minimax result use Gaussian operating conditions, whereas real conditions are bounded and skewed. Results on regions
-concern the region itself; learned regions add estimation error. Nonlinear gain laws and operating-point-dependent noise are not treated. Theorem~\ref{thm:reliable} covers strictly
-causal feedback, but no case study tests it: drift was injected outside the control loops. Under operating shifts, the
+concern the region itself; learned regions add estimation error. Nonlinear gain laws and operating-point-dependent noise are not treated. In closed loop, the certificate fails for controlled
+variables seen by a single transmitter (Level~0 by feedback); the closed-loop simulation omits Ricker's override loops. Under operating shifts, the
 non-asymptotic bound of Proposition~\ref{prop:finite} is valid but conservative. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
 
 \begin{thebibliography}{99}
@@ -1504,6 +1580,10 @@ non-asymptotic bound of Proposition~\ref{prop:finite} is valid but conservative.
   Numer.\ Anal.} \textbf{7}(1), 1--46 (1970).
 \bibitem{vershynin2012} R.~Vershynin, Introduction to the non-asymptotic analysis of random matrices, in Y.~C.~Eldar
   and G.~Kutyniok (eds.), \emph{Compressed Sensing: Theory and Applications}, Cambridge Univ.\ Press, 210--268 (2012).
+\bibitem{ricker1996} N.~L.~Ricker, Decentralized control of the Tennessee Eastman challenge process, \emph{J.\ Process
+  Control} \textbf{6}(4), 205--221 (1996).
+\bibitem{bathelt2015} A.~Bathelt, N.~L.~Ricker and M.~Jelali, Revision of the Tennessee Eastman process model,
+  \emph{IFAC-PapersOnLine} \textbf{48}(8), 309--314 (2015).
 \end{thebibliography}
 
 \end{document}

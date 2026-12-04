@@ -96,7 +96,7 @@ operating conditions and $A$ relate.
         law and dynamics of the operating conditions, detects drift within a certified time computable from
         calibration data, and is within a factor of order $r^{1/4}$ of every detector with that guarantee; drift
         without an off-manifold component is invisible to all of them. The guarantees extend to strictly causal
-        feedback and to estimated models (Propositions~\ref{prop:estimated}--\ref{prop:finite}).
+        feedback, except for controlled variables seen by one transmitter only, and to estimated models (Propositions~\ref{prop:estimated}--\ref{prop:finite}).
   \item Validation by simulation and on three real data sets (a co-located network of electrochemical gas sensors, the
         Tennessee Eastman process and wind turbines), including certified against observed detection times, and design
         rules for monitoring under drift (Section~\ref{sec:rules}).
@@ -107,9 +107,8 @@ subspace irrespective of the process state is classical; it underlies parity-spa
 methods~\cite{chow1984,gertler1998} and the detectability analysis of PCA monitoring~\cite{dunia1998,qin2003}.
 Multiplicative and drift faults have been assessed for the $T^2$ and $Q$ statistics through detection delays and fault
 detection rates~\cite{zhangjfi2017,zhangisa2017}, incipient sensor faults including gain degradation through windowed
-statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}. In
-low-cost sensor networks, drift is handled by recalibration triggered by drift detectors~\cite{delia2024} or by
-self-calibration against neighbouring nodes~\cite{ahmad2024}. We add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
+statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}. Low-cost
+sensor networks recalibrate on drift alarms~\cite{delia2024} or against neighbouring nodes~\cite{ahmad2024}. We add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
 the operating envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any
 detector; (c) a region-level analysis that covers learned detectors; and (d) the interplay with operating-condition
 dynamics. Adaptive monitoring with recursive or moving-window models~\cite{li2000} and concept-drift
@@ -345,9 +344,8 @@ needs redundancy, references, logged conditions or a dynamic prior.
 iff the conditions in the window affinely span $\R^n$. Low-load or clean periods expose offset drift; high-load periods
 expose gain drift.
 
-\emph{Dimension:} Redundancy decides which degradation leaves Level~0; for an isotropic drift direction
-$\E\|\Pperp d\|^2/\|d\|^2=r/m$, and heterogeneous per-sensor gain changes generically leave $\range(S)$. For scale, a
-Berry--Esseen argument (Appendix) gives
+\emph{Dimension:} For an isotropic drift direction $\E\|\Pperp d\|^2/\|d\|^2=r/m$. For scale, a
+Berry--Esseen argument (extended version) gives
 \begin{equation}\label{eq:lamstar}
   \lambda^\ast(m,\nu,\alpha)=(z_{1-\nu}-z_{1-\alpha})\sqrt{2m}+O(1).
 \end{equation}
@@ -427,10 +425,12 @@ $j$th row of $S$: gain loss is certified only at operating points where the sens
 Corollary~\ref{cor:separable} requires. With correlated noise of covariance $\Sigma_\varepsilon$, all statements hold
 after whitening by $\Sigma_\varepsilon^{-1/2}$.
 
-\emph{Feedback:} A controller moves $x_t$ but not $c_t$ for offset drift, so~\eqref{eq:cert} holds in closed loop. A
-loop that holds a drifting sensor at its set point under gain loss raises $|s_j^\top x|$ and with it $\|c_t\|$: feedback
-hides degradation from the drifting signal itself, which is what per-variable limits watch, not from the residual. The
-assumption is strict causality; our case studies injected drift outside the control loops and do not test this.
+\emph{Feedback:} A controller moves $x_t$, not the offset. If other sensors also see the controlled variable, the loop
+only moves the displacement onto them and~\eqref{eq:cert} holds. If only the drifting transmitter sees it, the loop
+turns the offset into a real change of that variable, $\delta\in\range(S)$: the drift becomes Level~0
+(Corollary~\ref{cor:baseline}). Closed-loop calibration holds that direction still ($\gamma_k\to0$,
+Proposition~\ref{prop:estimated}), so a certificate fitted on it is wrong there. Under gain loss the loop raises
+$|s_j^\top x|$ and $\|c_t\|$. Feedback hides degradation from the drifting signal itself (Section~\ref{sec:more}).
 
 \emph{Estimated model:} In practice $\Pperp$ comes from finite calibration data.
 \begin{proposition}[Estimated residual subspace]\label{prop:estimated}
@@ -463,8 +463,7 @@ to first order in $\sigma$, in $\range(J)^\perp$ and the theorem holds with $\Pp
 
 \emph{Hypotheses and practice:} The guarantees need (a) stationary noise independent of the conditions, (b) a residual
 subspace free of process directions and (c) a linear or locally linearised response. Heavy tails need a held-out
-threshold, with $\lambda^\ast$ solved at it; correlated noise keeps the level but correlates alarms~\eqref{eq:floor};
-noise whose scale depends on the operating point breaks (i) unless whitened locally. The realised level on time-ordered
+threshold, with $\lambda^\ast$ solved at it (P9). The realised level on time-ordered
 held-out data spanning the expected operating changes tests (a)--(c). The certificate needs no prior on the conditions;
 the envelope priors of Levels~0--1 need only a support, from physics and design (non-negativity, rated ranges,
 balances, actuator limits). Sensor replacement or process modifications change $h$ and are flagged like degradation;
@@ -524,10 +523,9 @@ one-class SVM needs 9.3, LOF 7.3, and isolation forest saturates at 18\%. The pl
 the drift, close to PCA's 76\%, so the loss comes from the metric, and residual weighting recovers 0.50 periods. In P4 the learned regions flag none of the interior but 78--94\% of points near three faces: boundary erosion
 (Section~\ref{sec:level2}).
 
-\emph{Beyond the hypotheses (P9):} Varying noise and fault type (400 runs each; theory in parentheses), AR(1) noise
-keeps level and detection time but correlates alarms, $\tau_{\rm int}=2.63$ (2.65); noise growing with an operating
-variable breaks~(i), level 0.197 (0.196), repaired by local whitening, 0.050; $t_4$ noise needs a held-out threshold,
-0.048 against 0.096, and the certificate is then 5\% early; intermittent, joint and gain faults follow
+\emph{Beyond the hypotheses (P9):} AR(1) noise keeps level and detection time but correlates alarms,
+$\tau_{\rm int}=2.63$ (theory 2.65); noise growing with an operating variable breaks~(i), level 0.197 (0.196), repaired by
+local whitening; $t_4$ noise needs a held-out threshold; intermittent, joint and gain faults follow
 Theorem~\ref{thm:reliable}(ii) within ensemble error.
 
 %======================================================================
@@ -618,10 +616,9 @@ detect nearly all faults with 28 calibration days or at matched levels, and none
 threshold lies in the tail of 350 held-out residuals.
 
 \emph{E. Real drift against the reference:} Regressed on the reference monitors, temperature, humidity and
-offset and gain trends, 17 of 18 sensors drift ($|t|>3$): NO$_2$ sensors lose 6--15\% gain per
-month and OX sensors 5--10\%, largely in common, hence invisible to the network (Corollary~\ref{cor:baseline}).
-Theorem~\ref{thm:reliable}(ii) with the reference-measured drift predicts a mean daily alarm rate of 0.063; observed is
-0.024.
+offset and gain trends, 17 of 18 sensors drift ($|t|>3$); NO$_2$ and OX sensors lose 5--15\% gain per month, largely in
+common, hence invisible to the network (Corollary~\ref{cor:baseline}). Theorem~\ref{thm:reliable}(ii) with the measured
+drift predicts a mean daily alarm rate of 0.063; observed is 0.024.
 
 
 %======================================================================
@@ -637,13 +634,12 @@ matrix $\Lambda$, is the standardised residual spread of signal $j$ given all ot
 plant~\cite{downs1993}: the 22 continuously measured variables at 3-min sampling, models fitted on 150 training runs
 (25\,h each), thresholds on 100 further runs, and 150 test runs (48\,h), with drift from hour 8 at $0.1$ standard
 deviations per hour, or gain loss of $0.2\%$ per hour about the physical zero. The drift is injected after simulation,
-i.e.\ in a transmitter that is not used for control. Realised levels are $0.044$--$0.052$, and the ensemble over runs
+outside the control loops. Realised levels are $0.044$--$0.052$, and the ensemble over runs
 gives the alarm rate at every sample. The closed form predicts the observed time within $0.88$--$1.02$ for offsets and
 $0.92$--$1.17$ for gain loss, whose speed is $\gamma\mu_j/s_j$. Redundancy varies widely ($r_j=0.05$--$1.0$), and so does
-the speed-up over per-variable limits, observed and predicted alike (15.2 vs.\ 16.4, 6.5 vs.\ 6.7, 4.6 vs.\ 4.7, \dots).
-The same offset on three correlated pressures takes 13.3\,h (predicted 14.2\,h) instead of 1.8--4.3\,h each: drift that
-resembles an operating change is measured on the process scale. Isolation forest never reaches $0.5$ within 40\,h;
-one-class SVM and LOF need 27--34\,h whatever $r_j$, as thick regions should. The residual metric matters here, unlike in
+the speed-up over per-variable limits, observed and predicted alike.
+The same offset on three correlated pressures takes 13.3\,h (predicted 14.2\,h) instead of 1.8--4.3\,h each. Isolation forest never reaches $0.5$;
+one-class SVM and LOF need 27--34\,h whatever $r_j$. The residual metric matters here, unlike in
 Section~\ref{sec:case}: on the most redundant sensors the weighted autoencoder needs 10\,h, the plain one 18\,h.
 
 \emph{Wind turbines.} Wind Farm A of the CARE benchmark~\cite{guck2024} contains 22 datasets of about one year of
@@ -656,29 +652,34 @@ with that threshold the closed form predicts the observed time with median ratio
 388 signal--dataset pairs), with the $\chi^2$ quantile it is off by a factor of six. On the most redundant signals
 ($r_j<0.03$) robust covariance detects in a median of 5 days, the maximum residual in 15 and per-variable limits in 51;
 on the least redundant ones the 42-dimensional ellipsoid misses the drift within the test period, as dilution
-predicts~\eqref{eq:lamstar}. Isolation forest detects 9\% of the cases. Calibrated on the first half of a year
-instead, so that the test period includes an unseen season, the realised levels of one-class SVM, LOF and the
-autoencoders rise to 0.10--0.13 while robust covariance and the residual detectors stay at 0.06: the residual space is
-largely immune to the operating change (Corollary~\ref{cor:split}, R8). On the 11 labelled component failures, which are
-not sensor faults, all detectors raise their alarm rate (AUC 0.74--0.92 against normal events).
+predicts~\eqref{eq:lamstar}. Isolation forest detects 9\% of the cases. Calibrated on the first half of a year, the
+levels of one-class SVM, LOF and the autoencoders rise to 0.10--0.13, those of robust covariance and the residual
+detectors to 0.06 (Corollary~\ref{cor:split}, R8). All detectors respond to the 11 labelled component failures (AUC 0.74--0.92).
 
 \emph{Certificates:} To test Theorem~\ref{thm:reliable} we computed, before injecting any drift, the certified time
 $\bar t_j$ of~\eqref{eq:cert} for the whitened residual test on the residual subspace of the 90\%-variance PCA model
 ($r=7$ for the process, $r=37$--38 for the turbines; threshold set on held-out data) and compared it with the observed
-time (Fig.~\ref{fig:certify}). On the process the realised level is 0.052 and observed times are 0.90--0.98 of the
-certified ones for all 12 sensors certified within the horizon; the other ten are certified beyond it and are not
-detected. On the turbines the fitted threshold is 1.5 times the $\chi^2$ quantile (heavy tails), the interleaved level
-is 0.052, and observed over certified time has median 1.03 (10--90\%: 0.89--1.15) for the 389 signal--dataset pairs
-certified above three days, the resolution of the smoothed daily rate. The time-ordered level, however, is 0.10
+time (Fig.~\ref{fig:certify}). On the process (level 0.052) observed times are 0.90--0.98 of the certified ones for the 12
+sensors certified within the horizon; the other ten are not detected. On the turbines (threshold 1.5 times the $\chi^2$
+quantile, interleaved level 0.052) observed over certified time has median 1.03 (10--90\%: 0.89--1.15) for the 389
+signal--dataset pairs certified above three days. The time-ordered level, however, is 0.10
 (range 0.01--0.27; 0.062 for unwhitened PCA-SPE): an unseen season changes the residual relations of temperatures and
 power curves, violating hypotheses (a) and (c). The detection-time certificate survived; the false-alarm guarantee did
-not, hence the level check on time-ordered data. Split by whether ambient temperature, which is not monitored, lies
-within its calibration range, the linear residual test alarms on 0.077 of the points inside and 0.28 outside (medians).
-A nonlinear residual (each signal predicted from all others by gradient boosting, whitened) restores the level inside,
-0.039 (interquartile range 0.021--0.072), still detects 99.6\% of the injected drifts (median 15 days against 13), but
-alarms on 0.46 outside: curvature is curable by a local model, extrapolation by none (R8). Refitting the process model
+not, hence the level check on time-ordered data. Inside the calibrated ambient-temperature range a nonlinear residual (gradient boosting) restores the level (0.039
+against 0.077 linear) and still detects 99.6\% of the drifts; outside it alarms on 0.46: curvature is curable,
+extrapolation is not (R8). Refitting the process model
 on $N$ calibration samples keeps observed over certified time at 0.79--0.96 for $N=200$ and 0.89--1.03 for $N=10^4$,
 with the level spread of Proposition~\ref{prop:finite}.
+
+\emph{Closed loop:} We simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under decentralised
+control~\cite{ricker1996} and ramped an offset of 0.2 calibration standard deviations per hour into each sensor, seen by
+the controllers (inside the loop) or only by the monitor (outside), 20 runs each. Outside, observed over certified time
+is 0.93--1.16 for all 20 sensors certified within 44~h; inside, 0.67--1.17 for uncontrolled sensors and for controlled
+variables other sensors also see (the pressure loop moves the displacement onto two other pressures). The four
+controlled variables seen only by their own transmitter (three levels, reactor temperature) are never detected: no
+measurement shifts by more than 0.8 standard deviations. Limits on the drifting signal are blind for six of 13
+controlled transmitters inside the loop. The level varies between runs (mean 0.09): slow feed-composition excursions
+leave the calibrated envelope.
 
 \begin{figure*}[t]\centering
   \includegraphics{fig_reach.pdf}
@@ -729,7 +730,8 @@ with the level spread of Proposition~\ref{prop:finite}.
         data that span the expected operating changes, and compute $\bar t_j$ from~\eqref{eq:cert} for the largest
         tolerable drift speed, with enough calibration samples to cover the expected operating changes
         (Proposition~\ref{prop:estimated}). Sensors whose $\bar t_j$ exceeds the recalibration interval, and gain loss of sensors
-        that operate near their zero, are not reliably monitored: add redundancy or reference checks
+        that operate near their zero, are not reliably monitored, nor are controlled variables seen by a single
+        transmitter: add redundancy or reference checks
         (Theorem~\ref{thm:reliable}; Fig.~\ref{fig:certify}).
 \end{enumerate}
 
@@ -746,12 +748,11 @@ equally sharp: residual tests are the only pointwise detectors whose false-alarm
 operating conditions, and they detect every drift with an off-manifold component within a time that can be certified
 per sensor before deployment; on the process plant and the turbines certified and observed times agreed within
 about 10\%. The guarantee rests on stationary residual noise, which an unseen season broke on the turbines; it must be
-checked on time-ordered data. Within the calibrated temperature range a nonlinear residual model restored it; beyond
-that range no model can, because the reference never covered those conditions. Real gas-sensor ageing, measured
-against reference monitors, was common-mode (Level~0). The test tolerates operating changes of about $\sqrt{N/r}$ calibration standard deviations
-with $N$ calibration samples, and strictly causal feedback, although the latter is shown only in theory. Explicit results assume a linear map and
-Gaussian noise; the initial dip does not need Gaussian conditions. Open are an empirical test in closed loop (the process-plant and turbine studies injected drift in transmitters outside
-the control loops), operating-point-dependent noise, and a tight finite-sample bound for operating shifts.
+checked on time-ordered data. A nonlinear residual model restored it
+within the calibrated temperature range; beyond it no model can. Real gas-sensor ageing was common-mode (Level~0). The test tolerates operating changes of about $\sqrt{N/r}$ calibration standard deviations
+with $N$ calibration samples. In closed loop the certificate held wherever other sensors see the controlled variable; where
+only one transmitter does, feedback makes its drift Level~0. Explicit results assume a linear map and
+Gaussian noise; the initial dip does not need Gaussian conditions. Open are operating-point-dependent noise, and a tight finite-sample bound for operating shifts.
 
 \section*{Acknowledgment}
 The author used Claude (Anthropic) to draft and edit the text, to develop and check the proofs
@@ -817,13 +818,7 @@ $e^{-s^2/2}\E\cosh(s\|y\|U_1)$ increases in $\|y\|$, so by Neyman--Pearson the c
 $P_s(A^c)$ at level $\nu$; by rotational invariance the ellipsoid's alarm rate does not depend on $u$.
 \end{proof}
 
-\begin{proof}[Proof of~\eqref{eq:lamstar}]
-$\chi^2_m(\lambda)\overset d=\sum_i(g_i+\sqrt{\lambda/m})^2$ has independent terms with mean $1+\lambda/m$, variance
-$2+4\lambda/m$ and uniformly bounded third moments for $\lambda=O(\sqrt m)$. Berry--Esseen gives
-$\chi^2_{m,1-\nu}=m+z_{1-\nu}\sqrt{2m}+O(1)$ and, solving $\Prob(\chi^2_m(\lambda^\ast)>q)=\alpha$,
-$\lambda^\ast=q-m-z_{1-\alpha}\sqrt{2m}+O(1)$. The scalings follow from $\lambda_t\propto t^2$ (one sensor) and
-$\lambda_t\propto mt^2$ (all sensors).
-\end{proof}
+
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
