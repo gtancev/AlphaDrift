@@ -11,9 +11,11 @@ step() { echo; echo "=== $*"; }
 step "Synthetic validation P1-P6"                 ; python run_experiments.py $Q
 step "Initial dip, log-normal conditions (P7)"    ; python check_dip_nongaussian.py
 step "Estimated residual subspace (P8)"           ; python calibration_uncertainty.py
+step "Finite-sample calibration (P10)"          ; python calibration_finite.py
 step "Noise models and fault types (P9)"          ; python robust_synthetic.py
 step "Gas-sensor network (case study A-C)"        ; python case_study.py $Q
 step "Gas-sensor robustness"                      ; python robustness.py
+step "Real drift against the reference"           ; python real_ageing.py
 if [ -f tep/data/TEP_FaultFree_Training.npz ]; then
   step "Tennessee Eastman"                        ; python tep_study.py
 else echo "skip Tennessee Eastman: tep/data/*.npz missing (run tep_study.py --convert after download)"; fi

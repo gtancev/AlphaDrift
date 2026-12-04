@@ -78,9 +78,24 @@ Validation:
 The certified time itself needs no correction. It is computed with the same estimated projection and whitening as the
 test, so the drift term of the statistic is exactly κ̂vt. Estimation enters only the null law, through leakage that
 makes alarms earlier, not later. This explains why observed times sit at or below certified ones on Tennessee Eastman
-even for small N (new remark after Proposition 3). Calibration uncertainty in the level is still treated only to first
-order. This is now named as open in the
-conclusion.
+even for small N (new remark after Proposition 3). Calibration uncertainty beyond first order is now treated in a new Proposition 4 (Finite-sample calibration) and a
+synthetic check P10 (`experiments/calibration_finite.py`, 500 calibrations per size):
+
+- **Stationary level, exact.** With the threshold at the conformal order statistic of N_h held-out statistics, the
+  level given the calibration data is Beta(N_h + 1 − k, k) distributed for any fitted model and noise law; its mean is
+  at most ν. Observed 95 % quantiles: 0.069 / 0.062 / 0.056 / 0.054 for N_h = 300 / 1000 / 3000 / 10⁴, against
+  0.072 / 0.062 / 0.057 / 0.054 from the Beta law. On Tennessee Eastman this explains the level spread of the
+  calibration-size study.
+- **Operating shift, non-asymptotic.** A relative Davis–Kahan argument bounds the leak noncentrality with probability
+  1 − δ in terms of f = ‖Σ^{-1/2} Σ̂ Σ^{-1/2} − I‖, which concentrates at rate √(m/N). The bound held in all 4000 runs
+  and scales in 1/N like Proposition 3, but it is 15–20 times conservative and informative only for N ≳ 3000. It is
+  stated and proved in the extended draft; the manuscript mentions it in one sentence.
+- **The first-order law is accurate in distribution.** λ_leak ≈ E λ_leak · χ²_r / r matches the simulated 95 %
+  quantiles within 6 % from N = 300. What remains open is a tight non-asymptotic bound, not the size of the effect.
+
+We considered bootstrap intervals for the certified time but did not add them. The certificate is computed for the
+fitted model, so calibration enters only through the null law, which part (i) now controls exactly. A bootstrap would
+measure how much the certificate varies from one calibration to the next, which is a different question.
 
 ## Q4 Changes of the calibration manifold
 
@@ -110,12 +125,32 @@ The abstract now states "The guarantee requires stationary residual noise". The 
 broke the guarantee on the turbines and that it must be checked on time-ordered data. Section X reports the
 time-ordered level (0.10, range 0.01–0.27) next to the successful detection-time certificate.
 
+## Real ageing against an independent reference
+
+New paragraph E in the case study, and `experiments/real_ageing.py`. The gas-sensor data do have an independent
+reference: co-located regulatory monitors for CO, NO₂ and O₃. Each sensor is regressed over the whole period on the
+three reference concentrations, its temperature and humidity, a temperature-by-concentration term, and explicit
+offset and gain trends. The trend terms give the real displacement from calibration.
+
+| Finding | Value |
+|---|---|
+| Sensors with significant drift (\|t\| > 3) | 17 of 18 |
+| NO₂ gain trend | −6 to −15 %/month (mean −10) |
+| OX gain trend | −5 to −10 %/month (mean −7) |
+| Mean daily alarm rate, Theorem 6(ii) with the reference-measured drift | 0.063 (max 0.098) |
+| Observed | 0.024 (max 0.112); held-out calibration level 0.052 |
+
+The ageing is large but largely common to all devices of a gas, so the network residual test barely moves: real
+common-mode ageing is Level 0 (Corollary on the common baseline), as predicted. The heterogeneous remainder does not
+match the consensus estimates of part C (Pearson −0.12, signs agree in 5 of 12); without a reference, part C cannot
+separate ageing from temperature-dependent response, as the manuscript says. A reference model fitted on the
+calibration days alone extrapolates its temperature terms and would predict a rate of 0.63. Fitting over the whole
+period avoids this. Details and a figure are in the extended draft.
+
 ## Points not addressed experimentally
 
 - **Closed loop:** see 3.2. A test needs a simulation with the drifting transmitter inside a control loop.
-- **Real ageing against an independent reference:** all quantitative fault tests use injected faults. A real test needs
-  data with reference measurements, which none of the three datasets has.
-- **Calibration uncertainty in the level beyond first order** (Proposition 3).
+- **A tight non-asymptotic bound for operating shifts:** the bound of Proposition 4 is valid but conservative (see Q1).
 
 ## Reproducibility
 

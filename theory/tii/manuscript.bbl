@@ -175,6 +175,14 @@ R.~A. van~den Berg, H.~C.~J. Hoefsloot, J.~A. Westerhuis, A.~K. Smilde, and
 D.~Donoho and J.~Jin, ``Higher criticism for detecting sparse heterogeneous
   mixtures,'' \emph{Ann. Statist.}, vol.~32, no.~3, pp. 962--994, 2004.
 
+\bibitem{vovk2013}
+V.~Vovk, ``Conditional validity of inductive conformal predictors,''
+  \emph{Mach. Learn.}, vol.~92, no. 2--3, pp. 349--376, 2013.
+
+\bibitem{davis1970}
+C.~Davis and W.~M. Kahan, ``The rotation of eigenvectors by a perturbation.
+  {III},'' \emph{SIAM J. Numer. Anal.}, vol.~7, no.~1, pp. 1--46, 1970.
+
 \bibitem{zimmerman2018}
 N.~Zimmerman, A.~A. Presto, S.~P.~N. Kumar, J.~Gu, A.~Hauryliuk, E.~S.
   Robinson, A.~L. Robinson, and R.~Subramanian, ``A machine learning

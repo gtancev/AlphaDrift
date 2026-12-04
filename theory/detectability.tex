@@ -874,6 +874,63 @@ residuals. The certified time itself needs no correction: it is computed with th
 whitening as the test, so the drift term of the statistic is exactly $\hat\kappa vt$, and estimation enters only the null
 law, through leakage that makes alarms earlier, not later.
 
+Beyond first order, the stationary level is controlled exactly by a conformal threshold, and the leak under an
+operating shift admits a non-asymptotic bound.
+\begin{proposition}[Finite-sample calibration]\label{prop:finite}
+Let the threshold be the $k$-th smallest of $N_h$ held-out healthy statistics, $k=\lceil(N_h+1)(1-\nu)\rceil$.
+\begin{enumerate}
+  \item[(i)] Under stationary operation the level, given the calibration data, is $\mathrm{Beta}(N_h{+}1{-}k,k)$
+        distributed for any fitted model and any noise law with continuous statistic; its mean is at most $\nu$.
+  \item[(ii)] Let the calibration data be $N$ iid Gaussian samples with covariance $\Sigma$, $\widehat\Sigma$ their sample
+        covariance, $f=\|\Sigma^{-1/2}\widehat\Sigma\Sigma^{-1/2}-I\|<1$ and $f\sigma^2<\gamma_k$ for all $k$. At the operating
+        point of Proposition~\ref{prop:estimated}, the noncentrality of the whitened statistic satisfies
+        \begin{equation}\label{eq:dk}
+          \lambda_{\rm leak}\le\frac{f^2(1+f)}{(1-f)^2}\Big(\sum_k\frac{|D_k|(1+\sigma^2/\gamma_k)}{1-f\sigma^2/\gamma_k}\Big)^2,
+        \end{equation}
+        and $f\le2\epsilon+\epsilon^2$, $\epsilon=(\sqrt m+t)/\sqrt{N-1}$, with probability at least $1-2e^{-t^2/2}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Given the calibration data, held-out and test statistics are iid with continuous distribution function $G$;
+$G$ at the $k$-th order statistic is the $k$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(k,N_h{+}1{-}k)$, and the
+level is one minus it, with mean $(N_h{+}1{-}k)/(N_h{+}1)\le\nu$ \cite{vovk2013}.
+(ii) Write $\widehat\Sigma=\Sigma^{1/2}(I+F)\Sigma^{1/2}$, $\|F\|=f$, so $(1-f)\Sigma\preceq\widehat\Sigma\preceq(1+f)\Sigma$ and, by
+min--max, the estimated residual eigenvalues lie in $[(1-f)\sigma^2,(1+f)\sigma^2]$; the whitening has norm at most
+$((1-f)\sigma^2)^{-1/2}$. With $\lambda_k=\gamma_k+\sigma^2$, $a_k=\widehat\Pperp u_k$ and $\widehat\Sigma_\perp$ the restriction of
+$\widehat\Sigma$ to its invariant subspace $\range(\widehat\Pperp)$, projecting $\widehat\Sigma\widehat\Pperp=\widehat\Pperp\widehat\Sigma\widehat\Pperp$
+onto $u_k$ gives the Sylvester-type identity
+$a_k^\top(\lambda_kI-\widehat\Sigma_\perp)=-\sqrt{\lambda_k}\,u_k^\top F\Sigma^{1/2}\widehat\Pperp$ (a relative form of the
+Davis--Kahan argument \cite{davis1970}). The operator $\lambda_kI-\widehat\Sigma_\perp$ has singular values at least
+$\gamma_k-f\sigma^2$, and $\|\Sigma^{1/2}w\|^2\le w^\top\widehat\Sigma w/(1-f)\le\sigma^2(1+f)/(1-f)$ for unit
+$w\in\range(\widehat\Pperp)$, so $\|a_k\|\le f\sigma\sqrt{(1+f)/(1-f)}\sqrt{\lambda_k}/(\gamma_k-f\sigma^2)$. The leak is
+$\sum_kD_k\sqrt{\lambda_k}\,a_k$; the triangle inequality and the whitening norm give~\eqref{eq:dk}. For Gaussian data
+$\Sigma^{-1/2}\widehat\Sigma\Sigma^{-1/2}=G^\top G/(N-1)$ with $G$ an $(N{-}1)\times m$ standard Gaussian matrix, whose singular
+values lie within $\sqrt m+t$ of $\sqrt{N-1}$ with probability at least $1-2e^{-t^2/2}$ \cite{vershynin2012}.
+\end{proof}
+Table~\ref{tab:finite} checks both parts in the setting above with $N=N_h$, 500 repetitions and shifts of ten
+calibration standard deviations along the weakest direction or along all three (script
+\texttt{calibration\_finite.py}). Part (i) is exact. Inequality~\eqref{eq:dk} held in all 4000 runs with
+the realised $f$; with the high-probability $f$ ($\delta=0.05$) it is 15--20 times conservative and informative only for
+$N\gtrsim3000$. The first-order law of Proposition~\ref{prop:estimated}, $\lambda_{\rm leak}\approx\E\lambda_{\rm leak}\,\chi^2_r/r$,
+already matches the simulated 95\% quantiles within 6\% from $N=300$: the open problem is a tight non-asymptotic bound,
+not the size of the effect.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Finite-sample calibration (Proposition~\ref{prop:finite}); 95\% quantiles over 500 calibrations. $\lambda$:
+whitened leak noncentrality; first order: Proposition~\ref{prop:estimated}; bound: \eqref{eq:dk} with the
+high-probability $f$.}\label{tab:finite}
+\begin{tabular}{@{}rcc|ccc|ccc@{}}
+\toprule
+ & \multicolumn{2}{c|}{stationary level} & \multicolumn{3}{c|}{$\lambda$, weakest direction} & \multicolumn{3}{c}{$\lambda$, all directions}\\
+$N$ & observed & Beta & observed & first order & bound & observed & first order & bound\\\midrule
+300 & 0.0692 & 0.0720 & 5.392 & 5.072 & 3.13e+03 & 16.343 & 14.567 & 2.61e+04\\
+1000 & 0.0617 & 0.0618 & 1.552 & 1.522 & 73.8 & 4.599 & 4.370 & 624\\
+3000 & 0.0558 & 0.0567 & 0.464 & 0.507 & 11.5 & 1.430 & 1.457 & 98.4\\
+10000 & 0.0538 & 0.0536 & 0.149 & 0.152 & 2.32 & 0.445 & 0.437 & 19.9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{remark}[Nonlinear response]
 A fixed $\Pperp$ is a global linearisation; curvature of $\mathcal M$ then leaks process variation of second order in its
 spread into the residual. A local linearisation removes that leak: with $\hat x$ the nonlinear least-squares fit of $y$
@@ -1176,6 +1233,38 @@ Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
 \end{table}
 
 
+\paragraph{Real drift against the reference (\texttt{experiments/real\_ageing.py}).} The data include regulatory
+reference monitors (CO, NO$_2$, O$_3$) and each device's temperature and humidity. Each sensor is regressed over the
+whole period on the three reference gases, temperature, humidity, a temperature--concentration term (temperature-dependent
+sensitivity) and explicit offset and gain trends, so that the weather coefficients are fitted over the full temperature
+range. Seventeen of 18 sensors drift significantly ($|t|>3$; Fig.~\ref{fig:ageing}a). Every NO$_2$ sensor loses
+$6$--$15\%$ gain per month (mean $10\%$) and every OX sensor $5$--$10\%$ (mean $7\%$); the CO gain trends change sign when
+the temperature--concentration term is added and are not interpreted, but CO offsets drift by $2$--$5$ raw units per week.
+\begin{itemize}
+  \item \emph{Common drift is invisible.} The real drift is largely common to the six devices, so by
+        Corollary~\ref{cor:baseline} it lies on the calibration manifold. Theorem~\ref{thm:reliable}(ii), applied to the
+        reference-measured drift with the empirical residual noise (held-out residuals shifted by the drift and counted
+        against the threshold), predicts a mean daily alarm rate of the network residual test of $0.063$ (maximum $0.098$);
+        observed are $0.024$ ($0.112$), with the level $0.052$ on held-out calibration days (Fig.~\ref{fig:ageing}b).
+        The Gaussian form is unusable here: heavy tails put the threshold at $3.3$ times the $\chi^2$ quantile.
+  \item \emph{Heterogeneous drift is small.} The gain trends relative to the mean of the same gas, which leave the
+        manifold, do not agree with the consensus estimates of part C (correlation $-0.12$, signs agree in 5 of 12): at
+        this resolution neither method measures them reliably, consistent with the absence of alarms.
+  \item \emph{Pitfall.} Fitted on the calibration days alone, the reference model extrapolates its temperature terms to
+        colder weather and attributes the difference to drift; Theorem~\ref{thm:reliable}(ii) then predicts a daily alarm
+        rate of $0.63$, against $0.024$ observed. A common gain change against the reference could also stem from the
+        reference itself; for the network that ambiguity is Level~0.
+\end{itemize}
+
+\begin{figure}[ht]\centering
+  \includegraphics[scale=0.88]{fig_ageing.pdf}
+  \caption{Real drift of the sensor network against the reference monitors. (a) Gain trend of every sensor (dashed:
+  mean per gas). (b) Daily alarm rate of the network residual test, observed and predicted by Theorem~\ref{thm:reliable}(ii)
+  from the reference-measured drift; grey: nominal level.}
+  \label{fig:ageing}
+\end{figure}
+
+
 \paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
 in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
 $13\%$ (offset $+1.1$ residual standard deviations), the OX sensor of device 1 loses $9\%$, and the CO sensor of
@@ -1358,8 +1447,8 @@ Explicit results assume a linear (or linearised) map and Gaussian iid noise. The
 (Theorem~\ref{thm:dip}) holds for any distribution of operating conditions, but contraction blindness, the
 closed forms and the minimax result use Gaussian operating conditions, whereas real conditions are bounded and skewed. Results on regions
 concern the region itself; learned regions add estimation error. Nonlinear gain laws and operating-point-dependent noise are not treated. Theorem~\ref{thm:reliable} covers strictly
-causal feedback, but no case study tests it: drift was injected outside the control loops. Calibration uncertainty
-enters the certificate only to first order (Proposition~\ref{prop:estimated}). The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
+causal feedback, but no case study tests it: drift was injected outside the control loops. Under operating shifts, the
+non-asymptotic bound of Proposition~\ref{prop:finite} is valid but conservative. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
 
 \begin{thebibliography}{99}
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
@@ -1409,6 +1498,12 @@ enters the certificate only to first order (Proposition~\ref{prop:estimated}). T
   Adv.\ Intell.\ Syst.\ Comput.\ \textbf{595}, Springer, 52--63 (2018).
 \bibitem{guck2024} C.~G\"uck, C.~M.~A.~Roelofs and S.~Faulstich, CARE to Compare: a real-world benchmark dataset for
   early fault detection in wind turbine data, \emph{Data} \textbf{9}(12), 138 (2024).
+\bibitem{vovk2013} V.~Vovk, Conditional validity of inductive conformal predictors, \emph{Mach.\ Learn.}
+  \textbf{92}(2--3), 349--376 (2013).
+\bibitem{davis1970} C.~Davis and W.~M.~Kahan, The rotation of eigenvectors by a perturbation.\ III, \emph{SIAM J.\
+  Numer.\ Anal.} \textbf{7}(1), 1--46 (1970).
+\bibitem{vershynin2012} R.~Vershynin, Introduction to the non-asymptotic analysis of random matrices, in Y.~C.~Eldar
+  and G.~Kutyniok (eds.), \emph{Compressed Sensing: Theory and Applications}, Cambridge Univ.\ Press, 210--268 (2012).
 \end{thebibliography}
 
 \end{document}

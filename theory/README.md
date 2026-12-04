@@ -28,8 +28,10 @@ within an operating envelope; instruments or assets degrade through gain (multip
 | `run_experiments.py` | P1–P6 | `results.json` | synthetic |
 | `check_dip_nongaussian.py` | P7 | `check_dip_nongaussian.json` | synthetic |
 | `calibration_uncertainty.py` | P8, Proposition 3 | `calibration_uncertainty.json` | synthetic |
+| `calibration_finite.py` | P10, Proposition 4 | `calibration_finite.json` | synthetic |
 | `robust_synthetic.py` | P9 | `robust_synthetic.json` | synthetic |
 | `case_study.py`, `robustness.py` | gas-sensor network (A–D) | `case_study.json`, `robustness/` | `../Zimmerman/Zimmerman2018.csv` (in repo) |
+| `real_ageing.py` | real drift against the reference (E) | `real_ageing.json` | `../Zimmerman/Zimmerman2018.csv` |
 | `tep_study.py` | Tennessee Eastman | `tep/tep.json` | download (below) |
 | `care_study.py`, `care_summary.py` | wind turbines | `care/care.json`, `care/summary.json` | download (below) |
 | `care_regime.py` | turbine diagnosis | `care/regime.json`, `care/regime_drift.json` | download (below) |
