@@ -93,6 +93,12 @@ def build(scope_cols):
         rsd = res(Yf).std(0)
         dets["PCA-SPE"] = Scored(lambda Y: -np.einsum("ij,ij->i", res(Y), res(Y)), Yh)
         dets["max sensor residual"] = Scored(lambda Y: -np.abs(res(Y) / rsd).max(1), Yh)
+        from sklearn.neural_network import MLPRegressor
+        ae = MLPRegressor(hidden_layer_sizes=(32, 3, 32), activation="tanh", alpha=1e-4, max_iter=3000,
+                          tol=1e-6, n_iter_no_change=50, random_state=0).fit(std(Yf), std(Yf))
+        dets["Autoencoder"] = Scored(lambda Y: -((ae.predict(std(Y)) - std(Y)) ** 2).sum(1), Yh)
+        aw = 1.0 / (ae.predict(std(Yf)) - std(Yf)).std(0)   # residual-weighted reconstruction error
+        dets["Autoencoder, weighted"] = Scored(lambda Y: -(((ae.predict(std(Y)) - std(Y)) * aw) ** 2).sum(1), Yh)
     return dets
 
 
@@ -260,6 +266,7 @@ save(fig, "case_A_nuisance")
 order = sorted(B["offset CO"], key=lambda n: (not n.startswith("Network"), n))
 show = [("Single device: Robust covariance", C["ell"], "--"), ("Single device: LOF", C["lof"], "--"),
         ("Network: Robust covariance", C["ell"], "-"), ("Network: LOF", C["lof"], "-"),
+        ("Network: Autoencoder", C["ae"], "--"), ("Network: Autoencoder, weighted", C["ae"], "-"),
         ("Network: PCA-SPE", C["spe"], "-"), ("Network: max sensor residual", C["dev"], "-")]
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.5), sharey=True)
 for ax, kd in zip(axs, kinds):
@@ -271,7 +278,7 @@ for ax, kd in zip(axs, kinds):
     ax.set_xlabel("days since drift onset")
 axs[0].set_ylabel("daily alarm rate (mean of 6 targets)")
 h, l = axs[0].get_legend_handles_labels()
-fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.5, handlelength=2.4, bbox_to_anchor=(0.5, -0.24))
+fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.5, handlelength=2.4, bbox_to_anchor=(0.5, -0.33))
 fig.suptitle("B  Injected degradation on one device of the network", y=1.03, fontsize=8.5)
 save(fig, "case_B_curves")
 

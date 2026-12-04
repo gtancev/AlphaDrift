@@ -401,17 +401,23 @@
     "Single device: robust cov.": 14.133095741271973,
     "Both: robust covariance": 0.35309791564941406,
     "Both: PCA-SPE": 0.3113746643066406,
+    "Both: PCA-SPE, autoscaled": 8.503913879394531,
     "Both: isolation forest": NaN,
     "Both: one-class SVM": 9.264707565307617,
-    "Both: LOF": 7.319331169128418
+    "Both: LOF": 7.319331169128418,
+    "Both: autoencoder": 7.873773574829102,
+    "Both: autoencoder, weighted": 0.5043745040893555
    },
    "sensor 2 offset (+5/period)": {
     "Single device: robust cov.": 1.3599395751953125,
     "Both: robust covariance": 1.299142837524414,
     "Both: PCA-SPE": 1.3214349746704102,
+    "Both: PCA-SPE, autoscaled": 1.0846853256225586,
     "Both: isolation forest": NaN,
     "Both: one-class SVM": 1.2464523315429688,
-    "Both: LOF": 1.2712478637695312
+    "Both: LOF": 1.2712478637695312,
+    "Both: autoencoder": 1.0726451873779297,
+    "Both: autoencoder, weighted": 1.2500286102294922
    }
   },
   "predicted_ellipsoid": {

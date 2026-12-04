@@ -30,7 +30,8 @@ NU = 0.05
 SEED = 0
 
 # ---------------------------------------------------------------- style
-C = dict(ell="#257de0", if_="#f47230", svm="#00b894", lof="#f2a600", spe="#ee7fac", dev="#008a17")
+C = dict(ell="#257de0", if_="#f47230", svm="#00b894", lof="#f2a600", spe="#ee7fac", dev="#008a17",
+         ae="#8b5cf6")
 TEXT, GRID = "#333333", "#e6e6e6"
 plt.rcParams.update({
     "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8, "legend.fontsize": 7,
@@ -102,16 +103,41 @@ class Learned:
         return self.m.predict(self.sc.transform(Y)) == -1
 
 
+class Autoencoder:
+    """MLP autoencoder (tanh, bottleneck k) on standardised signals; alarm when the reconstruction
+    error exceeds its (1-nu) quantile on held-out calibration data (last third)."""
+    def __init__(self, Ycal, k, hidden=32, nu=NU, seed=SEED, weighted=False):
+        from sklearn.neural_network import MLPRegressor
+        nfit = int(len(Ycal) * 2 / 3)
+        self.sc = StandardScaler().fit(Ycal[:nfit])
+        X = self.sc.transform(Ycal[:nfit])
+        self.m = MLPRegressor(hidden_layer_sizes=(hidden, k, hidden), activation="tanh", alpha=1e-4,
+                              max_iter=3000, tol=1e-6, n_iter_no_change=50, random_state=seed).fit(X, X)
+        # weighted: divide each channel's reconstruction error by its residual sd on the fit data
+        self.w = 1.0 / (self.m.predict(X) - X).std(0) if weighted else np.ones(X.shape[1])
+        self.lim = np.quantile(self.err(Ycal[nfit:]), 1 - nu)
+
+    def err(self, Y):
+        X = self.sc.transform(Y)
+        R = (self.m.predict(X) - X) * self.w
+        return np.einsum("ij,ij->i", R, R)
+
+    def alarm(self, Y):
+        return self.err(Y) > self.lim
+
+
 class SPE:
-    """PCA residual (Q/SPE) monitor with an empirical (1-nu) limit."""
-    def __init__(self, Ycal, k, nu=NU):
+    """PCA residual (Q/SPE) monitor with an empirical (1-nu) limit; autoscale=True fits PCA on
+    signals standardised to unit variance (common MSPM practice)."""
+    def __init__(self, Ycal, k, nu=NU, autoscale=False):
         self.mu = Ycal.mean(0)
-        U, s, Vt = np.linalg.svd(Ycal - self.mu, full_matrices=False)
+        self.sd = Ycal.std(0) if autoscale else np.ones(Ycal.shape[1])
+        U, s, Vt = np.linalg.svd((Ycal - self.mu) / self.sd, full_matrices=False)
         self.P = np.eye(Ycal.shape[1]) - Vt[:k].T @ Vt[:k]
         self.lim = np.quantile(self._q(Ycal), 1 - nu)
 
     def _q(self, Y):
-        R = (Y - self.mu) @ self.P
+        R = ((Y - self.mu) / self.sd) @ self.P
         return np.einsum("ij,ij->i", R, R)
 
     def alarm(self, Y):
@@ -302,9 +328,12 @@ def p5():
         "Single device: robust cov.": ("dev", Learned("ee", Ycal[:, :3])),
         "Both: robust covariance": ("all", Learned("ee", Ycal)),
         "Both: PCA-SPE": ("all", SPE(Ycal, k=3)),
+        "Both: PCA-SPE, autoscaled": ("all", SPE(Ycal, k=3, autoscale=True)),
         "Both: isolation forest": ("all", Learned("if", Ycal)),
         "Both: one-class SVM": ("all", Learned("svm", Ycal)),
         "Both: LOF": ("all", Learned("lof", Ycal)),
+        "Both: autoencoder": ("all", Autoencoder(Ycal, k=3)),
+        "Both: autoencoder, weighted": ("all", Autoencoder(Ycal, k=3, weighted=True)),
     }
     cases = {"sensor 1 offset (+20/period)": 0, "sensor 2 offset (+5/period)": 1}
     rates = {0: 20.0, 1: 5.0}
@@ -321,9 +350,9 @@ def p5():
             if not np.isfinite(out[cname][k]):
                 sat.setdefault(cname, {})[k] = float(det.alarm(Yb + 1e6 * dd).mean())
     results["P5"] = dict(simulated=out, predicted_ellipsoid=pred, saturation_far=sat)
-    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.4), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True)
     names = list(dets)
-    cols = [C["dev"], C["ell"], C["spe"], C["if_"], C["svm"], C["lof"]]
+    cols = [C["dev"], C["ell"], C["spe"], C["spe"], C["if_"], C["svm"], C["lof"], C["ae"], C["ae"]]
     for ax, cname in zip(axs, cases):
         yv = np.arange(len(names))[::-1]
         fin = [v for v in out[cname].values() if np.isfinite(v)]
@@ -331,7 +360,8 @@ def p5():
         for yy, k, col in zip(yv, names, cols):
             v = out[cname][k]
             if np.isfinite(v):
-                ax.plot([v], [yy], "o", color=col, ms=6, markeredgecolor="white")
+                mk = "s" if ("autoscaled" in k or "weighted" in k) else "o"
+                ax.plot([v], [yy], mk, color=col, ms=6, markeredgecolor="white")
                 ax.text(v * 1.15, yy, f"{v:.2g}", va="center", fontsize=6.5, color=TEXT)
             else:
                 ax.plot([xmax * 0.8], [yy], ">", color=col, ms=6, markeredgecolor="white")
