@@ -1,0 +1,750 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\range}{\operatorname{range}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\FAR}{\mathrm{FAR}}
+\newcommand{\Pperp}{P_{\perp}}
+\newcommand{\Pclass}{\mathcal{P}}
+
+\title{When Does Anomaly Detection Fail Under Sensor Drift?\\[0.3em]
+\large A Region-Based Theory of Detectability for Electrochemical Sensor Arrays}
+\author{Georgi Tancev}
+\date{Working draft --- December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Unsupervised anomaly detectors are increasingly used to flag sensor degradation in
+low-cost air-quality networks. Simulation studies show that their false-alarm rate rises as
+sensors drift, but they do not say \emph{when} detection must fail, or \emph{why}. We
+develop an algorithm-free theory. A pointwise detector is identified with an acceptance
+region in signal space; the measurement model separates sensitivity drift from baseline
+drift and sensor drift from environmental change. We obtain a three-level hierarchy:
+(0) drifts that no method can detect, because a plausible environment reproduces the data
+exactly; (1) drifts that change the signal distribution but never push mass out of any
+symmetric convex region; and (2) drifts that are detected, at a time equal to the region's
+\emph{reach} divided by the drift speed. Consequences include: sensitivity loss that is
+uniform per gas is undetectable for any number of sensors; with as many sensors as gases
+every drift is indistinguishable from environmental change; redundant sensors make drift
+visible on the sensor-noise scale rather than the environmental scale; early sensitivity
+loss \emph{lowers} the false-alarm rate, at a rate we compute in closed form; and baseline
+and sensitivity drift can cancel. The algorithm enters only through the geometry of its
+region.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Low-cost electrochemical sensors drift: their sensitivity decays and their baseline
+(zero current) wanders. In earlier work~\cite{tancev2021} a population-based Monte Carlo
+model (AlphaDrift) was used to study how unsupervised anomaly detectors---robust covariance,
+local outlier factor, one-class SVM and isolation forest---react to drift. The averaged
+fraction of flagged samples grows over time, at rates that differ between detectors and
+between sensor populations.
+
+Simulations answer ``how often'' for one set of assumptions. This note asks the structural
+questions behind them:
+\begin{enumerate}[label=(\roman*)]
+  \item Under which conditions is drift detectable \emph{at all}, by any method?
+  \item When is it detectable by a \emph{pointwise} detector (one that scores each sample
+        separately), as all four detectors above are?
+  \item When it is detectable, \emph{how fast}, and what does that depend on?
+\end{enumerate}
+
+Two modelling decisions make these questions tractable. First, a pointwise detector is
+nothing but an acceptance region $A$ in signal space (Section~\ref{sec:regions}); the
+specific algorithm matters only through the shape of $A$. Second, the observed signal mixes
+three sources of change---sensitivity drift, baseline drift and environmental variation---and
+detectability is decided by how these three are geometrically related
+(Section~\ref{sec:model}).
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A characterisation of drifts that are indistinguishable from environmental change
+        (Theorem~\ref{thm:level0}), with corollaries for square arrays, per-gas sensitivity
+        loss, baseline drift and dead sensors.
+  \item Region-blindness results: mean-preserving contraction is invisible to every symmetric
+        convex region (Theorem~\ref{thm:anderson}), and the onset of sensitivity loss lowers
+        the false-alarm rate with an explicit slope (Theorem~\ref{thm:dip}). Baseline and
+        sensitivity drift cancel along an explicit line (Proposition~\ref{prop:cancel}).
+  \item An exact time-to-failure identity, $t^\ast = w_A^\alpha(u)/v$, in terms of the region's
+        reach (Theorem~\ref{thm:reach}); for ellipsoidal regions it splits exactly into a
+        sensor-noise part and an environmental part (Corollary~\ref{cor:split}).
+  \item The role of dimension: redundancy, dilution versus accumulation, and the
+        environmental noise floor (Sections~\ref{sec:env}--\ref{sec:dim}).
+\end{itemize}
+Section~\ref{sec:synthesis} collects the results into one classification, and
+Section~\ref{sec:predictions} lists testable predictions for the AlphaDrift simulator and
+for field data.
+
+%======================================================================
+\section{Setting}\label{sec:model}
+%======================================================================
+
+\subsection{Measurement model}
+
+An array of $m$ sensors responds to $n$ gases. At time $t$ the concentration vector is
+$x_t\in\R^n_{\ge 0}$ and the signal is
+\begin{equation}\label{eq:model}
+  y_t \;=\; S_t\,x_t + z_t + \varepsilon_t ,\qquad
+  \varepsilon_t \overset{\text{iid}}{\sim} \mathcal N(0,\sigma^2 I_m),
+\end{equation}
+with sensitivity matrix $S_t\in\R^{m\times n}$ and baseline $z_t\in\R^m$. At calibration
+time $t=0$ we write $S:=S_0$, $z:=z_0$ and assume $S$ has full column rank ($m\ge n$).
+Following AlphaDrift,
+\begin{equation}\label{eq:drift}
+  S_t = S\odot D^{\,t/T}, \qquad z_t = z + d\,\frac{t}{T},
+\end{equation}
+where $D\in(0,\infty)^{m\times n}$ holds annual sensitivity factors (entrywise power,
+$D_{ij}<1$ means decay), $d\in\R^m$ holds annual baseline drift and $T$ is one year.
+We call
+\[
+  \Delta S_t := S_t - S \quad\text{(sensitivity drift)},\qquad
+  \delta_t := z_t - z \quad\text{(baseline drift)}.
+\]
+Most results below do not use the specific form~\eqref{eq:drift}, only that the drift is a
+deterministic path $(\Delta S_t,\delta_t)$ for a given sensor unit. Unit-to-unit variability
+is modelled by drawing $(S,z,D,d)$ from a population distribution, as in AlphaDrift.
+
+Let $\Pperp := I_m - S S^{+}$ be the orthogonal projector onto $\range(S)^\perp$, a subspace
+of dimension $r := m-n$, the \emph{redundancy} of the array.
+
+\subsection{Environment}
+
+The environment is a stochastic process $(x_t)$ with marginal laws $P_t$. We distinguish:
+\begin{description}[font=\normalfont\itshape]
+  \item[E0 (stationary, independent)] $x_t\overset{\text{iid}}{\sim}P$.
+  \item[E1 (moves within the distribution)] $(x_t)$ is strictly stationary with marginal $P$
+        but temporally dependent (diurnal cycles, weather regimes); a finite window only
+        visits part of $\operatorname{supp}P$.
+  \item[E2 (distribution shift)] $P_t$ changes with $t$ (seasons, relocation, emission changes).
+\end{description}
+Prior knowledge about the environment is encoded as a class $\Pclass$ of admissible process
+laws. Examples: $\Pclass_{\mathrm{all}}$ (no restriction); $\Pclass_+$ (concentrations are
+non-negative); $\Pclass_{\mathrm{stat}}\subset\Pclass_+$ (non-negative and stationary).
+
+The \emph{noise-free signal} is $\eta_t := S_t x_t + z_t$; its region at calibration,
+$\mathcal M := \{Sx+z : x\ge 0\}$, is a polyhedral cone with apex $z$ (the clean-air signal).
+Environmental variation moves $\eta_t$ \emph{within} $\mathcal M$; baseline drift translates
+the cone; sensitivity drift deforms it about its apex.
+
+\subsection{Detectors as regions}\label{sec:regions}
+
+\begin{definition}[Pointwise detector]
+A \emph{pointwise detector} is a measurable set $A\subset\R^m$, the acceptance region. Sample
+$y_t$ raises an alarm iff $y_t\notin A$. The detector has level $\nu$ if $Q_0(A^c)=\nu$,
+where $Q_t:=\Law(y_t)$. Its false-alarm rate (more precisely, alarm rate) at time $t$ is
+\[
+  \FAR(t) := Q_t(A^c),
+\]
+and over a window of $W$ samples, $\widehat\FAR_W(t):=W^{-1}\sum_{s=t-W+1}^{t}\mathbf 1\{y_s\notin A\}$.
+\end{definition}
+
+\begin{definition}[General detector]
+A \emph{general detector} is any measurable function of the observed history
+$(y_1,\dots,y_t)$, e.g.\ a two-sample test on windows, a CUSUM statistic, or a pointwise
+detector.
+\end{definition}
+
+The four detectors of~\cite{tancev2021} are pointwise; they differ only in the region they
+return. Robust covariance~\cite{rousseeuw1999} returns an ellipsoid; the one-class SVM with
+RBF kernel~\cite{scholkopf2001} returns a kernel level set; LOF~\cite{breunig2000} a
+nearest-neighbour density level set; isolation forest~\cite{liu2008} a union of axis-aligned
+boxes. All aim at the minimum-volume set of $Q_0$ at mass $1-\nu$~\cite{polonik1997,scott2006},
+i.e.\ the density level set $A_\nu=\{q_0\ge\lambda_\nu\}$.
+
+\subsection{Three notions of failure}
+
+\begin{description}[font=\normalfont\itshape]
+  \item[F1 (alarm flood)] $\FAR(t)$ exceeds a tolerance $\alpha$ without drift, caused by the
+        environment (E1 windows in the tails, E2 shifts).
+  \item[F2 (blindness)] the drift is large but $\FAR(t)$ stays near $\nu$.
+  \item[F3 (masking)] a genuine fault $f$ satisfies $y_t+f\in A$.
+\end{description}
+
+We organise the results by detectability level:
+
+\begin{definition}[Detectability levels]\label{def:levels}
+Fix an admissible class $\Pclass$ and a drift path.
+\begin{itemize}
+  \item \textbf{Level 0} (indistinguishable): some drift-free scenario with environment law in
+        $\Pclass$ produces the same law of the observed process $(y_s)_{s\le t}$.
+  \item \textbf{Level 1} (region-blind): not Level 0, but $\FAR(s)\le\nu$ for all $s\le t$ for
+        the region (family) under consideration.
+  \item \textbf{Level 2} (detected): $\FAR$ eventually exceeds $\nu$; the relevant quantity
+        is the time at which it exceeds a given $\alpha>\nu$.
+\end{itemize}
+\end{definition}
+
+%======================================================================
+\section{Level 0: what no method can detect}\label{sec:level0}
+%======================================================================
+
+\begin{lemma}[Gaussian deconvolution]\label{lem:deconv}
+If $U$ and $U'$ are random vectors in $\R^{k}$, independent of
+$E\sim\mathcal N(0,\sigma^2 I_k)$, and $U+E\overset{d}{=}U'+E$, then $U\overset{d}{=}U'$.
+The same holds for finite collections $(U_1+E_1,\dots,U_t+E_t)$ with independent noise.
+\end{lemma}
+\begin{proof}
+Characteristic functions multiply under independent sums, and the Gaussian characteristic
+function $e^{-\sigma^2\|\omega\|^2/2}$ never vanishes; divide.
+\end{proof}
+
+\begin{theorem}[Indistinguishability]\label{thm:level0}
+Let $S$ have full column rank and define the \emph{induced environment}
+\begin{equation}\label{eq:induced}
+  x'_s := x_s + S^{+}\big(\Delta S_s\,x_s + \delta_s\big).
+\end{equation}
+The drift is Level~0 with respect to $\Pclass$ up to time $t$ if and only if
+\begin{enumerate}[label=(\alph*)]
+  \item $\Pperp\big(\Delta S_s x_s + \delta_s\big)=0$ almost surely for all $s\le t$
+        \emph{(range condition)}, and
+  \item the law of $(x'_s)_{s\le t}$ belongs to $\Pclass$ \emph{(admissibility)}.
+\end{enumerate}
+When (a)--(b) hold, the drifted scenario and the drift-free scenario with environment
+$(x'_s)$ produce \emph{pathwise identical} signals. Hence every general detector behaves
+identically in both: it either raises the same alarms on a drift-free sensor or misses the
+drift.
+\end{theorem}
+
+\begin{proof}
+\emph{Sufficiency.} Under (a), $\Delta S_s x_s+\delta_s\in\range(S)$, so
+$SS^{+}(\Delta S_s x_s+\delta_s)=\Delta S_s x_s+\delta_s$. Then
+$S x'_s + z = S x_s + \Delta S_s x_s + \delta_s + z = S_s x_s + z_s$, so with the same noise
+realisation the two scenarios yield the same $y_s$ for every $s$. By (b) the drift-free
+scenario is admissible.
+
+\emph{Necessity.} Suppose a drift-free scenario with environment $(\tilde x_s)$, law in
+$\Pclass$, has the same law of $(y_s)_{s\le t}$. By Lemma~\ref{lem:deconv} the noise-free
+signals have equal laws: $(S_s x_s + z_s)_s\overset d=(S\tilde x_s + z)_s$. Applying
+$\Pperp$ (which annihilates $S\tilde x_s$) gives $\Pperp(\Delta S_s x_s+\delta_s)\overset d= 0$,
+i.e.\ (a). Applying $S^{+}$ (a left inverse of $S$) and using (a) gives
+$(\tilde x_s)\overset d=(x'_s)$, so the law of $(x'_s)$ lies in $\Pclass$, i.e.\ (b).
+\end{proof}
+
+The theorem says detectability is a property of the pair (drift, prior knowledge about the
+environment), not of the detector.
+
+\begin{corollary}[Square arrays]\label{cor:square}
+If $m=n$, the range condition always holds. Every drift is Level~0 with respect to
+$\Pclass_{\mathrm{all}}$, and with respect to $\Pclass_+$ iff
+$S^{-1}(S_s x_s + \delta_s)\ge 0$ almost surely for all $s$. Any detection by a single
+square device therefore rests entirely on assumptions about the environment
+(non-negativity, stationarity, bounded rate of change).
+\end{corollary}
+
+\begin{corollary}[Per-gas sensitivity loss]\label{cor:separable}
+Suppose $S_s = S\Lambda_s$ with $\Lambda_s$ diagonal and positive, i.e.\ every sensor that
+responds to gas $j$ loses sensitivity to it by the same factor $\lambda_{j,s}$, and
+$\delta_s=0$. Then $x'_s=\Lambda_s x_s\ge 0$: the drift is Level~0 with respect to
+$\Pclass_+$ \textbf{for every number of sensors $m$}. A sensor that responds to a single
+gas no other sensor sees always falls in this case. A completely dead array
+($\Lambda_s\to 0$) is indistinguishable from permanently clean air.
+\end{corollary}
+
+\begin{example}[The AlphaDrift array]
+For the three-sensor array of~\cite{tancev2021} (CO; NO$_2$; OX responding to NO$_2$+O$_3$
+with equal coefficients), $S_s=S\Lambda_s$ holds iff the NO$_2$ and OX sensors share the
+same sensitivity factor $D$. Only a \emph{difference} in their ageing breaks separability:
+the induced O$_3$ concentration is
+$x'_{\mathrm{O_3}} = d_3^{t/T}x_{\mathrm{O_3}} + (d_3^{t/T}-d_2^{t/T})\,x_{\mathrm{NO_2}}$,
+which turns negative, and hence leaves $\Pclass_+$, only if $d_3<d_2$ and NO$_2$ is high when
+O$_3$ is low.
+\end{example}
+
+\begin{corollary}[Baseline drift]\label{cor:baseline}
+For pure baseline drift ($\Delta S_s=0$), $x'_s=x_s+S^{+}\delta_s$. With respect to
+$\Pclass_+$, the drift is Level~0 iff $\delta_s\in\range(S)$ and
+$(S^{+}\delta_s)_j\ge -\underline{x}_j$ for all gases $j$, where $\underline x_j$ is the
+essential infimum of $x_{j}$. If gas $j$ reaches zero in the field ($\underline x_j=0$),
+any negative component of $S^{+}\delta_s$ is in principle detectable; positive components
+never are. Detection of this kind requires the environment to actually visit clean air.
+\end{corollary}
+
+\begin{corollary}[Common-mode drift]\label{cor:commonmode}
+If $\Delta S_s=(g_s-1)S$ for a scalar $g_s>0$ and $\delta_s\in\range(S)$, the range condition
+holds for any $m$. Redundancy does not help against drift that all sensors share.
+\end{corollary}
+
+\begin{remark}[What breaks Level~0]\label{rem:break}
+Three things, and only these: (i) redundancy together with \emph{heterogeneous} drift, so
+that $\Pperp(\Delta S_s x_s+\delta_s)\ne 0$; (ii) hard environmental constraints such as
+non-negativity; (iii) dynamic priors such as stationarity ($\Pclass_{\mathrm{stat}}$): the
+induced environment $\Lambda_s x_s$ of Corollary~\ref{cor:separable} is non-stationary
+unless $\Lambda_s=I$. Case (iii) is only as good as the environment's own stationarity, see
+Section~\ref{sec:env}.
+\end{remark}
+
+%======================================================================
+\section{Level 1: what no region can detect}\label{sec:level1}
+%======================================================================
+
+Even when the law of $y_t$ changes, a pointwise detector only sees the mass outside $A$.
+Throughout this section we use:
+
+\begin{assumption}[Gaussian environment]\label{ass:gauss}
+$x_t\sim\mathcal N(\mu_x,\Sigma_x)$ (E0), so that at calibration
+$y\sim\mathcal N(\mu,\Sigma)$ with $\mu=S\mu_x+z$, $\Sigma=S\Sigma_xS^\top+\sigma^2 I$.
+\end{assumption}
+
+Non-negativity is ignored here; Gaussianity is used as a tractable local model.
+
+\subsection{Mean-preserving contraction}
+
+\begin{theorem}[Contraction blindness]\label{thm:anderson}
+Under Assumption~\ref{ass:gauss}, let $A$ be convex and symmetric about $\mu$. If at time $t$
+the mean is preserved ($S_t\mu_x+z_t=\mu$) and the covariance contracts,
+$\Sigma_t:=S_t\Sigma_xS_t^\top+\sigma^2I\preceq\Sigma$, then $\FAR(t)\le\FAR(0)=\nu$.
+\end{theorem}
+\begin{proof}
+Anderson's theorem~\cite{anderson1955}: for $A$ convex and symmetric about the origin and
+centred Gaussians with $\Sigma_1\preceq\Sigma_2$,
+$\Prob(\mathcal N(0,\Sigma_1)\in A)\ge\Prob(\mathcal N(0,\Sigma_2)\in A)$.
+Apply it to $A-\mu$ with $\Sigma_1=\Sigma_t$, $\Sigma_2=\Sigma$.
+\end{proof}
+
+For $S_t=S\Lambda_t$ the contraction condition reads $\Lambda_t\Sigma_x\Lambda_t\preceq\Sigma_x$.
+It holds when $\Lambda_t=\lambda I$ with $\lambda\le1$, or when $\Sigma_x$ is diagonal and
+$\Lambda_t\preceq I$; it can fail for unequal decay of correlated gases.
+
+\begin{proposition}[Cancellation of baseline and sensitivity drift]\label{prop:cancel}
+The mean is preserved iff $\delta_t=-\Delta S_t\,\mu_x$. For a single-gas sensor $i$ with
+model~\eqref{eq:drift}, to first order in $t/T$ this is the line
+\begin{equation}\label{eq:cancel}
+  d_i = -\,s_i\,\mu_{x}\,\ln D_i
+\end{equation}
+in parameter space; off-line, the mean shift is
+$\big(d_i + s_i\mu_x\ln D_i\big)\,t/T + O\big((t/T)^2\big)$, and on the line the residual
+mean shift is $+\tfrac12 s_i\mu_x(\ln D_i)^2(t/T)^2+O((t/T)^3)$.
+\end{proposition}
+\begin{proof}
+The mean of $y_t$ is $S_t\mu_x+z_t$; subtract $\mu$. Expand
+$D_i^{t/T}=1+(t/T)\ln D_i+\tfrac12(t/T)^2(\ln D_i)^2+\dots$.
+\end{proof}
+
+Since $\ln D_i<0$, a decaying sensor with positive sensitivity is compensated by a
+\emph{positive} baseline drift (and vice versa for negative sensitivities). By
+Theorem~\ref{thm:anderson}, every symmetric convex region (in particular an ellipsoid
+centred at the mean) is blind to units near this line for as long as the
+first-order approximation holds; their drift appears only in second moments, which a
+pointwise detector does not estimate.
+
+\subsection{Onset of drift: sensitivity loss lowers the alarm rate}
+
+\begin{theorem}[Initial dip]\label{thm:dip}
+Under Assumption~\ref{ass:gauss}, let $A=\{(y-\mu)^\top\Sigma^{-1}(y-\mu)\le q\}$ with
+$q=\chi^2_{m,1-\nu}$, and consider a smooth drift path with $\Delta S_\varepsilon=-\varepsilon
+S\Gamma+O(\varepsilon^2)$, $\Gamma$ diagonal, and $\delta_\varepsilon=O(\varepsilon)$. Then
+\begin{equation}\label{eq:dip}
+  \FAR(\varepsilon) = \nu \;-\; \frac{q\,f_m(q)}{m}\,
+  \tr\!\Big(\Sigma^{-1}S\big(\Gamma\Sigma_x+\Sigma_x\Gamma\big)S^\top\Big)\,\varepsilon
+  \;+\;O(\varepsilon^2),
+\end{equation}
+where $f_m$ is the $\chi^2_m$ density. Mean shifts, including baseline drift, enter only at
+order $\varepsilon^2$. For uniform loss ($\Gamma=I$) the slope is
+$-2q f_m(q)\,\tr(K)/m<0$ with $K:=\Sigma^{-1/2}S\Sigma_xS^\top\Sigma^{-1/2}$, the
+environmental share of signal variance in whitened coordinates.
+\end{theorem}
+
+\begin{proof}
+Whiten: $u=\Sigma^{-1/2}(y_\varepsilon-\mu)\sim\mathcal N(\varepsilon b+O(\varepsilon^2),
+I-\varepsilon H+O(\varepsilon^2))$ with
+$H=\Sigma^{-1/2}S(\Gamma\Sigma_x+\Sigma_x\Gamma)S^\top\Sigma^{-1/2}$ and some $b$. Write
+$u=M_\varepsilon^{1/2}g+\varepsilon b$, $g\sim\mathcal N(0,I)$.
+
+\emph{Mean.} At $\varepsilon=0$, $g\mapsto-g$ leaves $\Prob(\|g+a\|^2>q)$ invariant, so it is
+even in $a$ and its derivative at $a=0$ vanishes; the mean contributes $O(\varepsilon^2)$.
+
+\emph{Covariance.} Write $g=R\theta$ with $R^2\sim\chi^2_m$ independent of $\theta$ uniform
+on the sphere. Then
+$\Prob(g^\top M_\varepsilon g>q)=\E_\theta\big[\bar F_m\big(q/\theta^\top M_\varepsilon\theta\big)\big]$
+with $\bar F_m$ the $\chi^2_m$ survival function. Differentiating at $\varepsilon=0$, where
+$\theta^\top M_0\theta=1$ and $\tfrac{d}{d\varepsilon}\theta^\top M_\varepsilon\theta=-\theta^\top H\theta$,
+gives $-q f_m(q)\E_\theta[\theta^\top H\theta]=-q f_m(q)\tr(H)/m$. Cyclicity of the trace
+gives~\eqref{eq:dip}. For $\Gamma=I$, $H=2K$ and $\tr K>0$ whenever $S\Sigma_x S^\top\ne0$.
+\end{proof}
+
+\begin{remark}
+The slope is negative whenever $\Gamma=\gamma I$ ($\gamma>0$) or $\Sigma_x$ is diagonal and
+$\Gamma\succeq0$. A Monte Carlo check with $m=3$, $\nu=0.05$ and AlphaDrift-like parameters gives
+$\FAR=0.0474$ at $\varepsilon=0.01$ against $0.0471$ predicted, and $0.0422$ against $0.0414$ at
+$\varepsilon=0.03$. Ageing sensors thus first look \emph{healthier} to an ellipsoidal
+detector. More generally, for any drift the alarm-rate response at onset is first order in
+covariance changes and second order in mean changes.
+\end{remark}
+
+\subsection{Pointwise versus distributional detectors}
+
+The Level~1 drifts of Theorems~\ref{thm:anderson}--\ref{thm:dip} change $Q_t$ (its covariance)
+and are therefore detectable by a general detector, e.g.\ a test for a change of variance on
+a window---\emph{provided} the environment's own variance is known to be stable
+($\Pclass_{\mathrm{stat}}$). Without that prior they fall back to Level~0
+(Corollary~\ref{cor:separable}). The gap between Level~1 and Level~2 is a limitation of
+pointwise detection as such, not of any particular region.
+
+%======================================================================
+\section{Level 2: how fast a region detects}\label{sec:level2}
+%======================================================================
+
+\begin{definition}[Reach]
+For a region $A$, a unit direction $u\in\R^m$ and $\alpha\in(\nu,1)$, the \emph{reach} of $A$
+in direction $u$ is
+\[
+  w_A^{\alpha}(u) := \inf\big\{\, s\ge 0 \;:\; Q_0\big((A-su)^c\big)\ge\alpha \,\big\}.
+\]
+It is the translation of the calibration distribution along $u$ at which a fraction $\alpha$
+of samples is flagged.
+\end{definition}
+
+\begin{theorem}[Time to failure]\label{thm:reach}
+Under E0 (any environment law), let the drift be pure linear baseline drift
+$\delta_t = v\,t\,u$ with speed $v>0$ and unit direction $u$. Then
+$Q_t(\cdot)=Q_0(\cdot-vtu)$ and the first time at which $\FAR(t)\ge\alpha$ is
+\[
+  t^\ast_\alpha \;=\; \frac{w_A^{\alpha}(u)}{v}.
+\]
+\end{theorem}
+\begin{proof}
+$y_t = y_0' + vtu$ with $y'_0\sim Q_0$, so $\FAR(t)=Q_0((A-vtu)^c)$; apply the definition.
+\end{proof}
+
+The algorithm enters time-to-failure \emph{only} through the reach function $u\mapsto w_A^\alpha(u)$.
+
+\begin{corollary}[Ellipsoids: exact split into noise and environment]\label{cor:split}
+Under Assumption~\ref{ass:gauss} with the ellipsoid $A$ of Theorem~\ref{thm:dip},
+\[
+  t^\ast_\alpha = \frac{\sqrt{\lambda^\ast(m,\nu,\alpha)}}{\|d\|_{\Sigma^{-1}}}\;(\text{in years}),
+  \qquad
+  \|d\|_{\Sigma^{-1}}^2 = \frac{\|\Pperp d\|^2}{\sigma^2}
+  + (SS^+d)^\top\big(S\Sigma_xS^\top+\sigma^2 I\big)^{+}_{\range(S)}(SS^+d),
+\]
+where $\lambda^\ast$ solves $\Prob(\chi^2_m(\lambda)>\chi^2_{m,1-\nu})=\alpha$ and the second
+inverse is taken on $\range(S)$. In the eigenbasis of $S\Sigma_xS^\top$ on $\range(S)$, with
+eigenvalues $\gamma_k$, the second term is $\sum_k d_k^2/(\gamma_k+\sigma^2)$.
+\end{corollary}
+\begin{proof}
+$\FAR(t)=\Prob(\chi^2_m(\lambda_t)>q)$ with $\lambda_t=(t/T)^2\|d\|^2_{\Sigma^{-1}}$; it is
+increasing in $\lambda_t$. $S\Sigma_xS^\top$ maps into $\range(S)$ and vanishes on
+$\range(S)^\perp$, and $\sigma^2I$ preserves both subspaces, so $\Sigma$ is block-diagonal
+with respect to $\range(S)\oplus\range(S)^\perp$, with block $\sigma^2 I$ on the latter.
+\end{proof}
+
+\paragraph{Interpretation: the redundancy speed-up.}
+Drift components outside $\range(S)$ are measured against sensor noise $\sigma$; components
+inside are measured against environmental spread $\sqrt{\gamma_k+\sigma^2}$. For the CO
+channel (spread $\approx 120$\,nA, $\sigma\approx2$\,nA) the ratio is $\approx 60$: drift
+leaving the environment cone is caught about sixty times sooner. The same components are
+also immune to environmental change, which never leaves $\range(S)$ (Section~\ref{sec:env}).
+For $m=3$, $\nu=0.05$: $\sqrt{\lambda^\ast}=1.45$ at $\alpha=0.2$ and $2.40$ at $\alpha=0.5$.
+
+\paragraph{Population view.} With unit-to-unit variability, $d$ is random and the
+distribution of failure times across a fleet is the law of
+$w_A^\alpha(d/\|d\|)/\|d\|$; for ellipsoids, of $\sqrt{\lambda^\ast}/\|d\|_{\Sigma^{-1}}$.
+This is the closed-form counterpart of the averaged Monte Carlo curves
+of~\cite{tancev2021}.
+
+\subsection{What sets the reach: region geometry}
+
+\begin{proposition}[Box calibration]\label{prop:box}
+Let the calibration concentrations be uniform on a box $B=\prod_j[0,b_j]$, $m=n$, and take the
+noise-free limit, in which the ideal region is $A=SB+z$. If the field support lies in $B$, a
+field sample raises an alarm iff $S^{-1}(S_t x_t+\delta_t)\notin B$. In particular: per-gas
+sensitivity loss ($S_t=S\Lambda_t$, $\Lambda_t\preceq I$) is never flagged; baseline drift is
+flagged once some coordinate of $x_t+S^{-1}\delta_t$ leaves $[0,b_j]$---quickly towards the
+zero face, where field data concentrate, and slowly towards the far face.
+\end{proposition}
+\begin{proof}
+$y_t\in A$ iff $S^{-1}(y_t-z)\in B$, and $S^{-1}(y_t-z)=S^{-1}(S_tx_t+\delta_t)$. If
+$x\in B$ and $0\preceq\Lambda\preceq I$ is diagonal, then $\Lambda x\in B$.
+\end{proof}
+
+\begin{proposition}[Dead sensor]\label{prop:dead}
+If $S_t\to0$ with $\delta_t=0$, then $Q_t\to\mathcal N(z,\sigma^2I)$, and as $\sigma\to0$
+the limiting alarm rate is $\mathbf 1\{z\notin A\}$: a dead array is flagged iff the
+clean-air signal lies outside the region. For the ideal level set, iff $q_0(z)<\lambda_\nu$;
+for the ellipsoid, iff $\|S\mu_x\|^2_{\Sigma^{-1}}>\chi^2_{m,1-\nu}$, which for one gas is
+approximately $\mu_x/\sigma_x>z_{1-\nu/2}$.
+\end{proposition}
+
+\begin{remark}[Shape properties that matter]\label{rem:shape}
+Three properties of a region decide its reach, independent of the algorithm that produced it.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Thickness off the cone.} The speed-up of Corollary~\ref{cor:split} needs a region
+        that is thin in $\range(S)^\perp$. An ellipsoid is. A kernel or nearest-neighbour level
+        set cannot be thinner than its bandwidth $h$, capping the speed-up at about $h/\sigma$
+        instead of spread$/\sigma$. Unions of axis-aligned boxes approximate an oblique thin
+        cone poorly and are thick across it.
+  \item \emph{Symmetry and convexity.} A symmetric region cannot exploit skewness or the
+        non-negativity floor. Under right-skewed concentrations the ellipsoid includes the
+        physically impossible region below the clean-air point, which is why it misses a dead
+        CO sensor (Table~\ref{tab:zimm}).
+  \item \emph{Extent.} The calibration box is the largest region with the right support and
+        has the largest reach in every direction.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[Optimal regions]
+For a known drift direction $u$ and Gaussian $Q_0$ the alarm-maximising region at level $\nu$
+is a half-space $\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ (Neyman--Pearson). For unknown direction
+we \emph{conjecture} that the ellipsoid (the minimum-volume set) is minimax over directions of
+equal Mahalanobis norm; we have not proved this here.
+\end{remark}
+
+%======================================================================
+\section{The environment: noise floor and excitation}\label{sec:env}
+%======================================================================
+
+\subsection{Environment changes stay inside the cone}
+
+In the drift-free model, every environmental change---E1 or E2---changes the noise-free signal
+by $S(x_t-x_0)\in\range(S)$. Consequently the residual $r_t:=\Pperp(y_t-z)$ satisfies
+\[
+  r_t = \Pperp\big(\Delta S_t x_t+\delta_t\big) + \Pperp\varepsilon_t,
+\]
+and without drift $r_t\sim\mathcal N(0,\sigma^2\Pperp)$ \emph{whatever the environment does}.
+The residual is the analytical-redundancy (parity) signal of model-based fault
+detection~\cite{chow1984,gertler1998}. Inside $\range(S)$ the detector competes with the
+environment; outside it competes only with sensor noise.
+
+\subsection{E1: the noise floor of windowed alarm rates}
+
+\begin{proposition}[Noise floor]\label{prop:floor}
+Without drift and under E1, the alarm indicators $a_s=\mathbf1\{y_s\notin A\}$ form a stationary
+sequence with mean $\nu$ and autocorrelation $\rho_k$. Then
+\[
+  \operatorname{Var}\widehat\FAR_W=\frac{\nu(1-\nu)}{W}\Big(1+2\sum_{k=1}^{W-1}\big(1-\tfrac kW\big)\rho_k\Big)
+  \;\approx\;\frac{\nu(1-\nu)}{W}\,2\tau_{\mathrm{int}},
+  \qquad \tau_{\mathrm{int}}=\tfrac12+\sum_{k\ge1}\rho_k .
+\]
+\end{proposition}
+\begin{proof}
+Variance of the mean of a stationary sequence; the approximation holds for $W\gg\tau_{\mathrm{int}}$
+with summable $\rho_k$.
+\end{proof}
+
+Movement within the distribution therefore produces windowed alarm-rate excursions of size
+$\sigma_{\mathrm{env}}(W)\approx\sqrt{2\tau_{\mathrm{int}}\nu(1-\nu)/W}$, and in the extreme of a
+window spent entirely in the tails, up to $\widehat\FAR_W=1$. A drift is distinguishable from
+this floor when
+\begin{equation}\label{eq:snr}
+  \FAR(t)-\nu \;\gtrsim\; k\,\sigma_{\mathrm{env}}(W),
+\end{equation}
+which combined with Theorem~\ref{thm:reach} gives a detection time depending on drift speed,
+reach, window length and environmental memory. Longer windows lower the floor at the price of
+delay---the classic trade-off of sequential change detection~\cite{lorden1971}, here with the
+environment's memory built in. For the residual-based detector, $\rho_k=0$ (noise is iid) and
+the floor is $\sqrt{\nu(1-\nu)/W}$ regardless of the environment.
+
+\subsection{E2: distribution shift}
+
+Under E2 the total mean shift splits exactly. In the Gaussian case,
+\[
+  \Delta\mu_t \;=\; \underbrace{\delta_t+\Delta S_t\,\mu_{x,t}}_{\text{sensor}}
+  \;+\;\underbrace{S(\mu_{x,t}-\mu_{x,0})}_{\text{environment}\,\in\,\range(S)} .
+\]
+With $m=n$ the two terms are not separable from the data (Corollary~\ref{cor:square}).
+Separation requires redundancy, an occasional reference, or a dynamic prior such as
+``the environment changes seasonally while drift is monotone''.
+
+\subsection{Excitation: telling sensitivity from baseline drift}
+
+\begin{proposition}[Persistent excitation]\label{prop:pe}
+Suppose the drift is constant over a window $\{s_1,\dots,s_W\}$ and the concentrations
+$x_{s}$ are known (e.g.\ from a reference). The map
+$(\Delta S,\delta)\mapsto(\Delta S\,x_{s}+\delta)_{s}$ is injective iff the
+$(n+1)\times W$ matrix with columns $(x_{s}^\top,1)^\top$ has rank $n+1$, i.e.\ the window's
+concentrations affinely span $\R^n$.
+\end{proposition}
+\begin{proof}
+$\Delta S x_s+\delta=[\Delta S\;\delta](x_s^\top,1)^\top$; a linear map $M\mapsto MX$ is
+injective iff $X$ has full row rank.
+\end{proof}
+
+Environmental movement within the distribution is therefore not only noise: clean-air periods
+expose baseline drift (the $x\approx0$ end) and pollution episodes expose sensitivity drift.
+A window with constant air identifies only the combination $\Delta S\bar x+\delta$.
+
+%======================================================================
+\section{The role of dimension}\label{sec:dim}
+%======================================================================
+
+The number of sensors enters in four ways.
+
+\paragraph{1. Structure.} The redundancy $r=m-n$ decides which drifts leave Level~0
+(Theorem~\ref{thm:level0}). For a drift direction drawn isotropically,
+$\E\|\Pperp d\|^2/\|d\|^2=r/m$. Heterogeneous per-sensor gain changes $\Delta S=(G-I)S$ with
+$G$ diagonal and not a multiple of $I$ generically leave $\range(S)$; common-mode and per-gas
+drift never do (Corollaries~\ref{cor:separable},~\ref{cor:commonmode}).
+
+\paragraph{2. Scale.} Redundant directions are measured on the noise scale
+(Corollary~\ref{cor:split}).
+
+\paragraph{3. Dilution versus accumulation.}
+\begin{proposition}\label{prop:dim}
+For the ellipsoid at level $\nu$ and $\alpha=\tfrac12$, $\lambda^\ast(m)=z_{1-\nu}\sqrt{2m}+O(1)$
+as $m\to\infty$. Hence if one sensor drifts with fixed Mahalanobis speed, $t^\ast\propto m^{1/4}$;
+if all $m$ sensors drift independently with equal speed (so $\lambda_t$ grows like $m$),
+$t^\ast\propto m^{-1/4}$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+$\chi^2_{m,1-\nu}=m+z_{1-\nu}\sqrt{2m}+O(1)$ and the median of $\chi^2_m(\lambda)$ is
+$m+\lambda+O(1)$ for $\lambda=O(\sqrt m)$ (normal approximation); equate. Then use
+$\lambda_t\propto t^2$.
+\end{proof}
+
+\begin{table}[h]\centering
+\begin{tabular}{rccc}\toprule
+$m$ & $\lambda^\ast$ & $\sqrt{\lambda^\ast}$ (one sensor drifts) & $\lambda^\ast/m$ (all drift)\\\midrule
+1 & 3.84 & 1.96 & 3.84\\
+3 & 5.76 & 2.40 & 1.92\\
+10 & 9.19 & 3.03 & 0.92\\
+50 & 18.31 & 4.28 & 0.37\\\bottomrule
+\end{tabular}
+\caption{Exact values for $\nu=0.05$, $\alpha=0.5$.}
+\end{table}
+
+Sparse drift (one bad sensor) is diluted by extra dimensions; dense drift (ageing of the whole
+fleet) accumulates. Global quadratic scores suit the latter; max-type or higher-criticism
+statistics~\cite{donoho2004} suit the former.
+
+\paragraph{4. Estimation.} Regions are learned from $N$ calibration samples. The error of a
+Gaussian region scales like $m/N$; nonparametric level-set estimates converge at rates that
+deteriorate with $m$, and nearest-neighbour distances lose contrast. The resulting deviation of
+the realised level from $\nu$ adds a detector-specific floor that grows with $m/N$.
+
+%======================================================================
+\section{Synthesis}\label{sec:synthesis}
+%======================================================================
+
+\begin{table}[h]\centering\small
+\begin{tabular}{>{\raggedright}p{3.6cm}>{\raggedright}p{2.6cm}>{\raggedright}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+Drift & $m=n$, $\Pclass_+$ & $m>n$, $\Pclass_+$ & Comment\\\midrule
+Per-gas sensitivity loss (incl.\ dead array) & Level 0 & Level 0 & Cor.~\ref{cor:separable}; needs stationarity prior or reference\\
+Common-mode drift & Level 0 & Level 0 & Cor.~\ref{cor:commonmode}\\
+Heterogeneous sensitivity drift & Level 0 if induced $x'\ge0$ & Level 2 (noise scale) & Theorem~\ref{thm:level0}, Cor.~\ref{cor:split}\\
+Baseline drift, positive part in $\range(S)$ & Level 0 & Level 0 & Cor.~\ref{cor:baseline}\\
+Baseline drift, crossing zero face & Level 2 once clean air is visited & Level 2 & Cor.~\ref{cor:baseline}\\
+Baseline drift off $\range(S)$ & --- & Level 2 (noise scale) & Cor.~\ref{cor:split}\\
+Onset of sensitivity loss & Level 1 (FAR dips) & Level 1 in-cone part & Theorem~\ref{thm:dip}\\
+Baseline--sensitivity cancellation & Level 1 & Level 1 in-cone part & Prop.~\ref{prop:cancel}, Thm.~\ref{thm:anderson}\\
+\bottomrule
+\end{tabular}
+\caption{Detectability of drift types. ``Level 1/2'' entries for $m=n$ assume a stationary
+environment ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}
+\end{table}
+
+\noindent In words:
+\begin{itemize}
+  \item A single square device can detect drift only by \emph{assuming} the environment is
+        stable, and then only once the drift outgrows the environmental noise floor.
+  \item Redundancy with heterogeneous ageing turns drift into a residual measured on the
+        sensor-noise scale and immune to environmental change.
+  \item Common-mode and per-gas drift remain invisible to every method without a reference.
+  \item Pointwise detectors add a further blind spot (Level~1) for drifts that contract the
+        distribution; their speed is fixed by the reach of their region.
+\end{itemize}
+
+%======================================================================
+\section{Illustration and testable predictions}\label{sec:predictions}
+%======================================================================
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccc>{\raggedright\arraybackslash}p{4.2cm}}\toprule
+Gas & mean/sd & 1\% q.\ [ppb] & $\tau_{\mathrm{int}}$ [h] & lag-7d $\rho$ & dead sensor flagged?\\\midrule
+CO & 1.11 & 97.5 & 17.5 & 0.15 & not by ellipsoid; possibly by density region\\
+NO$_2$ & 1.45 & 1.4 & 24.5 & 0.15 & no region (clean air is admissible)\\
+O$_3$ & 1.92 & 0.6 & 7.2$^\dagger$ & 0.42 & no region\\\bottomrule
+\end{tabular}
+\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
+$^\dagger$The O$_3$ series has a slow seasonal component (lag-7d autocorrelation 0.42) that the
+crude $\tau_{\mathrm{int}}$ estimate misses. A median of 8 (maximum 14) devices report CO
+simultaneously; whether they were co-located determines whether they provide redundancy.}
+\label{tab:zimm}
+\end{table}
+
+Predictions that can be checked against AlphaDrift simulations or field data:
+\begin{enumerate}[label=P\arabic*.]
+  \item \textbf{Initial dip.} With sensitivity drift only, the ellipsoid's alarm rate falls
+        below $\nu$ with slope~\eqref{eq:dip} before rising.
+  \item \textbf{Cancellation.} Units near the line~\eqref{eq:cancel} show no alarm-rate rise
+        over the horizon in which the first-order approximation holds, whatever detector is used,
+        as long as its region is approximately symmetric and convex.
+  \item \textbf{Failure-time law.} For baseline drift, the fleet distribution of $t^\ast_\alpha$
+        matches $\sqrt{\lambda^\ast}/\|d\|_{\Sigma^{-1}}$ for the ellipsoid.
+  \item \textbf{Box blindness.} Under uniform box calibration, sensitivity-only drift is never
+        flagged, and baseline drift is flagged for one sign only.
+  \item \textbf{Redundancy speed-up.} With co-located devices, residual-based detection is faster
+        than the per-device detector by roughly the ratio of environmental spread to noise.
+  \item \textbf{Noise floor.} Without drift, the spread of $\widehat\FAR_W$ scales as
+        $W^{-1/2}$ with the prefactor of Proposition~\ref{prop:floor}.
+\end{enumerate}
+
+%======================================================================
+\section{Limitations}
+%======================================================================
+
+The model is linear in concentrations, ignores temperature and humidity effects on sensitivity
+and baseline (these could be added as further environmental coordinates), and treats noise as
+Gaussian and iid. Level~1 and the closed forms use a Gaussian environment, whereas real
+concentrations are non-negative and skewed. Results about regions are stated for the region
+itself; learned regions add estimation error (Section~\ref{sec:dim}). The minimax optimality of
+the minimum-volume set is conjectured, not proved.
+
+\begin{thebibliography}{99}
+\bibitem{tancev2021} G.~Tancev, \emph{Sensors} \textbf{21}(9), 3298 (2021).
+\bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random
+  forests to improve sensor performance for lower-cost air quality monitoring,
+  \emph{Atmos.\ Meas.\ Tech.} \textbf{11}, 291--313 (2018).
+\bibitem{anderson1955} T.~W.~Anderson, The integral of a symmetric unimodal function over a
+  symmetric convex set and some probability inequalities, \emph{Proc.\ AMS} \textbf{6},
+  170--176 (1955).
+\bibitem{rousseeuw1999} P.~J.~Rousseeuw and K.~Van~Driessen, A fast algorithm for the minimum
+  covariance determinant estimator, \emph{Technometrics} \textbf{41}, 212--223 (1999).
+\bibitem{scholkopf2001} B.~Sch\"olkopf et al., Estimating the support of a high-dimensional
+  distribution, \emph{Neural Computation} \textbf{13}, 1443--1471 (2001).
+\bibitem{breunig2000} M.~M.~Breunig et al., LOF: identifying density-based local outliers,
+  \emph{Proc.\ ACM SIGMOD} (2000).
+\bibitem{liu2008} F.~T.~Liu, K.~M.~Ting and Z.-H.~Zhou, Isolation forest, \emph{Proc.\ IEEE
+  ICDM} (2008).
+\bibitem{polonik1997} W.~Polonik, Minimum volume sets and generalized quantile processes,
+  \emph{Stoch.\ Proc.\ Appl.} \textbf{69}, 1--24 (1997).
+\bibitem{scott2006} C.~Scott and R.~Nowak, Learning minimum volume sets, \emph{JMLR}
+  \textbf{7}, 665--704 (2006).
+\bibitem{chow1984} E.~Y.~Chow and A.~S.~Willsky, Analytical redundancy and the design of robust
+  failure detection systems, \emph{IEEE Trans.\ Autom.\ Control} \textbf{29}, 603--614 (1984).
+\bibitem{gertler1998} J.~Gertler, \emph{Fault Detection and Diagnosis in Engineering Systems},
+  Marcel Dekker (1998).
+\bibitem{lorden1971} G.~Lorden, Procedures for reacting to a change in distribution,
+  \emph{Ann.\ Math.\ Stat.} \textbf{42}, 1897--1908 (1971).
+\bibitem{donoho2004} D.~Donoho and J.~Jin, Higher criticism for detecting sparse heterogeneous
+  mixtures, \emph{Ann.\ Statist.} \textbf{32}, 962--994 (2004).
+\end{thebibliography}
+
+\end{document}
