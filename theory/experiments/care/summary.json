@@ -1,0 +1,161 @@
+{
+ "level_interleaved": {
+  "Robust covariance": 0.06374920387811088,
+  "Per-variable limits": 0.0619894018984436,
+  "Isolation forest": 0.06167791795351254,
+  "One-class SVM": 0.05798603810919853,
+  "LOF": 0.05489606014778134,
+  "PCA-SPE": 0.06113327120354187,
+  "max sensor residual": 0.056663359321247615,
+  "Autoencoder": 0.0549944490348572,
+  "Autoencoder, weighted": 0.05354757087578543
+ },
+ "level_ordered": {
+  "Robust covariance": 0.05767602957336958,
+  "Per-variable limits": 0.08872865963919291,
+  "Isolation forest": 0.08862765122085205,
+  "One-class SVM": 0.12561257265545808,
+  "LOF": 0.10202517413060463,
+  "PCA-SPE": 0.06169585464334534,
+  "max sensor residual": 0.05792624473006075,
+  "Autoencoder": 0.13428548652176886,
+  "Autoencoder, weighted": 0.11049203945747227
+ },
+ "null_max_smoothed": {
+  "Robust covariance": 0.43548387096774194,
+  "Per-variable limits": 0.5806451612903226,
+  "Isolation forest": 0.676923076923077,
+  "One-class SVM": 0.676923076923077,
+  "LOF": 0.6846153846153846,
+  "PCA-SPE": 0.45833333333333337,
+  "max sensor residual": 0.46774193548387094,
+  "Autoencoder": 0.5,
+  "Autoencoder, weighted": 0.46774193548387094
+ },
+ "event": {
+  "Robust covariance": {
+   "anomaly_mean": 0.13763199174769655,
+   "normal_mean": 0.027309863392244307,
+   "auc": 0.9191919191919192,
+   "anomaly_above_max_normal": 7
+  },
+  "Per-variable limits": {
+   "anomaly_mean": 0.12939602115713247,
+   "normal_mean": 0.021882591773416993,
+   "auc": 0.8282828282828283,
+   "anomaly_above_max_normal": 4
+  },
+  "Isolation forest": {
+   "anomaly_mean": 0.13057713433978466,
+   "normal_mean": 0.018421928649347406,
+   "auc": 0.797979797979798,
+   "anomaly_above_max_normal": 6
+  },
+  "One-class SVM": {
+   "anomaly_mean": 0.14830314855003318,
+   "normal_mean": 0.03144933976287109,
+   "auc": 0.8080808080808081,
+   "anomaly_above_max_normal": 5
+  },
+  "LOF": {
+   "anomaly_mean": 0.1427815930744888,
+   "normal_mean": 0.0342057360431564,
+   "auc": 0.8181818181818182,
+   "anomaly_above_max_normal": 6
+  },
+  "PCA-SPE": {
+   "anomaly_mean": 0.1277736385908865,
+   "normal_mean": 0.03429035641073605,
+   "auc": 0.8585858585858586,
+   "anomaly_above_max_normal": 5
+  },
+  "max sensor residual": {
+   "anomaly_mean": 0.12873414459253904,
+   "normal_mean": 0.042894736869156506,
+   "auc": 0.7373737373737373,
+   "anomaly_above_max_normal": 2
+  },
+  "Autoencoder": {
+   "anomaly_mean": 0.14376861156507525,
+   "normal_mean": 0.02857838954394778,
+   "auc": 0.898989898989899,
+   "anomaly_above_max_normal": 5
+  },
+  "Autoencoder, weighted": {
+   "anomaly_mean": 0.14899427069649718,
+   "normal_mean": 0.03097993979376721,
+   "auc": 0.8787878787878788,
+   "anomaly_above_max_normal": 6
+  }
+ },
+ "offset": {
+  "n_pairs": 462,
+  "ratio_obs_pred_ellipsoid": {
+   "median": 5.902703754039203,
+   "q10": 4.297933694800743,
+   "q90": 18.877174402018163,
+   "spearman": 0.90866853062304
+  },
+  "median_t50_by_r": {
+   "r<0.03": {
+    "Robust covariance": 5.0,
+    "Per-variable limits": 51.0,
+    "Isolation forest": 999.0,
+    "One-class SVM": 55.0,
+    "LOF": 36.0,
+    "PCA-SPE": 50.0,
+    "max sensor residual": 15.0,
+    "Autoencoder": 23.0,
+    "Autoencoder, weighted": 14.0,
+    "count": 115
+   },
+   "0.03-0.1": {
+    "Robust covariance": 35.0,
+    "Per-variable limits": 51.0,
+    "Isolation forest": 999.0,
+    "One-class SVM": 54.0,
+    "LOF": 36.0,
+    "PCA-SPE": 52.0,
+    "max sensor residual": 20.0,
+    "Autoencoder": 28.0,
+    "Autoencoder, weighted": 24.0,
+    "count": 157
+   },
+   "0.1-0.3": {
+    "Robust covariance": 76.0,
+    "Per-variable limits": 53.0,
+    "Isolation forest": 999.0,
+    "One-class SVM": 57.0,
+    "LOF": 38.0,
+    "PCA-SPE": 51.0,
+    "max sensor residual": 24.0,
+    "Autoencoder": 30.0,
+    "Autoencoder, weighted": 35.0,
+    "count": 177
+   },
+   "r>=0.3": {
+    "Robust covariance": 999.0,
+    "Per-variable limits": 48.0,
+    "Isolation forest": 999.0,
+    "One-class SVM": 55.0,
+    "LOF": 39.0,
+    "PCA-SPE": 48.0,
+    "max sensor residual": 43.0,
+    "Autoencoder": 31.0,
+    "Autoencoder, weighted": 48.0,
+    "count": 13
+   }
+  },
+  "detected_frac": {
+   "Robust covariance": 0.8636363636363636,
+   "Per-variable limits": 1.0,
+   "Isolation forest": 0.09090909090909091,
+   "One-class SVM": 1.0,
+   "LOF": 1.0,
+   "PCA-SPE": 1.0,
+   "max sensor residual": 1.0,
+   "Autoencoder": 1.0,
+   "Autoencoder, weighted": 1.0
+  }
+ }
+}
