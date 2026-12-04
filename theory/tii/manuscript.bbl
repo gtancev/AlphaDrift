@@ -190,4 +190,20 @@ N.~Zimmerman, A.~A. Presto, S.~P.~N. Kumar, J.~Gu, A.~Hauryliuk, E.~S.
   lower-cost air quality monitoring,'' \emph{Atmos. Meas. Tech.}, vol.~11, pp.
   291--313, 2018.
 
+\bibitem{rieth2018}
+C.~A. Rieth, B.~D. Amsel, R.~Tran, and M.~B. Cook, ``Issues and advances in
+  anomaly detection evaluation for joint human-automated systems,'' in
+  \emph{Advances in Human Factors in Robots and Unmanned Systems (AHFE 2017)},
+  ser. Adv. Intell. Syst. Comput., vol. 595.\hskip 1em plus 0.5em minus
+  0.4em\relax Springer, 2018, pp. 52--63.
+
+\bibitem{downs1993}
+J.~J. Downs and E.~F. Vogel, ``A plant-wide industrial process control
+  problem,'' \emph{Comput. Chem. Eng.}, vol.~17, no.~3, pp. 245--255, 1993.
+
+\bibitem{guck2024}
+C.~G{\"u}ck, C.~M.~A. Roelofs, and S.~Faulstich, ``{CARE} to compare: A
+  real-world dataset for anomaly detection in wind turbine data,'' \emph{Data},
+  vol.~9, no.~12, p. 138, 2024.
+
 \end{thebibliography}

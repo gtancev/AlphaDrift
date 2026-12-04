@@ -891,33 +891,30 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
 \end{description}
 
 \begin{figure}[p]\centering
-  \includegraphics[width=0.48\textwidth]{p1_dip.pdf}\hfill
-  \includegraphics[width=0.44\textwidth]{p3_failure_times.pdf}
-  \caption{\emph{Left (P1):} alarm rate under uniform gain loss; dotted, the first-order slope of
-  Corollary~\ref{cor:dipgauss}. \emph{Right (P3):} simulated versus predicted time to 50\% alarms for a fleet
-  with random offset drift.}
-  \label{fig:p1}\label{fig:p3}
+  \includegraphics[scale=0.88]{fig_synthetic.pdf}
+  \caption{(a) P1: alarm rate under uniform gain loss; dashed, the first-order slope of Corollary~\ref{cor:dipgauss}.
+  (b) P3: simulated versus predicted time to 50\% alarms for a fleet with random offset drift. (c) P7: alarm rate of
+  the ideal level-set detector under uniform gain loss with log-normal operating conditions; dashed, the slope of
+  Theorem~\ref{thm:dip}.}
+  \label{fig:p1}\label{fig:p3}\label{fig:p7}
+  \vspace{1em}
+  \includegraphics[scale=0.88]{fig_p5_redundancy.pdf}
+  \caption{P5: time to 50\% alarms for a single device and for two co-located devices. Hollow markers: plain variants
+  (single device, autoscaled PCA-SPE, unweighted autoencoder).}
+  \label{fig:p5}
 \end{figure}
 \begin{figure}[p]\centering
-  \includegraphics[width=0.85\textwidth]{p2_cancel.pdf}
+  \includegraphics[scale=0.88]{fig_p2_cancel.pdf}
   \caption{P2: alarm rate after one period as a function of gain factor $D$ and offset drift $d$.}
   \label{fig:p2}
   \vspace{1em}
-  \includegraphics[width=\textwidth]{p4_box.pdf}
+  \includegraphics[scale=0.88]{fig_p4_box.pdf}
   \caption{P4: box calibration with learned detectors.}
   \label{fig:p4}
-\end{figure}
-\begin{figure}[p]\centering
-  \includegraphics[width=\textwidth]{p5_redundancy.pdf}
-  \caption{P5: time to 50\% alarms for a single device and for two co-located devices.}
-  \label{fig:p5}
   \vspace{1em}
-  \includegraphics[width=0.45\textwidth]{p6_floor.pdf}\hfill
-  \includegraphics[width=0.45\textwidth]{p7_dip_nongaussian.pdf}
-  \caption{\emph{Left (P6):} spread of the windowed alarm rate without degradation. \emph{Right (P7):} alarm
-  rate of the ideal level-set detector under uniform gain loss with log-normal operating conditions; dotted,
-  the slope of Theorem~\ref{thm:dip}.}
-  \label{fig:p6}\label{fig:p7}
+  \includegraphics[scale=0.88]{fig_p6_floor.pdf}
+  \caption{P6: spread of the windowed alarm rate without degradation.}
+  \label{fig:p6}
 \end{figure}
 
 %======================================================================
@@ -1039,17 +1036,84 @@ were co-located (Section~\ref{sec:case}).}
 \end{table}
 
 \begin{figure}[p]\centering
-  \includegraphics[width=0.85\textwidth]{case_A_nuisance.pdf}
-  \caption{Case study A: daily alarm rates on unmodified data, with reference CO.}
-  \label{fig:caseA}
-  \vspace{1em}
-  \includegraphics[width=\textwidth]{case_B_curves.pdf}
-  \caption{Case study B: mean daily alarm rate over the six target devices after onset of injected degradation.}
-  \label{fig:caseB}
-  \vspace{1em}
-  \includegraphics[width=\textwidth]{case_C_real_drift.pdf}
-  \caption{Case study C: gain of every sensor relative to the consensus of the other devices, in two-week blocks.}
-  \label{fig:caseC}
+  \includegraphics[scale=0.88]{fig_case.pdf}
+  \caption{Case study. (a) A: daily alarm rates on unmodified data, with reference CO. (b)--(d) B: mean daily alarm
+  rate over the six target devices after onset of injected degradation (gain loss 5\% per week); dashed lines with
+  hollow markers are single-device detectors. (e)--(g) C: gain of every sensor relative to the consensus of the other
+  devices, in two-week blocks.}
+  \label{fig:caseA}\label{fig:caseB}\label{fig:caseC}
+\end{figure}
+
+%======================================================================
+\section{Process plant and wind turbines}\label{sec:more}
+%======================================================================
+Two further datasets test the Level-2 results quantitatively, signal by signal (Fig.~\ref{fig:reach}). Code:
+\texttt{experiments/tep\_study.py}, \texttt{care\_study.py}, \texttt{care\_summary.py}; figures:
+\texttt{make\_figures.py}. In both, an offset ramp or gain loss is injected on one signal at a time, and $t^\ast_{0.5}$
+is the first time at which the alarm rate reaches $0.5$. The prediction for the ellipsoid is
+Corollary~\ref{cor:split}: $t^\ast_{0.5}=\sqrt{\lambda^\ast}\,r_j/v$, with $v$ the drift speed in signal standard
+deviations and $r_j=(\Lambda_{jj})^{-1/2}$ the standardised residual spread of signal $j$ given all others ($\Lambda$: the
+fitted precision matrix). Per-variable limits (the maximum absolute standardised signal) serve as the no-redundancy
+baseline.
+
+\paragraph{Tennessee Eastman process.} We use the fault-free runs of Rieth et al.~\cite{rieth2018} for the benchmark
+plant of Downs and Vogel~\cite{downs1993}: the 22 continuously measured variables at 3-min sampling. Models are fitted on
+training runs 1--150 (25\,h each, first hour dropped), thresholds set on runs 151--250, and 150 test runs (48\,h) are
+degraded from hour 8 by an offset ramp of $0.1$ calibration standard deviations per hour, or by gain loss of $0.2\%$ per
+hour about the physical zero. The drift is injected after simulation, i.e.\ in a transmitter not used for control. The
+ensemble of runs gives the alarm rate at every sample; without degradation it never exceeds $0.13$ for any detector, and
+the realised levels are $0.044$--$0.052$, so thresholds transfer well in simulation, unlike on the sensor network.
+\begin{itemize}
+  \item \emph{Closed form.} Observed over predicted time is $0.88$--$1.02$ (median $0.92$) for offsets on all 22 sensors and
+        $0.92$--$1.17$ for gain loss, whose speed is $\gamma\mu_j/s_j$ with $\mu_j/s_j$ from 8 to 574.
+  \item \emph{Redundancy.} $r_j$ ranges from $0.05$ (reactor and separator pressure) to $1.0$; the speed-up over per-variable
+        limits is $c/(\sqrt{\lambda^\ast} r_j)$ and is matched sensor by sensor (observed vs.\ predicted: 15.2/16.4, 15.6/14.5,
+        6.5/6.7, 4.6/4.7, 3.8/4.2, 2.6/2.7, 1.9/1.9).
+  \item \emph{Drift along the manifold.} The same offset (in standard deviations) on the three correlated pressures takes
+        13.3\,h (predicted 14.2\,h from the Mahalanobis speed) instead of 1.8--4.3\,h for each alone.
+  \item \emph{Region shape.} Isolation forest never reaches $0.5$ within 40\,h for any offset (saturation); one-class SVM
+        (30--34\,h) and LOF (27--31\,h) are as slow as per-variable limits whatever $r_j$; PCA-SPE (16 of 22 components, 90\%
+        variance) pools six residual directions and needs about 18\,h on the most redundant sensors, the maximum residual 5\,h,
+        robust covariance 1.8\,h.
+  \item \emph{Residual metric.} Process-to-noise ratios differ widely here, and the weighted autoencoder needs 10\,h on the
+        most redundant sensors against 18\,h for the plain one.
+\end{itemize}
+
+\paragraph{Wind turbines.} Wind Farm A of the CARE benchmark~\cite{guck2024} holds 22 datasets of about one year of 10-min
+SCADA averages from five onshore turbines (EDP open data); 11 end in a labelled component failure. We monitor 42 averaged
+signals in normal production (status 0), leaving out wind and nacelle direction and grid frequency. Redundancy is
+physical: three-phase currents and voltages, winding, inverter and transformer temperatures, generator and rotor speed,
+measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $0.08$).
+\begin{itemize}
+  \item \emph{Design.} On each normal dataset, models are fitted on three of every six weeks, thresholds set on the
+        fourth, and offset ramps of $0.05$ calibration standard deviations per elapsed test day injected in the last two,
+        so that the reference covers the seasons; $t^\ast_{0.5}$ uses a centred 7-day rolling median of the daily alarm rate.
+        Realised levels are $0.054$--$0.064$.
+  \item \emph{Closed form.} Heavy tails put the fitted ellipsoid's threshold at $11.6$ times the $\chi^2$ quantile (median
+        over datasets). With the $\chi^2$ quantile the closed form underestimates the time by a median factor of $5.9$
+        (rank correlation $0.91$); with the fitted threshold the observed/predicted ratio has median $0.98$ ($10$--$90\%$:
+        $0.73$--$1.02$; 388 signal--dataset pairs). The reach, not the Gaussian quantile, sets the time.
+  \item \emph{Redundancy and dilution.} Median $t^\ast_{0.5}$ for $r_j<0.03$: robust covariance 5 days, maximum residual 15,
+        weighted autoencoder 14, plain autoencoder 23, LOF 36, PCA-SPE 50, per-variable limits 51, one-class SVM 55. For
+        $r_j\ge0.3$ the 42-dimensional ellipsoid misses the drift within the test period while per-variable limits need 48 days:
+        dilution (Proposition~\ref{prop:dim}). Isolation forest detects 9\% of the cases.
+  \item \emph{Unseen season.} Calibrated in time order on the first half of the year (thresholds on the next 10\%, test on
+        the last 40\%), the realised levels are 0.058 for robust covariance and the maximum residual and 0.062 for PCA-SPE,
+        but 0.09--0.13 for per-variable limits, isolation forest, one-class SVM, LOF and the autoencoders: the residual space
+        is largely immune to the seasonal change of operating conditions (Corollary~\ref{cor:split}).
+  \item \emph{Component failures.} In the event windows of the 11 anomaly datasets every detector raises more alarms than
+        in those of the normal datasets (AUC 0.74--0.92; robust covariance 0.92, maximum residual 0.74). These are component
+        faults, not sensor faults, and the theory does not rank detectors for them.
+\end{itemize}
+
+\begin{figure}[p]\centering
+  \includegraphics[scale=0.88]{fig_reach.pdf}
+  \caption{Time to 50\% alarms under injected drift on one signal at a time. (a), (b) Tennessee Eastman process
+  (22 sensors, 150 runs): observed versus predicted for robust covariance (hollow: gain loss; star: common-mode offset
+  on three pressures), and observed time against the residual spread $r_j$ for all detectors. (c), (d) Wind turbines
+  (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median observed
+  time per bin of $r_j$.}
+  \label{fig:reach}
 \end{figure}
 
 %======================================================================
@@ -1140,6 +1204,13 @@ treated. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian r
   Data Eng.} \textbf{33}(4), 1479--1489 (2021).
 \bibitem{donoho2004} D.~Donoho and J.~Jin, Higher criticism for detecting sparse heterogeneous mixtures,
   \emph{Ann.\ Statist.} \textbf{32}, 962--994 (2004).
+\bibitem{downs1993} J.~J.~Downs and E.~F.~Vogel, A plant-wide industrial process control problem, \emph{Comput.\ Chem.\
+  Eng.} \textbf{17}(3), 245--255 (1993).
+\bibitem{rieth2018} C.~A.~Rieth, B.~D.~Amsel, R.~Tran and M.~B.~Cook, Issues and advances in anomaly detection
+  evaluation for joint human-automated systems, in \emph{Advances in Human Factors in Robots and Unmanned Systems},
+  Adv.\ Intell.\ Syst.\ Comput.\ \textbf{595}, Springer, 52--63 (2018).
+\bibitem{guck2024} C.~G\"uck, C.~M.~A.~Roelofs and S.~Faulstich, CARE to Compare: a real-world dataset for anomaly
+  detection in wind turbine data, \emph{Data} \textbf{9}(12), 138 (2024).
 \end{thebibliography}
 
 \end{document}

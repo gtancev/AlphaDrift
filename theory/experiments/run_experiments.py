@@ -1,7 +1,7 @@
 """Numerical validation of the detectability paper (predictions P1-P6).
 
 Usage:  python run_experiments.py [--quick] [--only p1,p5]
-Writes figures to ./figures and numbers to ./results.json.
+Writes numbers to ./results.json; figures are drawn by make_figures.py.
 """
 import json
 import sys
@@ -17,10 +17,6 @@ from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
 
-import matplotlib
-import matplotlib.ticker
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 QUICK = "--quick" in sys.argv
 OUT = Path(__file__).resolve().parent
@@ -28,25 +24,6 @@ FIG = OUT / "figures"
 FIG.mkdir(exist_ok=True)
 NU = 0.05
 SEED = 0
-
-# ---------------------------------------------------------------- style
-C = dict(ell="#257de0", if_="#f47230", svm="#00b894", lof="#f2a600", spe="#ee7fac", dev="#008a17",
-         ae="#8b5cf6")
-TEXT, GRID = "#333333", "#e6e6e6"
-plt.rcParams.update({
-    "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8, "legend.fontsize": 7,
-    "axes.edgecolor": "#999999", "axes.labelcolor": TEXT, "xtick.color": TEXT, "ytick.color": TEXT,
-    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
-    "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.6,
-    "legend.frameon": False, "savefig.dpi": 200, "savefig.bbox": "tight",
-})
-
-
-def save(fig, name):
-    fig.savefig(FIG / f"{name}.pdf")
-    fig.savefig(FIG / f"{name}.png")
-    plt.close(fig)
-
 
 # ---------------------------------------------------------------- model
 # Generic linear sensor array: three latent variables, three sensors, cross-sensitivity on sensor 3.
@@ -170,20 +147,6 @@ def p1():
             far[k].append(float(d.alarm(Y).mean()))
     results["P1"] = dict(eps=eps.tolist(), far=far, slope=slope, trK=K)
 
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
-    cols = [C["ell"], C["ell"], C["if_"], C["svm"], C["lof"]]
-    sty = ["-", "--", "-", "-", "-"]
-    mk = ["o", "s", "^", "D", "v"]
-    for (k, f), c, s_, m_ in zip(far.items(), cols, sty, mk):
-        ax.plot(eps, f, s_, color=c, marker=m_, ms=3.5, label=k)
-    ee = np.linspace(0, 0.15, 10)
-    ax.plot(ee, NU + slope * ee, ":", color=TEXT, lw=1.2, label="first-order theory")
-    ax.axhline(NU, color="#999999", lw=0.8)
-    ax.set_xlabel(r"uniform gain loss $\varepsilon$")
-    ax.set_ylabel("alarm rate")
-    ax.set_title("P1  Gain loss first lowers the alarm rate")
-    ax.legend(loc="upper right", ncol=1)
-    save(fig, "p1_dip")
 
 
 # ================================================================ P2: cancellation line
@@ -207,24 +170,9 @@ def p2():
             y = s * D * x + z + d + e       # state after one period (t/T = 1)
             F_ell[i, j] = np.mean(np.abs(y - m0) > zq * s0)
             F_if[i, j] = iso.alarm(y[:, None]).mean()
-    results["P2"] = dict(D=Ds.tolist(), d=ds.tolist(),
+    results["P2"] = dict(D=Ds.tolist(), d=ds.tolist(), F_ell=F_ell.tolist(), F_if=F_if.tolist(), s=s, mu=mu,
                          far_ell_on_line_max=float(max(
                              np.mean(np.abs(s * D * x + z + s * mu * (1 - D) + e - m0) > zq * s0) for D in Ds)))
-    fig, axs = plt.subplots(1, 2, figsize=(6.6, 2.5), sharey=True)
-    for ax, F, title in zip(axs, [F_ell, F_if], ["Ideal interval", "Isolation forest"]):
-        im = ax.pcolormesh(ds, Ds, F, cmap="Blues", vmin=0, vmax=1, shading="nearest", rasterized=True)
-        ax.plot(s * mu * (1 - Ds), Ds, "-", color=C["if_"], lw=1.6, label=r"exact: $d=s\mu(1-D)$")
-        ax.plot(-s * mu * np.log(Ds), Ds, "--", color=TEXT, lw=1.2, label=r"first order: $d=-s\mu\ln D$")
-        ax.set_xlabel("offset drift $d$ over one period")
-        ax.set_title(title)
-        ax.grid(False)
-        ax.set_xlim(ds[0], ds[-1])
-    axs[0].set_ylabel("gain factor $D$ over one period")
-    axs[0].legend(loc="lower left", fontsize=6.5)
-    cb = fig.colorbar(im, ax=axs, shrink=0.9, pad=0.02)
-    cb.set_label("alarm rate")
-    fig.suptitle("P2  Gain and offset drift cancel along a line", y=1.02, fontsize=8.5)
-    save(fig, "p2_cancel")
 
 
 # ================================================================ P3: failure-time law
@@ -258,18 +206,8 @@ def p3():
         r = v[ok] / pred[ok]
         res[k] = dict(median_ratio=float(np.median(r)), iqr=[float(np.quantile(r, .25)), float(np.quantile(r, .75))],
                       spearman=float(np.corrcoef(np.argsort(np.argsort(v[ok])), np.argsort(np.argsort(pred[ok])))[0, 1]))
-    results["P3"] = dict(sqrt_lam_star=ls, stats=res)
-    fig, ax = plt.subplots(figsize=(3.2, 2.8))
-    for (k, v), c, m_ in zip(emp.items(), [C["ell"], C["if_"]], ["o", "^"]):
-        ax.scatter(pred, v, s=14, color=c, marker=m_, edgecolor="white", linewidth=0.5, label=k)
-    lim = [np.nanmin(pred) * 0.7, np.nanmax(pred) * 1.4]
-    ax.plot(lim, lim, ":", color=TEXT, lw=1.0, label="theory = simulation")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"predicted $t^\ast=\sqrt{\lambda^\ast}/\|d\|_{\Sigma^{-1}}$ [periods]")
-    ax.set_ylabel(r"simulated $t^\ast$ [periods]")
-    ax.set_title("P3  Fleet failure times (offset drift)")
-    ax.legend(loc="upper left")
-    save(fig, "p3_failure_times")
+    results["P3"] = dict(sqrt_lam_star=ls, stats=res, pred=pred.tolist(),
+                         emp={k: [None if not np.isfinite(x) else float(x) for x in v] for k, v in emp.items()})
 
 
 # ================================================================ P4: box calibration
@@ -293,22 +231,8 @@ def p4():
         "offset toward the zero face": lambda t: (xf - c * t) @ S3.T + Z3,
     }
     out = {}
-    fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.3), sharey=True)
-    for ax, (sname, fn) in zip(axs, scen.items()):
-        out[sname] = {}
-        for (k, d), col, m_ in zip(dets.items(), [C["if_"], C["svm"], C["lof"]], ["^", "D", "v"]):
-            f = [float(d.alarm(fn(t) + noise).mean()) for t in ts]
-            out[sname][k] = f
-            ax.plot(ts, f, "-", color=col, marker=m_, ms=3.5, label=k)
-        ax.set_title(sname)
-        ax.set_xlabel("time [periods]")
-        ax.set_ylim(-0.02, 1.02)
-    axs[0].set_ylabel("alarm rate")
-    axs[0].legend(loc="center left")
-    fig.suptitle("P4  Box calibration, learned regions: offset drift flagged only toward the near face; "
-                 "gain loss flagged because the regions exclude the zero corner",
-                 y=1.04, fontsize=8.5)
-    save(fig, "p4_box")
+    for sname, fn in scen.items():
+        out[sname] = {k: [float(d.alarm(fn(t) + noise).mean()) for t in ts] for k, d in dets.items()}
     results["P4"] = dict(times=ts.tolist(), far=out)
 
 
@@ -350,35 +274,6 @@ def p5():
             if not np.isfinite(out[cname][k]):
                 sat.setdefault(cname, {})[k] = float(det.alarm(Yb + 1e6 * dd).mean())
     results["P5"] = dict(simulated=out, predicted_ellipsoid=pred, saturation_far=sat)
-    fig, axs = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True)
-    names = list(dets)
-    cols = [C["dev"], C["ell"], C["spe"], C["spe"], C["if_"], C["svm"], C["lof"], C["ae"], C["ae"]]
-    for ax, cname in zip(axs, cases):
-        yv = np.arange(len(names))[::-1]
-        fin = [v for v in out[cname].values() if np.isfinite(v)]
-        xmax = max(fin) * 6
-        for yy, k, col in zip(yv, names, cols):
-            v = out[cname][k]
-            if np.isfinite(v):
-                mk = "s" if ("autoscaled" in k or "weighted" in k) else "o"
-                ax.plot([v], [yy], mk, color=col, ms=6, markeredgecolor="white")
-                ax.text(v * 1.15, yy, f"{v:.2g}", va="center", fontsize=6.5, color=TEXT)
-            else:
-                ax.plot([xmax * 0.8], [yy], ">", color=col, ms=6, markeredgecolor="white")
-                ax.text(xmax * 0.7, yy, f"never (saturates at {sat[cname][k]:.0%})", va="center",
-                        ha="right", fontsize=6.5, color=TEXT)
-        ax.axvline(pred[cname]["single"], color=C["dev"], ls=":", lw=1.0)
-        ax.axvline(pred[cname]["joint"], color=C["ell"], ls=":", lw=1.0)
-        ax.set_xscale("log")
-        ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
-        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-        ax.set_title(cname)
-        ax.set_xlabel(r"time to 50% alarms [periods]")
-        ax.set_yticks(yv); ax.set_yticklabels(names)
-        ax.set_xlim(min(fin) * 0.4, xmax)
-    fig.suptitle("P5  Redundancy: drift off the manifold is caught on the noise scale "
-                 "(dotted: ellipsoid theory, single device / both)", y=1.04, fontsize=8.5)
-    save(fig, "p5_redundancy")
 
 
 # ================================================================ P6: noise floor
@@ -410,16 +305,6 @@ def p6():
         iid.append(float(np.sqrt(p * (1 - p) / W)))
     tau = 0.5 + rho.sum()
     results["P6"] = dict(W=Ws.tolist(), empirical=emp, theory=theo, iid=iid, tau_int=float(tau), phi=phi)
-    fig, ax = plt.subplots(figsize=(3.2, 2.5))
-    ax.plot(Ws, emp, "o", color=C["ell"], ms=5, label="simulated")
-    ax.plot(Ws, theo, "-", color=C["ell"], lw=1.4, label="Prop. (noise floor)")
-    ax.plot(Ws, iid, "--", color=TEXT, lw=1.0, label="independent samples")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("window length $W$ [samples]")
-    ax.set_ylabel(r"sd of windowed alarm rate")
-    ax.set_title(f"P6  Noise floor (AR(1), $\\tau_{{int}}\\approx${tau:.0f})")
-    ax.legend(loc="lower left")
-    save(fig, "p6_floor")
 
 
 if __name__ == "__main__":

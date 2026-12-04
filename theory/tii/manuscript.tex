@@ -35,8 +35,8 @@
 \maketitle
 
 \begin{abstract}
-Unsupervised anomaly detectors trained on a reference period are the default tool for monitoring industrial
-instruments and assets. In deployment they face gain and offset drift of the measurement chain, which should be
+Unsupervised anomaly detectors trained on a reference period are widely used to monitor industrial instruments. In
+deployment they face gain and offset drift of the measurement chain, which should be
 detected, and changes in operating conditions, which should not. We develop an algorithm-independent theory of when
 detection is possible, identifying a pointwise detector with an acceptance region in signal space and operating
 conditions with a latent process constrained by an operating envelope. This yields a three-level hierarchy:
@@ -45,11 +45,10 @@ degradation that pushes no mass out of any symmetric convex region; and degradat
 to the region's reach divided by the drift speed. Consequences: gain loss that is uniform per latent variable
 is undetectable for any number of sensors; early gain loss lowers the alarm rate of level-set detectors for any
 distribution of operating conditions; and redundant sensors make drift visible on the noise scale, an advantage lost
-when regions are thick off the calibration manifold or residuals are scaled by signal variance, as standard
-autoscaling does. Simulations and a case study on a co-located network of 18 electrochemical sensors confirm the
-predictions: a device hardly sees its own gain loss while the network does, and at matched false-alarm levels residual
-detectors respond far more strongly to injected drift than one-class SVM and local outlier factor, while isolation forest
-does not respond. We condense the results into design rules.
+when regions are thick off the calibration manifold or residuals are scaled by signal variance, as autoscaling does. Simulations and three case studies (a co-located network of 18 electrochemical sensors, the Tennessee
+Eastman process and wind-turbine SCADA data) confirm the predictions: a device hardly sees its own gain loss; the closed-form time to failure matches observed times sensor by sensor; and residual detectors respond
+far more strongly to injected drift than one-class SVM and local outlier factor; isolation forest saturates. Design
+rules follow.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -409,15 +408,13 @@ P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (f
 \end{table}
 
 \begin{figure*}[t]\centering
-  \includegraphics[width=0.33\textwidth]{p1_dip.pdf}\hfill
-  \includegraphics[width=0.30\textwidth]{p3_failure_times.pdf}\hfill
-  \includegraphics[width=0.33\textwidth]{p7_dip_nongaussian.pdf}\\[2pt]
-  \includegraphics[width=0.82\textwidth]{p5_redundancy.pdf}
-  \caption{Synthetic validation. Top left (P1): alarm rate under uniform gain loss; dotted, the first-order slope.
-  Top centre (P3): simulated versus predicted time to 50\% alarms for a fleet with random offset drift. Top right
-  (P7): ideal level-set detector with log-normal operating conditions. Bottom (P5): time to 50\% alarms for one device
-  and two co-located devices; squares mark autoscaled PCA-SPE and the residual-weighted autoencoder. Autoscaling, the
-  plain autoencoder, one-class SVM and LOF lose most of the redundancy advantage; isolation forest saturates.}
+  \includegraphics{fig_synthetic.pdf}\\[2pt]
+  \includegraphics{fig_p5_redundancy.pdf}
+  \caption{Synthetic validation. Top: (a) alarm rate under uniform gain loss (P1); (b) simulated versus predicted time
+  to 50\% alarms for a fleet with random offset drift (P3); (c) ideal level-set detector under log-normal operating
+  conditions (P7). Bottom: time to 50\% alarms for one device and two co-located devices (P5); hollow markers denote
+  the plain variants (single device, autoscaled PCA-SPE, unweighted autoencoder). Autoscaling, the plain autoencoder,
+  one-class SVM and LOF lose most of the redundancy advantage; isolation forest saturates.}
   \label{fig:synth}
 \end{figure*}
 
@@ -452,7 +449,7 @@ level (daily rate 0.005--0.028). On the five high-CO days single-device robust c
 against 0.5\% otherwise; network detectors halve this (7--9\%) but are not immune, because extreme episodes
 leave the linear subspace.
 
-\emph{B. Injected degradation (Fig.~\ref{fig:case}b, Table~\ref{tab:caseB}):} Each device in turn is degraded by an
+\emph{B. Injected degradation (Fig.~\ref{fig:case}b--d, Table~\ref{tab:caseB}):} Each device in turn is degraded by an
 offset drift of 0.25 calibration standard deviations per week on its CO or its NO$_2$ channel, or by uniform gain loss
 of 5\% per week about its clean-air signal. We report the median alarm rate in week 6 after onset under two threshold
 settings: the deployable one (held-out calibration data), and thresholds set at $\nu$ on the undegraded test data,
@@ -482,16 +479,11 @@ Network: max residual & .028 & 1.0 / .97 / .35 & .05 & 1.0 / 1.0 / .63\\\bottomr
 \end{table}
 
 \begin{figure*}[t]\centering
-  \begin{minipage}[b]{0.47\textwidth}\centering
-  \includegraphics[width=\textwidth]{case_A_nuisance.pdf}\\(a)
-  \end{minipage}\hfill
-  \begin{minipage}[b]{0.51\textwidth}\centering
-  \includegraphics[width=\textwidth]{case_B_curves.pdf}\\(b)
-  \end{minipage}\\[4pt]
-  \includegraphics[width=0.5\textwidth]{case_C_real_drift.pdf}\\(c)
-  \caption{Case study. (a) Daily alarm rates on unmodified data, with reference CO; the high-CO days are an operating
-  shift. (b) Mean daily alarm rate over the six target devices after onset of injected degradation (held-out
-  thresholds). (c) Gain of every sensor relative to the consensus of the other devices, in two-week blocks.}
+  \includegraphics{fig_case.pdf}
+  \caption{Case study on the sensor network. (a) Daily alarm rates on unmodified data, with reference CO; the high-CO
+  days are an operating shift. (b)--(d) Mean daily alarm rate over the six target devices after onset of injected
+  degradation (held-out thresholds; gain loss 5\% per week); dashed lines with hollow markers are single-device
+  detectors. (e)--(g) Gain of every sensor relative to the consensus of the other devices, in two-week blocks.}
   \label{fig:case}
 \end{figure*}
 
@@ -510,7 +502,7 @@ $[0.26,0.80]$, autoencoder $[0.24,0.53]$): the metric effect of P5 needs very di
 \emph{Threshold transfer:} with held-out thresholds the realised levels fall to 0.005--0.028, lowest for the flexible
 detectors, and this alone makes network one-class SVM, LOF and the autoencoders miss every fault.
 
-\emph{C. Real drift (Fig.~\ref{fig:case}c):} Regressing each sensor on the consensus of the other five devices in
+\emph{C. Real drift (Fig.~\ref{fig:case}e--g):} Regressing each sensor on the consensus of the other five devices in
 two-week blocks reveals monotone relative drift over eight weeks: the OX sensor of device 8 gains 13\%, the OX sensor of
 device 1 loses 9\%, and the CO sensor of device 16 loses 10\%. This drift is heterogeneous, the kind redundancy can
 see; part of it may be temperature-dependent response rather than ageing; without a reference the network cannot tell
@@ -544,6 +536,54 @@ Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
 \end{table}
 
 %======================================================================
+\section{Process Plant and Wind Turbines}\label{sec:more}
+%======================================================================
+Two further datasets test the Level-2 results quantitatively, sensor by sensor (Fig.~\ref{fig:reach}). In both,
+an offset ramp or gain loss is injected on one signal at a time and $t^\ast_{0.5}$ is the first time at which the
+alarm rate reaches $0.5$; the prediction for the ellipsoid is~\eqref{eq:split}, $t^\ast_{0.5}=\sqrt{\lambda^\ast}\,r_j/v$,
+where $v$ is the drift speed in signal standard deviations and $r_j=(\Lambda_{jj})^{-1/2}$, from the fitted precision
+matrix $\Lambda$, is the standardised residual spread of signal $j$ given all others.
+
+\emph{Tennessee Eastman process.} We use the fault-free runs of~\cite{rieth2018} for the benchmark
+plant~\cite{downs1993}: the 22 continuously measured variables at 3-min sampling, models fitted on 150 training runs
+(25\,h each), thresholds on 100 further runs, and 150 test runs (48\,h), with drift from hour 8 at $0.1$ standard
+deviations per hour, or gain loss of $0.2\%$ per hour about the physical zero. The drift is injected after simulation,
+i.e.\ in a transmitter that is not used for control. Realised levels are $0.044$--$0.052$, and the ensemble over runs
+gives the alarm rate at every sample. The closed form predicts the observed time within $0.88$--$1.02$ for offsets and
+$0.92$--$1.17$ for gain loss, whose speed is $\gamma\mu_j/s_j$. Redundancy varies widely ($r_j=0.05$--$1.0$), and so does
+the speed-up over per-variable limits, observed and predicted alike (15.2 vs.\ 16.4, 6.5 vs.\ 6.7, 4.6 vs.\ 4.7, \dots).
+The same offset on three correlated pressures takes 13.3\,h (predicted 14.2\,h) instead of 1.8--4.3\,h each: drift that
+resembles an operating change is measured on the process scale. Isolation forest never reaches $0.5$ within 40\,h;
+one-class SVM and LOF need 27--34\,h whatever $r_j$, as thick regions should. The residual metric matters here, unlike in
+Section~\ref{sec:case}: on the most redundant sensors the weighted autoencoder needs 10\,h, the plain one 18\,h.
+
+\emph{Wind turbines.} Wind Farm A of the CARE benchmark~\cite{guck2024} contains 22 datasets of about one year of
+10-min SCADA averages from five onshore turbines. We monitor 42 signals in normal production; redundancy is physical
+(three-phase currents, voltages and winding, inverter and transformer temperatures; generator and rotor speed) and
+ranges from $r_j=0.002$ to $0.65$. On the 11 normal datasets, models are fitted on three of every six weeks, thresholds
+set on the fourth, and offset ramps of $0.05$ standard deviations per day injected in the remaining weeks, so that the
+reference covers the seasons. Heavy tails put the fitted ellipsoid's threshold at $11.6$ times the $\chi^2$ quantile;
+with that threshold the closed form predicts the observed time with median ratio $0.98$ ($10$--$90\%$: $0.73$--$1.02$,
+388 signal--dataset pairs), with the $\chi^2$ quantile it is off by a factor of six. On the most redundant signals
+($r_j<0.03$) robust covariance detects in a median of 5 days, the maximum residual in 15 and per-variable limits in 51;
+on the least redundant ones the 42-dimensional ellipsoid misses the drift within the test period, as dilution
+predicts~\eqref{eq:lamstar}. Isolation forest detects 9\% of the cases. Calibrated on the first half of a year
+instead, so that the test period includes an unseen season, the realised levels of one-class SVM, LOF and the
+autoencoders rise to 0.10--0.13 while robust covariance and the residual detectors stay at 0.06: the residual space is
+largely immune to the operating change (Corollary~\ref{cor:split}, R8). On the 11 labelled component failures, which are
+not sensor faults, all detectors raise their alarm rate (AUC 0.74--0.92 against normal events).
+
+\begin{figure*}[t]\centering
+  \includegraphics{fig_reach.pdf}
+  \caption{Time to 50\% alarms under injected drift on one signal at a time. (a), (b) Tennessee Eastman process
+  (22 sensors, 150 runs): observed versus predicted for robust covariance (hollow: gain loss; star: common-mode offset
+  on three pressures), and observed time against the residual spread $r_j$ for all detectors. (c), (d) Wind turbines
+  (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median
+  observed time per bin of $r_j$.}
+  \label{fig:reach}
+\end{figure*}
+
+%======================================================================
 \section{Design Rules}\label{sec:rules}
 %======================================================================
 \begin{enumerate}
@@ -555,7 +595,7 @@ Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
         faults, global ones for fleet-wide ageing~\eqref{eq:lamstar}; Table~\ref{tab:caseB}.
   \item[R4] \emph{Do not apply flexible density estimators to raw redundant signals for drift detection}: their regions
         are thick off the manifold, so they respond slowly even at matched levels, and isolation forests saturate
-        (Proposition~\ref{prop:saturation}; P5, case B). Autoencoders behave as residual detectors.
+        (Proposition~\ref{prop:saturation}; P5, case B, Section~\ref{sec:more}). Autoencoders behave as residual detectors.
   \item[R5] \emph{Treat a falling alarm rate as a possible sign of degradation} (Theorem~\ref{thm:dip}; P1, P7, case B).
   \item[R6] \emph{Add a distributional test}: contraction and gain--offset cancellation are invisible to every pointwise
         region but change second moments (Theorem~\ref{thm:anderson}, Proposition~\ref{prop:cancel}).
@@ -563,10 +603,11 @@ Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
         thresholds set on held-out reference data transferred unevenly to later data (0.005--0.028 against 0.05) and
         alone decided which detectors appeared blind (case B).
   \item[R8] \emph{Cover the envelope faces in the reference period}; otherwise drift towards a face is missed or idle
-        conditions raise nuisance alarms (Corollary~\ref{cor:baseline}).
+        conditions raise nuisance alarms (Corollary~\ref{cor:baseline}); an unseen season inflated the false-alarm rate
+        of flexible detectors on the turbines (Section~\ref{sec:more}).
   \item[R9] \emph{Scale residuals by their noise, not by signal variance}: autoscaling before PCA or autoencoder training
         measures drift on high-variance sensors on the process scale (Section~\ref{sec:level2}; P5). It matters when
-        process-to-noise ratios differ widely between channels; in case B they do not.
+        process-to-noise ratios differ widely between channels, as in the Tennessee Eastman process; in case B they do not.
 \end{enumerate}
 
 %======================================================================
@@ -581,7 +622,8 @@ realised false-alarm levels, and why the residual metric matters as much as the
 model: scaled by signal variance, even PCA and autoencoders forfeit the benefit of redundancy. Explicit results assume a linear map and
 Gaussian i.i.d.\ noise; contraction blindness, the closed forms and the optimal shape use Gaussian conditions, while
 the initial dip does not. Nonlinear gain laws, correlated noise and feedback control, which can mask degradation by
-moving operating conditions, remain open.
+moving operating conditions, remain open; the process-plant and turbine studies injected drift in transmitters
+outside the control loops.
 
 \section*{Acknowledgment}
 % DRAFT -- the author should review and complete this statement (IEEE policy on AI-generated content).

@@ -96,6 +96,12 @@
    "q90": 18.877174402018163,
    "spearman": 0.90866853062304
   },
+  "ratio_obs_pred_ellipsoid_fitted_threshold": {
+   "median": 0.9814533981333418,
+   "q10": 0.7336925605280168,
+   "q90": 1.0153340165158933,
+   "n": 388
+  },
   "median_t50_by_r": {
    "r<0.03": {
     "Robust covariance": 5.0,
@@ -157,5 +163,6 @@
    "Autoencoder": 1.0,
    "Autoencoder, weighted": 1.0
   }
- }
+ },
+ "thr_over_chi2": 11.603124523245192
 }

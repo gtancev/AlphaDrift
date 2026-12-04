@@ -12,7 +12,7 @@ Parts
      of the other devices.
 
 Usage: python case_study.py [--quick] [--cal-days 21] [--nu 0.05] [--crit-mult 5] [--seed 0] [--tag NAME]
-With --tag, only the numbers are written (robustness/case_study_NAME.json); no figures.
+With --tag, only the numbers are written (robustness/case_study_NAME.json). Figures: make_figures.py.
 """
 import json
 import sys
@@ -21,12 +21,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_experiments import Learned, SPE, C, TEXT, save  # noqa: E402  (shared detectors and style)
+from run_experiments import Learned, SPE  # noqa: E402  (shared detectors)
 
 QUICK = "--quick" in sys.argv
 
@@ -263,59 +260,6 @@ if TAG:
     sys.exit(0)
 with open(OUT / "case_study.json", "w") as fh:
     json.dump(results, fh, indent=1, default=float)
-
-# ------------------------------------------------------------------ figures
-# Fig A: daily alarm rates, single device (median over devices) vs network, with reference CO.
-fig, axs = plt.subplots(2, 1, figsize=(6.6, 3.6), sharex=True, gridspec_kw=dict(height_ratios=[1, 2]))
-axs[0].plot(days_idx, co_daily.values, color="#666666", lw=1.4)
-axs[0].set_ylabel("reference CO\n[ppb]")
-axs[0].set_title("A  Real data, no injected drift: nuisance alarms during a real distribution shift")
-for n, col, ls in [("Robust covariance", C["ell"], "-"), ("Isolation forest", C["if_"], "-")]:
-    med = np.median(np.array([A[f"device {k}"][n] for k in DEV]), axis=0)
-    axs[1].plot(days_idx, med, ls, color=col, lw=1.6, label=f"single device: {n.lower()} (median of 6)")
-axs[1].plot(days_idx, A["network"]["PCA-SPE"], "-", color=C["spe"], lw=1.6, label="network: PCA-SPE")
-axs[1].plot(days_idx, A["network"]["max sensor residual"], "--", color=C["dev"], lw=1.4,
-            label="network: max sensor residual")
-axs[1].axhline(NU, color="#999999", lw=0.8)
-axs[1].set_ylabel("daily alarm rate")
-axs[1].set_xlabel("days since end of calibration")
-axs[1].legend(loc="upper right", fontsize=6.5)
-save(fig, "case_A_nuisance")
-
-# Fig B: mean daily alarm rate over target devices, per scenario.
-order = sorted(B["offset CO"], key=lambda n: (not n.startswith("Network"), n))
-show = [("Single device: Robust covariance", C["ell"], "--"), ("Single device: LOF", C["lof"], "--"),
-        ("Network: Robust covariance", C["ell"], "-"), ("Network: LOF", C["lof"], "-"),
-        ("Network: Autoencoder", C["ae"], "--"), ("Network: Autoencoder, weighted", C["ae"], "-"),
-        ("Network: PCA-SPE", C["spe"], "-"), ("Network: max sensor residual", C["dev"], "-")]
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.5), sharey=True)
-for ax, kd in zip(axs, kinds):
-    for n, col, ls in show:
-        mean = np.mean(np.array(CURVES[kd][n]), axis=0)
-        ax.plot(days_idx, mean, ls, color=col, lw=1.5 if ls == "-" else 1.2, label=n)
-    ax.axhline(NU, color="#999999", lw=0.8)
-    ax.set_title(kd + ("" if kd != "gain loss" else f" ({GAIN_RATE:.0%}/week)"))
-    ax.set_xlabel("days since drift onset")
-axs[0].set_ylabel("daily alarm rate (mean of 6 targets)")
-h, l = axs[0].get_legend_handles_labels()
-fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.5, handlelength=2.4, bbox_to_anchor=(0.5, -0.33))
-fig.suptitle("B  Injected degradation on one device of the network", y=1.03, fontsize=8.5)
-save(fig, "case_B_curves")
-
-# Fig C: real gain drift relative to the network.
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.3), sharey=True)
-devcol = [C["ell"], C["if_"], C["svm"], C["lof"], C["spe"], C["dev"]]
-for ax, g in zip(axs, GAS):
-    for k, col in zip(DEV, devcol):
-        tr = C_res[f"{GLAB[g]} #{k}"]
-        ax.plot(range(len(tr)), [100 * (r[1] - 1) for r in tr], "-o", color=col, ms=3, lw=1.3, label=f"#{k}")
-    ax.axhline(0, color="#999999", lw=0.8)
-    ax.set_title(GLAB[g])
-    ax.set_xlabel("two-week block")
-axs[0].set_ylabel("gain change vs network [%]")
-axs[-1].legend(loc="center left", bbox_to_anchor=(1.0, 0.5), title="device", fontsize=6.5, title_fontsize=6.5)
-fig.suptitle("C  Real drift relative to the co-located network", y=1.04, fontsize=8.5)
-save(fig, "case_C_real_drift")
 
 print(json.dumps({k: results[k] for k in ["rows", "cal_rows", "test_rows", "test_days", "A_summary", "B_dip"]},
                  indent=1))

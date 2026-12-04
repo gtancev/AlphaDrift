@@ -66,31 +66,3 @@ out = dict(lambda_nu=float(lam), slope_theory=float(slope_theory), slope_central
            eps=eps.tolist(), far=far, K=K, M=M, sigma=SIG)
 print(json.dumps(out, indent=1))
 json.dump(out, open(Path(__file__).resolve().parent / "check_dip_nongaussian.json", "w"), indent=1)
-
-
-def plot(res):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 8, "axes.grid": True, "grid.color": "#e6e6e6", "axes.axisbelow": True,
-                         "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})
-    fig, ax = plt.subplots(figsize=(3.2, 2.4))
-    e = np.array(res["eps"])
-    ax.plot(e, res["far"], "-o", color="#257de0", ms=3.5, lw=1.6, label="simulated (ideal level set)")
-    ee = np.linspace(0, 0.04, 10)
-    ax.plot(ee, NU + res["slope_theory"] * ee, ":", color="#333333", lw=1.2, label="Theorem (slope at 0)")
-    fd = res["slope_central_fd"]
-    ax.text(0.30, 0.0445, f"slope at 0\ntheory {res['slope_theory']:.3f}\n"
-            + "\n".join(f"finite diff. ($\\varepsilon$={float(k):g}) {v:.3f}" for k, v in fd.items()),
-            ha="right", va="top", fontsize=6.5, color="#333333")
-    ax.axhline(NU, color="#999999", lw=0.8)
-    ax.set_xlabel(r"uniform gain loss $\varepsilon$")
-    ax.set_ylabel("alarm rate")
-    ax.set_title("P7  Dip with log-normal operating conditions", fontsize=8.5)
-    ax.legend(loc="upper right", fontsize=7)
-    d = Path(__file__).resolve().parent / "figures"
-    fig.savefig(d / "p7_dip_nongaussian.pdf", bbox_inches="tight")
-    fig.savefig(d / "p7_dip_nongaussian.png", dpi=200, bbox_inches="tight")
-
-
-plot(out)
