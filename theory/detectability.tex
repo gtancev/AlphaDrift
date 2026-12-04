@@ -789,7 +789,8 @@ $A_{\rm res}:=\{y:\|\Pperp(y-z)\|^2\le\sigma^2\chi^2_{r,1-\nu}\}$ the residual t
 $F_r(\lambda):=\Prob(\chi^2_r(\lambda)>\chi^2_{r,1-\nu})$.
 
 \begin{theorem}[Reliability]\label{thm:reliable}
-Under~\eqref{eq:model} with noise independent of the conditions:
+Under~\eqref{eq:model}, let $\varepsilon_t$ be independent of $(x_s)_{s\le t}$; this allows feedback through any
+controller that uses past measurements only.
 \begin{enumerate}[label=(\roman*)]
   \item \emph{Guaranteed level.} In the healthy state $A_{\rm res}$ has $\FAR(t)=\nu$ for all $t$ and every law and
         dynamics of the conditions, and its alarms are independent over time.
@@ -809,7 +810,8 @@ Since $SS^++\Pperp=I$, the noise-free degraded signal at $x$ is $S_tx+z_t=Sx'+z+
 $x'=x+S^+(\Delta S_tx+\delta_t)$, the induced conditions of Theorem~\ref{thm:level0}. (i)--(ii): $\Pperp(y_t-z)=
 c_t(x_t)+\Pperp\varepsilon_t$ because $\Pperp S=0$; given $x_t$, $\Pperp\varepsilon_t/\sigma$ is standard normal on the
 $r$-dimensional range of $\Pperp$, so $\|\Pperp(y_t-z)\|^2/\sigma^2\sim\chi^2_r(\|c_t(x_t)\|^2/\sigma^2)$. In the healthy
-state $c\equiv0$ and the residuals $\Pperp\varepsilon_t$ are iid and independent of $(x_s)$. For $\delta_t=vtu$,
+state $c\equiv0$ and the residuals $\Pperp\varepsilon_t$ are iid; conditioning on $x_t$ is legitimate because
+$\varepsilon_t$ is independent of $(x_s)_{s\le t}$, also under strictly causal feedback. For $\delta_t=vtu$,
 $\|c_t\|=vt\kappa(u)$ is deterministic and $F_r$ is increasing. (iii): The point mass at $x'$ belongs to
 $\Pclass_{\rm all}$, so $\Prob(Sx'+z+\varepsilon\notin A)\le\nu$: $\mathbf 1_{A^c}$ is a level-$\nu$ test of
 $\mathcal N(p,\sigma^2I)$ against $\mathcal N(p+c_t(x),\sigma^2I)$, $p=Sx'+z$. By the Neyman--Pearson lemma its power is
@@ -822,7 +824,10 @@ off-manifold component, and the residual test detects it within a factor $\sqrt{
 $2.4$ for $r=38$ at $\nu=0.05$, $\alpha=0.5$, growing as $r^{1/4}$ by Proposition~\ref{prop:dim}. With the direction
 known, the half-space test on $\Pperp u$ attains the bound. Detectors that use process-scale information---the $T^2$
 part of Corollary~\ref{cor:split}, or a learned density---can respond to on-manifold drift, but only by assuming the
-law of the conditions; their level then depends on that law, which is what E1 and E2 violate.
+law of the conditions; their level then depends on that law, which is what E1 and E2 violate. Optimality refers to
+pointwise detectors with guaranteed level: sequential tests on the residual (CUSUM) accumulate evidence and detect slow
+drift earlier, and detectors with extra information (logged conditions, references) are outside the class; because the
+healthy residuals are iid with known law, such tests can be calibrated exactly.
 
 \begin{remark}[Certificate]\label{rem:cert}
 For offset drift on sensor $j$, $\kappa_j:=\|\Pperp e_j\|$ and~\eqref{eq:cert} give a certified time $\bar t_j$ per
@@ -834,13 +839,58 @@ well above its zero, as Corollary~\ref{cor:separable} requires. With correlated 
 $\Sigma_\varepsilon$, all statements hold after whitening by $\Sigma_\varepsilon^{-1/2}$.
 \end{remark}
 
-\begin{remark}[Hypotheses and how to check them]
-The guarantees need (a) stationary noise independent of the conditions; (b) a residual subspace free of process
-directions, which requires calibration data that excite every process direction above the noise; (c) a linear or
-linearised response, since curvature of $\mathcal M$ leaks process variation into the residual; (d) no feedback from the
-drifting sensor. Heavy tails are handled by setting the threshold on held-out residuals and solving for $\lambda^\ast$
-at that threshold. Hypotheses (a)--(c) are testable: the residual test's realised level on time-ordered held-out data
-spanning the expected operating changes must stay at $\nu$.
+\begin{remark}[Feedback]
+A controller moves $x_t$ but not $c_t$ for offset drift, so~\eqref{eq:cert} holds in closed loop. A loop that holds a
+drifting sensor at its set point under gain loss raises $|s_j^\top x|$ and with it $\|c_t\|$: feedback hides degradation
+from the drifting signal itself, which is what per-variable limits watch, not from the residual. The assumption is
+strict causality; the case studies injected drift outside the control loops and do not test this.
+\end{remark}
+
+\begin{proposition}[Estimated residual subspace]\label{prop:estimated}
+Let $\widehat\Pperp$ project onto the $r$ trailing eigenvectors of the sample covariance of $N$ iid healthy Gaussian
+calibration samples, with process variances $\gamma_k$ along the principal directions of $\range(S)$. At an operating
+point displaced from the calibration mean by $D_k$ calibration standard deviations along direction $k$, the healthy
+statistic $\|\widehat\Pperp(y-\bar y)\|^2/\sigma^2$ is, to first order in $N^{-1/2}$, noncentral $\chi^2_r$ with
+\begin{equation}\label{eq:leak}
+  \E\lambda_{\rm leak}=\frac rN\sum_k D_k^2\Big(1+\frac{\sigma^2}{\gamma_k}\Big)^2.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write the covariance as $\sum_k\lambda_ku_ku_k^\top+\sigma^2\Pperp$, $\lambda_k=\gamma_k+\sigma^2$, and the sample covariance
+as this plus $E$. For an orthonormal basis $\{w\}$ of $\range(S)^\perp$, first-order perturbation gives
+$\widehat\Pperp u_k=-\sum_w\beta_{wk}w$ with $\beta_{wk}=w^\top Eu_k/\gamma_k$. For Gaussian data $w^\top y$ and $u_k^\top y$
+are independent with variances $\sigma^2$ and $\lambda_k$, so $\sqrt N\,w^\top Eu_k$ is asymptotically
+$\mathcal N(0,\sigma^2\lambda_k)$, independently over $(w,k)$. With $S(x-\bar x)=\sum_ka_ku_k$, $a_k=D_k\sqrt{\lambda_k}$, the leak
+$\widehat\Pperp S(x-\bar x)$ has $\E\|\cdot\|^2/\sigma^2=\sum_w\sum_ka_k^2\lambda_k/(N\gamma_k^2)$, which is~\eqref{eq:leak}; the noise
+part $\widehat\Pperp\varepsilon$ is independent of the calibration data.
+\end{proof}
+The level survives operating changes of up to about $\sqrt{N/r}$ calibration standard deviations. A simulation
+($m=10$, $n=3$, process variances $(400,100,25)\sigma^2$, held-out threshold, shift of ten calibration standard deviations
+along the weakest direction, 200 repetitions; \texttt{experiments/calibration\_uncertainty.py}) gives levels $0.173$,
+$0.082$, $0.060$, $0.053$ for $N=300$, $1000$, $3000$, $10^4$ against $0.170$, $0.080$, $0.059$, $0.053$ predicted. The
+factor $(1+\sigma^2/\gamma_k)^2$ diverges for directions barely excited during calibration: a later operating change
+along such a direction enters the residual. Estimation of the noise scale is absorbed by a threshold set on held-out
+residuals.
+
+\begin{remark}[Nonlinear response]
+A fixed $\Pperp$ is a global linearisation; curvature of $\mathcal M$ then leaks process variation of second order in its
+spread into the residual. A local linearisation removes that leak: with $\hat x$ the nonlinear least-squares fit of $y$
+on $h$ and $J$ the Jacobian of $h$ at $\hat x$, the residual $y-h(\hat x)$ lies, to first order in $\sigma$, in
+$\range(J)^\perp$, and the theorem holds with $\Pperp(\hat x)=I-JJ^+$ and $r=m-n$.
+\end{remark}
+
+\begin{remark}[Hypotheses and practice]
+The guarantees need (a) stationary noise independent of the conditions, (b) a residual subspace free of process
+directions (Proposition~\ref{prop:estimated}) and (c) a linear or locally linearised response. Heavy tails are handled by
+a threshold on held-out residuals, with $\lambda^\ast$ solved at that threshold; temporally correlated noise keeps the
+per-sample level but correlates alarms, so windows must follow Proposition~\ref{prop:floor}; noise whose scale depends
+on the operating point breaks (i) unless it is whitened locally. Hypotheses (a)--(c) are testable: the realised level on
+time-ordered held-out data that span the expected operating changes must stay at $\nu$. The certificate needs no prior
+on the conditions. The envelope priors of Levels~0--1 need only a support, which follows from physics and design
+(non-negativity, rated ranges, balances, actuator limits), not a fitted distribution; stationarity priors need evidence
+and are the first to fail. Sensor replacement, re-mounting or a process modification change $h$ itself; the residual
+test flags them like degradation, and telling them apart needs maintenance records and a new reference after each such
+change.
 \end{remark}
 
 %======================================================================
@@ -1204,7 +1254,10 @@ measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $
 \end{itemize}
 On the Tennessee Eastman process the same certificate ($r=7$) gives a realised level of $0.052$ and observed times of
 $0.90$--$0.98$ of the certified ones for all 12 sensors certified within the horizon; the other ten are certified beyond it
-and are not detected (Fig.~\ref{fig:certify}a).
+and are not detected (Fig.~\ref{fig:certify}a). Refitting the model on $N$ random calibration samples (five draws each)
+keeps the certificate near or above the observed time: observed over certified time is $0.79$--$0.96$ for $N=200$ and
+$0.89$--$1.03$ for $N=10^4$, and the level spread shrinks from $0.03$--$0.07$ to $0.050$--$0.054$, the binomial scatter of
+a threshold estimated from $N$ held-out samples.
 
 \begin{figure}[p]\centering
   \includegraphics[scale=0.88]{fig_reach.pdf}
@@ -1260,7 +1313,8 @@ The theory and the case study translate into rules for engineers who deploy unsu
         drift on high-variance sensors on the process scale (Remark~\ref{rem:shape}; P5); it matters when process-to-noise ratios differ widely between channels, which they do not in case study B.
   \item \emph{Certify before deploying.} Fit the residual model, check its realised level on time-ordered held-out data
         that span the expected operating changes, and compute the certified time $\bar t_j$ of~\eqref{eq:cert} for the
-        largest tolerable drift speed. Sensors whose $\bar t_j$ exceeds the recalibration interval, and gain loss of
+        largest tolerable drift speed, with enough calibration samples to cover the expected operating changes
+        (Proposition~\ref{prop:estimated}). Sensors whose $\bar t_j$ exceeds the recalibration interval, and gain loss of
         sensors that operate near their zero, are not reliably monitored: add redundancy or reference checks
         (Theorem~\ref{thm:reliable}, Remark~\ref{rem:cert}; Fig.~\ref{fig:certify}).
 \end{enumerate}
@@ -1273,9 +1327,9 @@ The theory and the case study translate into rules for engineers who deploy unsu
 Explicit results assume a linear (or linearised) map and Gaussian iid noise. The initial dip
 (Theorem~\ref{thm:dip}) holds for any distribution of operating conditions, but contraction blindness, the
 closed forms and the minimax result use Gaussian operating conditions, whereas real conditions are bounded and skewed. Results on regions
-concern the region itself; learned regions add estimation error. Temporally correlated noise, nonlinear
-gain laws and feedback control (which can mask degradation by moving operating conditions) are not
-treated. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
+concern the region itself; learned regions add estimation error. Nonlinear gain laws and operating-point-dependent noise are not treated. Theorem~\ref{thm:reliable} covers strictly
+causal feedback, but no case study tests it: drift was injected outside the control loops. Calibration uncertainty
+enters the certificate only to first order (Proposition~\ref{prop:estimated}). The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
 
 \begin{thebibliography}{99}
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
