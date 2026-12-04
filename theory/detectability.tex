@@ -57,8 +57,10 @@ be explained away; redundant sensors make drift visible on the noise scale rathe
 process scale; early gain loss \emph{lowers} the alarm rate for any distribution of operating conditions;
 gain and offset drift can cancel; and learned detectors can lose the advantage of classical
 residual (SPE/$Q$) monitoring if their regions are thick off the manifold, while the ellipsoid is
-minimax-optimal against drift of unknown direction. Simulations confirm the
-predictions and expose two detector-specific effects: learned regions erode the boundary of a uniform
+minimax-optimal against drift of unknown direction. Simulations and a real-data
+case study on a co-located sensor network confirm the predictions---including that a device cannot see its own
+gain loss while the network can, and that flexible learned detectors on raw redundant signals miss degradation that
+a per-sensor residual test catches---and expose two detector-specific effects: learned regions erode the boundary of a uniform
 reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift.
 Electrochemical gas-sensor networks serve as a running case study.
 \end{abstract}
@@ -125,7 +127,9 @@ operating conditions and the region relate.
   \item The roles of operating-condition dynamics (noise floor, excitation) and of dimension
         (redundancy, dilution versus accumulation, estimation).
   \item A numerical validation of seven predictions (Section~\ref{sec:validation}), including the
-        saturation of isolation forests (Proposition~\ref{prop:saturation}).
+        saturation of isolation forests (Proposition~\ref{prop:saturation}), and a real-data case study on a co-located
+        sensor network (Section~\ref{sec:case}).
+  \item Design rules for monitoring under drift (Section~\ref{sec:rules}).
 \end{itemize}
 
 \paragraph{Relation to existing work.} For \emph{additive} faults in linear models, the
@@ -138,9 +142,9 @@ law-level formulation that applies to any detector, not only to $T^2$/$Q$; (c) t
 region-level analysis (Levels~1--2) that covers learned detectors; and (d) the interplay with
 operating-condition dynamics.
 
-\paragraph{Running case study.} Electrochemical air-quality sensors: the latent conditions are
-gas concentrations, the signals are sensor currents, and degradation is sensitivity decay and
-baseline drift~\cite{zimmerman2018}. Section~\ref{sec:domains} maps the framework to
+\paragraph{Case study.} A co-located network of low-cost electrochemical air-quality sensors (six devices,
+18 channels, three gases; real data from~\cite{zimmerman2018}): the latent conditions are gas concentrations, the
+signals are sensor currents, and degradation is sensitivity decay and baseline drift. Section~\ref{sec:domains} maps the framework to
 other industrial settings.
 
 %======================================================================
@@ -608,7 +612,8 @@ and hence its path length in every tree, does not depend on $y_j$. The same hold
 training minimum.
 \end{proof}
 
-The limit $\alpha_{\mathrm{sat}}$ is the fraction of samples that are anomalous when their drifted
+Axis-parallel artefacts of isolation forests are known~\cite{hariri2021}; the proposition makes the consequence for
+drift exact. The limit $\alpha_{\mathrm{sat}}$ is the fraction of samples that are anomalous when their drifted
 coordinate is placed at the edge of the training range; it can be far below $\tfrac12$
 (Section~\ref{sec:validation}). The same holds for oblique drift once several coordinates leave their
 ranges. A score that is bounded outside the training range is a structural reason why a detector cannot
@@ -634,7 +639,10 @@ by rotational invariance $\Prob(g+su\notin A^\ast)$ does not depend on $u$, so i
 $\inf_u\Prob(g+su\notin A)\le P_s((A^\ast)^c)=\inf_u\Prob(g+su\notin A^\ast)$.
 \end{proof}
 
-The ellipsoid is thus the best region when nothing is known about the direction of drift; its alarm rate
+This is the classical maximin property of the $\chi^2$ test for a multivariate normal mean against alternatives at
+fixed Mahalanobis distance, which is also the uniformly most powerful invariant test~\cite{lehmann2005}; we restate
+it in region form because that is how it bears on anomaly detectors. The ellipsoid is thus the best region when
+nothing is known about the direction of drift; its alarm rate
 then depends on the drift only through $\|u\|_{\Sigma^{-1}}$ (Corollary~\ref{cor:split}). When the direction is known,
 for example an offset on one particular sensor, a half-space $\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal
 (Neyman--Pearson) and beats the ellipsoid, which is the rationale for per-sensor directional tests and
@@ -813,25 +821,6 @@ conditions ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}
 \end{itemize}
 
 %======================================================================
-\section{Case study}\label{sec:predictions}
-%======================================================================
-
-\begin{table}[h]\centering\small
-\begin{tabular}{lcccc>{\raggedright\arraybackslash}p{4.2cm}}\toprule
-Gas & mean/sd & 1\% q.\ [ppb] & $\tau_{\mathrm{int}}$ [h] & lag-7d $\rho$ & dead sensor flagged?\\\midrule
-CO & 1.11 & 97.5 & 17.5 & 0.15 & not by ellipsoid; possibly by density region\\
-NO$_2$ & 1.45 & 1.4 & 24.5 & 0.15 & no region (clean air is feasible)\\
-O$_3$ & 1.92 & 0.6 & 7.2$^\dagger$ & 0.42 & no region\\\bottomrule
-\end{tabular}
-\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
-$^\dagger$A slow seasonal component (lag-7d autocorrelation 0.42) is missed by the crude
-$\tau_{\mathrm{int}}$ estimate. A median of 8 (max.\ 14) devices report CO simultaneously; whether they
-were co-located decides whether they provide redundancy.}
-\label{tab:zimm}
-\end{table}
-
-
-%======================================================================
 \section{Numerical validation}\label{sec:validation}
 %======================================================================
 
@@ -922,6 +911,148 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
   \label{fig:p6}\label{fig:p7}
 \end{figure}
 
+%======================================================================
+\section{Case study: a co-located sensor network}\label{sec:case}\label{sec:predictions}
+%======================================================================
+
+\paragraph{Data.} We use raw signals from the low-cost air-quality network of Zimmerman et al.~\cite{zimmerman2018}.
+Six devices (\#1, 4, 7, 8, 16, 17) each carry electrochemical CO, NO$_2$ and oxidising-gas (OX) sensors and were
+operated side by side from 30 October 2016 to 8 January 2017 (15-min samples; 5279 complete samples on 67 days).
+Co-location is evident in the data: median correlation between devices is $0.97$ for CO and OX and $0.91$ for
+NO$_2$. This is an industrial-style redundant network with $m=18$ channels and $n=3$ gases; three principal
+components explain $96.8\%$ of the variance. The first 21 days are used for calibration: detectors are fitted
+on the first two thirds and their thresholds are set at level $\nu=0.05$ on the remaining third, so that all
+detectors operate at the same nominal level. The remaining 47 days are the test period. Operating conditions
+(Table~\ref{tab:zimm}) include five days with reference CO above 450\,ppb, about twice the usual level: a real
+distribution shift (E2).
+
+\paragraph{Detectors.} Single-device detectors use one device's three channels; network detectors use all 18.
+Besides robust covariance, isolation forest, one-class SVM and LOF, the network has two residual detectors from a
+three-component PCA model: PCA-SPE (squared residual norm) and the \emph{maximum standardised per-sensor residual},
+the directional, sparse-drift statistic suggested by Proposition~\ref{prop:dim} and the remark after
+Theorem~\ref{thm:minimax}.
+
+\paragraph{A: nuisance alarms (Fig.~\ref{fig:caseA}).} Without injected degradation every detector stays below
+its nominal level on average (daily alarm rate $0.005$--$0.028$). On the five high-CO days the single-device
+robust covariance raises $13.8\%$ alarms against $0.5\%$ on other days. The network detectors halve this
+($7$--$9\%$), but they are not immune: real sensors respond nonlinearly at high concentrations, so extreme
+episodes leave the linear subspace that the linear theory treats as exact. The redundancy argument holds to
+the extent that the network's response is linear.
+
+\paragraph{B: injected degradation (Fig.~\ref{fig:caseB}, Table~\ref{tab:caseB}).} Each device in turn is
+degraded during the test period by (i) an offset drift of $0.25$ calibration standard deviations per week on its
+CO channel, (ii) the same on its NO$_2$ channel, or (iii) uniform gain loss of $5\%$ per week about the
+clean-air signal (estimated by regressing each channel on the reference concentrations). Detection is the first
+day with an alarm rate $\ge0.25=5\nu$ on which the undegraded baseline stays below that level.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{2}{c}{offset CO} & \multicolumn{2}{c}{offset NO$_2$} & \multicolumn{2}{c}{gain loss}\\
+Detector & det. & week 6 & det. & week 6 & det. & week 6\\\midrule
+Single device: robust covariance & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
+Single device: isolation forest & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
+Single device: one-class SVM & 6/6 & 0.81 & 3/6 & 0.06 & 0/6 & 0.00\\
+Single device: LOF & 6/6 & 0.94 & 6/6 & 0.27 & 2/6 & 0.00\\\midrule
+Network: robust covariance & 6/6 & 1.00 & 0/6 & 0.01 & 5/6 & 0.02\\
+Network: isolation forest & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
+Network: one-class SVM & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
+Network: LOF & 0/6 & 0.00 & 0/6 & 0.00 & 0/6 & 0.00\\
+Network: PCA-SPE & 6/6 & 0.82 & 6/6 & 0.47 & 6/6 & 0.11\\
+Network: max sensor residual & 6/6 & \textbf{1.00} & 6/6 & \textbf{0.97} & 5/6 & \textbf{0.35}\\\bottomrule
+\end{tabular}
+\caption{Injected degradation, each of the six devices as target: number of targets detected within 47 days
+and median alarm rate in week 6 after onset.}
+\label{tab:caseB}
+\end{table}
+
+The results line up with the theory:
+\begin{itemize}
+  \item \emph{A device cannot see its own gain loss} (Corollary~\ref{cor:separable}): no single-device detector
+        exceeds a $0.00$ median alarm rate in week 6. Only network detectors respond, because gain loss of one device is
+        heterogeneous within the network and leaves $\range(S)$.
+  \item \emph{Initial dip} (Theorem~\ref{thm:dip}): during the first two weeks of gain loss, all four single-device
+        detectors raise \emph{fewer} alarms than without degradation, on all six devices (24 of 24 cases; mean change
+        $-0.2$ to $-0.5$ percentage points).
+  \item \emph{Dilution and directional tests} (Proposition~\ref{prop:dim}, Theorem~\ref{thm:minimax}): an offset on one
+        channel is sparse in 18 dimensions. Global scores dilute it---network robust covariance catches the CO offset but
+        never the NO$_2$ offset, whose channel has larger residual noise---while the per-sensor maximum residual detects
+        all three degradations most reliably.
+  \item \emph{Learned detectors in high dimension} (Remark~\ref{rem:shape}): network isolation forest, one-class SVM and
+        LOF never detect any degradation; their regions are far thicker than the residual noise in the 15 directions
+        off the manifold.
+  \item \emph{Envelope faces} (Corollary~\ref{cor:baseline}, Remark~\ref{rem:shape}(ii)): the CO sensor's raw signal falls
+        with concentration, so the injected offset looks like air cleaner than ever observed. Single-device LOF, whose
+        region follows the skewed data, flags it ($0.94$ in week 6); the symmetric ellipsoid of robust covariance does
+        not ($0.00$).
+\end{itemize}
+
+\paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
+in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
+$13\%$ (offset $+1.1$ residual standard deviations), the OX sensor of device 1 loses $9\%$, and the CO sensor of
+device 16 loses $10\%$. This drift is heterogeneous across devices---the kind that redundancy can see. Part of the
+apparent change may come from temperature-dependent response rather than ageing; the network cannot distinguish
+the two without a reference, which is Theorem~\ref{thm:level0} again.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccc>{\raggedright\arraybackslash}p{4.2cm}}\toprule
+Gas & mean/sd & 1\% q.\ [ppb] & $\tau_{\mathrm{int}}$ [h] & lag-7d $\rho$ & dead sensor flagged?\\\midrule
+CO & 1.11 & 97.5 & 17.5 & 0.15 & not by ellipsoid; possibly by density region\\
+NO$_2$ & 1.45 & 1.4 & 24.5 & 0.15 & no region (clean air is feasible)\\
+O$_3$ & 1.92 & 0.6 & 7.2$^\dagger$ & 0.42 & no region\\\bottomrule
+\end{tabular}
+\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
+$^\dagger$A slow seasonal component (lag-7d autocorrelation 0.42) is missed by the crude
+$\tau_{\mathrm{int}}$ estimate. A median of 8 (max.\ 14) devices report CO simultaneously; whether they
+were co-located (Section~\ref{sec:case}).}
+\label{tab:zimm}
+\end{table}
+
+\begin{figure}[p]\centering
+  \includegraphics[width=0.85\textwidth]{case_A_nuisance.pdf}
+  \caption{Case study A: daily alarm rates on unmodified data, with reference CO.}
+  \label{fig:caseA}
+  \vspace{1em}
+  \includegraphics[width=\textwidth]{case_B_curves.pdf}
+  \caption{Case study B: mean daily alarm rate over the six target devices after onset of injected degradation.}
+  \label{fig:caseB}
+  \vspace{1em}
+  \includegraphics[width=\textwidth]{case_C_real_drift.pdf}
+  \caption{Case study C: gain of every sensor relative to the consensus of the other devices, in two-week blocks.}
+  \label{fig:caseC}
+\end{figure}
+
+%======================================================================
+\section{Design rules for monitoring under drift}\label{sec:rules}
+%======================================================================
+
+The theory and the case study translate into rules for engineers who deploy unsupervised monitoring.
+\begin{enumerate}[label=R\arabic*.]
+  \item \emph{Do not expect an instrument to detect its own gain loss.} Without redundancy or a reference, uniform gain
+        loss is indistinguishable from a change of operating conditions (Corollary~\ref{cor:separable}; case study B).
+        Budget co-located or analytically redundant sensors, or periodic reference checks.
+  \item \emph{Monitor the residual space.} Degradation that leaves the calibration manifold is measured against sensor
+        noise rather than process variability and is immune to operating-condition changes, as far as the response is
+        linear (Corollary~\ref{cor:split}; case study A--B).
+  \item \emph{Match the statistic to the sparsity of drift.} For faults expected on single sensors use directional or
+        per-sensor statistics (maximum residual, contribution analysis); use global statistics (SPE, Mahalanobis) for
+        fleet-wide ageing (Proposition~\ref{prop:dim}, Theorem~\ref{thm:minimax}; Table~\ref{tab:caseB}).
+  \item \emph{Do not apply flexible density estimators to raw redundant signals for drift detection.} Their regions are
+        thick off the manifold and they lose the redundancy advantage (Remark~\ref{rem:shape}; P5; Table~\ref{tab:caseB}).
+        Isolation forests in addition saturate and cannot indicate how far drift has gone
+        (Proposition~\ref{prop:saturation}).
+  \item \emph{Treat a falling alarm rate as a possible sign of degradation.} Gain loss first lowers the alarm rate of
+        level-set detectors, whatever the operating conditions (Theorem~\ref{thm:dip}; P1, P7; case study B).
+  \item \emph{Add a distributional test.} Contraction and gain--offset cancellation are invisible to every pointwise
+        region but change second moments (Theorems~\ref{thm:anderson}, Proposition~\ref{prop:cancel}); a windowed variance
+        test catches them if process variability is stable.
+  \item \emph{Size windows to the process memory and compare detectors at matched levels.} Windows must be long compared
+        with the integrated autocorrelation time of the alarm sequence (Proposition~\ref{prop:floor}); thresholds should be
+        set on held-out reference data.
+  \item \emph{Cover the envelope faces in the reference period.} Whether gain loss and offset drift towards a face are seen,
+        or produce nuisance alarms in idle or clean conditions, depends on whether the reference region includes the face
+        (Proposition~\ref{prop:box}, Corollary~\ref{cor:baseline}).
+\end{enumerate}
+
 \clearpage
 %======================================================================
 \section{Limitations}
@@ -970,6 +1101,9 @@ treated. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian r
   Dekker (1998).
 \bibitem{lorden1971} G.~Lorden, Procedures for reacting to a change in distribution, \emph{Ann.\ Math.\
   Stat.} \textbf{42}, 1897--1908 (1971).
+\bibitem{lehmann2005} E.~L.~Lehmann and J.~P.~Romano, \emph{Testing Statistical Hypotheses}, 3rd ed., Springer (2005).
+\bibitem{hariri2021} S.~Hariri, M.~Carrasco~Kind and R.~J.~Brunner, Extended isolation forest, \emph{IEEE Trans.\ Knowl.\
+  Data Eng.} \textbf{33}(4), 1479--1489 (2021).
 \bibitem{donoho2004} D.~Donoho and J.~Jin, Higher criticism for detecting sparse heterogeneous mixtures,
   \emph{Ann.\ Statist.} \textbf{32}, 962--994 (2004).
 \end{thebibliography}
