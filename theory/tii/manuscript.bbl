@@ -206,4 +206,13 @@ C.~G{\"u}ck, C.~M.~A. Roelofs, and S.~Faulstich, ``{CARE} to compare: A
   real-world benchmark dataset for early fault detection in wind turbine
   data,'' \emph{Data}, vol.~9, no.~12, p. 138, 2024.
 
+\bibitem{bathelt2015}
+A.~Bathelt, N.~L. Ricker, and M.~Jelali, ``Revision of the {Tennessee Eastman}
+  process model,'' \emph{IFAC-PapersOnLine}, vol.~48, no.~8, pp. 309--314,
+  2015.
+
+\bibitem{ricker1996}
+N.~L. Ricker, ``Decentralized control of the {Tennessee Eastman} challenge
+  process,'' \emph{J. Process Control}, vol.~6, no.~4, pp. 205--221, 1996.
+
 \end{thebibliography}
