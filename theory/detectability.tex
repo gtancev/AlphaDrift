@@ -1176,6 +1176,38 @@ Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
 \end{table}
 
 
+\paragraph{Real drift against the reference (\texttt{experiments/real\_ageing.py}).} The data include regulatory
+reference monitors (CO, NO$_2$, O$_3$) and each device's temperature and humidity. Each sensor is regressed over the
+whole period on the three reference gases, temperature, humidity, a temperature--concentration term (temperature-dependent
+sensitivity) and explicit offset and gain trends, so that the weather coefficients are fitted over the full temperature
+range. Seventeen of 18 sensors drift significantly ($|t|>3$; Fig.~\ref{fig:ageing}a). Every NO$_2$ sensor loses
+$6$--$15\%$ gain per month (mean $10\%$) and every OX sensor $5$--$10\%$ (mean $7\%$); the CO gain trends change sign when
+the temperature--concentration term is added and are not interpreted, but CO offsets drift by $2$--$5$ raw units per week.
+\begin{itemize}
+  \item \emph{Common drift is invisible.} The real drift is largely common to the six devices, so by
+        Corollary~\ref{cor:baseline} it lies on the calibration manifold. Theorem~\ref{thm:reliable}(ii), applied to the
+        reference-measured drift with the empirical residual noise (held-out residuals shifted by the drift and counted
+        against the threshold), predicts a mean daily alarm rate of the network residual test of $0.063$ (maximum $0.098$);
+        observed are $0.024$ ($0.112$), with the level $0.052$ on held-out calibration days (Fig.~\ref{fig:ageing}b).
+        The Gaussian form is unusable here: heavy tails put the threshold at $3.3$ times the $\chi^2$ quantile.
+  \item \emph{Heterogeneous drift is small.} The gain trends relative to the mean of the same gas, which leave the
+        manifold, do not agree with the consensus estimates of part C (correlation $-0.12$, signs agree in 5 of 12): at
+        this resolution neither method measures them reliably, consistent with the absence of alarms.
+  \item \emph{Pitfall.} Fitted on the calibration days alone, the reference model extrapolates its temperature terms to
+        colder weather and attributes the difference to drift; Theorem~\ref{thm:reliable}(ii) then predicts a daily alarm
+        rate of $0.63$, against $0.024$ observed. A common gain change against the reference could also stem from the
+        reference itself; for the network that ambiguity is Level~0.
+\end{itemize}
+
+\begin{figure}[ht]\centering
+  \includegraphics[scale=0.88]{fig_ageing.pdf}
+  \caption{Real drift of the sensor network against the reference monitors. (a) Gain trend of every sensor (dashed:
+  mean per gas). (b) Daily alarm rate of the network residual test, observed and predicted by Theorem~\ref{thm:reliable}(ii)
+  from the reference-measured drift; grey: nominal level.}
+  \label{fig:ageing}
+\end{figure}
+
+
 \paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
 in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
 $13\%$ (offset $+1.1$ residual standard deviations), the OX sensor of device 1 loses $9\%$, and the CO sensor of

@@ -607,15 +607,20 @@ detectors, and this alone makes network one-class SVM, LOF and the autoencoders 
 \emph{C. Real drift (Fig.~\ref{fig:case}e--g):} Regressing each sensor on the consensus of the other five devices in
 two-week blocks reveals monotone relative drift over eight weeks: the OX sensor of device 8 gains 13\%, the OX sensor of
 device 1 loses 9\%, and the CO sensor of device 16 loses 10\%. This drift is heterogeneous, the kind redundancy can
-see; part of it may be temperature-dependent response rather than ageing; without a reference the network cannot tell
-the two apart, which is Theorem~\ref{thm:level0} again.
+see; without a reference it cannot be told apart from temperature-dependent response (Theorem~\ref{thm:level0}).
 
 \emph{D. Robustness:} We varied the calibration window, $\nu$, the detection criterion (first day
 with alarm rate $\ge k\nu$ while the baseline stays below) and the seed, with and without matched levels. In every setting single-device robust covariance shows the dip on
 all six devices and never detects gain loss, network isolation forest detects at most one gain-loss target, and no network detector detects more targets than the
 better of the two residual detectors. Network one-class SVM, LOF and the autoencoders hinge on threshold transfer: they
-detect nearly all faults with 28 calibration days or at matched levels, and none in the base setting. At $\nu=0.01$ no network detector meets the criterion within 47 days: the
-threshold lies in the heavy tail of about 350 held-out residuals.
+detect nearly all faults with 28 calibration days or at matched levels, and none in the base setting. At $\nu=0.01$ no network detector meets the criterion: its
+threshold lies in the tail of 350 held-out residuals.
+
+\emph{E. Real drift against the reference:} Regressed on the reference monitors, temperature, humidity and
+offset and gain trends, 17 of 18 sensors drift ($|t|>3$): NO$_2$ sensors lose 6--15\% gain per
+month and OX sensors 5--10\%, largely in common, hence invisible to the network (Corollary~\ref{cor:baseline}).
+Theorem~\ref{thm:reliable}(ii) with the reference-measured drift predicts a mean daily alarm rate of 0.063; observed is
+0.024.
 
 
 %======================================================================
@@ -746,7 +751,8 @@ operating conditions, and they detect every drift with an off-manifold component
 per sensor before deployment; on the process plant and the turbines certified and observed times agreed within
 about 10\%. The guarantee rests on stationary residual noise, which an unseen season broke on the turbines; it must be
 checked on time-ordered data. Within the calibrated temperature range a nonlinear residual model restored it; beyond
-that range no model can, because the reference never covered those conditions. It tolerates operating changes of about $\sqrt{N/r}$ calibration standard deviations
+that range no model can, because the reference never covered those conditions. Real gas-sensor ageing, measured
+against reference monitors, was common-mode (Level~0). The test tolerates operating changes of about $\sqrt{N/r}$ calibration standard deviations
 with $N$ calibration samples, and strictly causal feedback, although the latter is shown only in theory. Explicit results assume a linear map and
 Gaussian i.i.d.\ noise; contraction blindness, the closed forms and the optimal shape use Gaussian conditions, while
 the initial dip does not. Open are an empirical test in closed loop (the process-plant and turbine studies injected drift in transmitters outside

@@ -110,11 +110,31 @@ The abstract now states "The guarantee requires stationary residual noise". The 
 broke the guarantee on the turbines and that it must be checked on time-ordered data. Section X reports the
 time-ordered level (0.10, range 0.01–0.27) next to the successful detection-time certificate.
 
+## Real ageing against an independent reference
+
+New paragraph E in the case study, and `experiments/real_ageing.py`. The gas-sensor data do have an independent
+reference: co-located regulatory monitors for CO, NO₂ and O₃. Each sensor is regressed over the whole period on the
+three reference concentrations, its temperature and humidity, a temperature-by-concentration term, and explicit
+offset and gain trends. The trend terms give the real displacement from calibration.
+
+| Finding | Value |
+|---|---|
+| Sensors with significant drift (\|t\| > 3) | 17 of 18 |
+| NO₂ gain trend | −6 to −15 %/month (mean −10) |
+| OX gain trend | −5 to −10 %/month (mean −7) |
+| Mean daily alarm rate, Theorem 6(ii) with the reference-measured drift | 0.063 (max 0.098) |
+| Observed | 0.024 (max 0.112); held-out calibration level 0.052 |
+
+The ageing is large but largely common to all devices of a gas, so the network residual test barely moves: real
+common-mode ageing is Level 0 (Corollary on the common baseline), as predicted. The heterogeneous remainder does not
+match the consensus estimates of part C (Pearson −0.12, signs agree in 5 of 12); without a reference, part C cannot
+separate ageing from temperature-dependent response, as the manuscript says. A reference model fitted on the
+calibration days alone extrapolates its temperature terms and would predict a rate of 0.63. Fitting over the whole
+period avoids this. Details and a figure are in the extended draft.
+
 ## Points not addressed experimentally
 
 - **Closed loop:** see 3.2. A test needs a simulation with the drifting transmitter inside a control loop.
-- **Real ageing against an independent reference:** all quantitative fault tests use injected faults. A real test needs
-  data with reference measurements, which none of the three datasets has.
 - **Calibration uncertainty in the level beyond first order** (Proposition 3).
 
 ## Reproducibility

@@ -355,7 +355,37 @@ def fig_certify():
     fs.save(fig, FIG / "fig_certify")
 
 
-ALL = dict(synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify)
+def fig_ageing():
+    R = load("real_ageing.json")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(fs.DOUBLE, 2.05), gridspec_kw=dict(width_ratios=[1.35, 1]))
+    gas = [("CO-B41", "CO", fs.BLUE), ("NO2-B43F", "NO$_2$", fs.ORANGE), ("OX-B431", "OX", fs.AQUA)]
+    devs = R["devices"]
+    x0 = 0
+    ticks, labs = [], []
+    for g, lab, col in gas:
+        v = [R["drift"][f"Alphasense_{g}#{k}"]["gain_pct_per_month"] for k in devs]
+        xs = x0 + np.arange(len(devs))
+        a.bar(xs, v, color=col, width=0.75, label=lab)
+        a.hlines(np.mean(v), xs[0] - 0.4, xs[-1] + 0.4, color=fs.INK, lw=0.9, ls="--")
+        ticks += list(xs); labs += [str(k) for k in devs]
+        x0 += len(devs) + 1.5
+    a.axhline(0, color=fs.REFLINE, lw=0.6)
+    a.set_xticks(ticks, labs, fontsize=6.3)
+    a.set(xlabel="device", ylabel="gain trend [%/month]")
+    a.grid(axis="x", visible=False)
+    a.legend(loc="lower left", ncol=3, fontsize=6.5)
+    fs.panel(a, "a")
+    dd = R["daily"]
+    b.plot(dd["day"], dd["obs"], color=fs.MAGENTA, marker="s", ms=2.4, lw=0.9, label="observed")
+    b.plot(dd["day"], dd["emp"], color=fs.INK, ls="--", lw=0.9, label="Theorem 6(ii)")
+    fs.nominal(b, 0.05)
+    b.set(xlabel="day", ylabel="daily alarm rate", ylim=(0, 0.3))
+    b.legend(loc="upper left", fontsize=6.5)
+    fs.panel(b, "b")
+    fs.save(fig, FIG / "fig_ageing")
+
+
+ALL = dict(synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify, ageing=fig_ageing)
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         try:
