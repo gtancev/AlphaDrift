@@ -57,8 +57,10 @@ be explained away; redundant sensors make drift visible on the noise scale rathe
 process scale; early gain loss \emph{lowers} the alarm rate for any distribution of operating conditions;
 gain and offset drift can cancel; and learned detectors can lose the advantage of classical
 residual (SPE/$Q$) monitoring if their regions are thick off the manifold, while the ellipsoid is
-minimax-optimal against drift of unknown direction. Simulations and a real-data
-case study on a co-located sensor network confirm the predictions---including that a device hardly sees its own
+minimax-optimal against drift of unknown direction. Conversely, the residual test holds its false-alarm
+rate whatever the operating conditions do, detects drift within a time certified from calibration data, and is
+near-optimal among all detectors with that guarantee. Simulations and real-data
+case studies on a co-located sensor network, the Tennessee Eastman process and wind turbines confirm the predictions---including that a device hardly sees its own
 gain loss while the network can, and that at matched false-alarm levels residual detectors respond far more strongly to
 injected drift than flexible learned detectors on raw redundant signals---and expose two detector-specific effects: learned regions erode the boundary of a uniform
 reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift.
@@ -773,6 +775,75 @@ nearest-neighbour distances lose contrast. The resulting deviation of the realis
 a detector-specific floor growing with $m/N$.
 
 %======================================================================
+\section{When detection is reliable}\label{sec:reliable}
+%======================================================================
+Levels~0--2 say when detection fails. Monitoring is \emph{reliable} when two guarantees hold before deployment: the
+false-alarm rate is controlled whatever the process does (E1, E2, unseen operating points), and the time to detect a
+specified drift is bounded. A pointwise detector $A$ has \emph{guaranteed level} $\nu$ if $Q(A^c)\le\nu$ for every law
+of the conditions in $\Pclass_{\rm all}$, equivalently at every single operating point. Let
+\begin{equation}\label{eq:offman}
+  c_t(x):=\Pperp(\Delta S_tx+\delta_t)
+\end{equation}
+be the \emph{off-manifold displacement} of degradation at operating point $x$, $\kappa(u):=\|\Pperp u\|$,
+$A_{\rm res}:=\{y:\|\Pperp(y-z)\|^2\le\sigma^2\chi^2_{r,1-\nu}\}$ the residual test, and
+$F_r(\lambda):=\Prob(\chi^2_r(\lambda)>\chi^2_{r,1-\nu})$.
+
+\begin{theorem}[Reliability]\label{thm:reliable}
+Under~\eqref{eq:model} with noise independent of the conditions:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Guaranteed level.} In the healthy state $A_{\rm res}$ has $\FAR(t)=\nu$ for all $t$ and every law and
+        dynamics of the conditions, and its alarms are independent over time.
+  \item \emph{Certified detection.} Given $x_t=x$, $A_{\rm res}$ alarms with probability $F_r(\|c_t(x)\|^2/\sigma^2)$,
+        at least $\alpha$ once $\|c_t(x)\|\ge\sigma\sqrt{\lambda^\ast(r,\nu,\alpha)}$. For offset drift $\delta_t=vtu$,
+        whatever the conditions do,
+        \begin{equation}\label{eq:cert}
+          t^\ast_\alpha=\frac{\sqrt{\lambda^\ast(r,\nu,\alpha)}\,\sigma}{v\,\kappa(u)}.
+        \end{equation}
+  \item \emph{Optimality.} Every pointwise detector with guaranteed level $\nu$ alarms at $x_t=x$ with probability at
+        most $\Phi(\|c_t(x)\|/\sigma-z_{1-\nu})$. Hence if $c_t(x_t)=0$ a.s.\ its alarm rate never exceeds $\nu$, and for
+        $\delta_t=vtu$ its time to failure is at least $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $SS^++\Pperp=I$, the noise-free degraded signal at $x$ is $S_tx+z_t=Sx'+z+c_t(x)$ with
+$x'=x+S^+(\Delta S_tx+\delta_t)$, the induced conditions of Theorem~\ref{thm:level0}. (i)--(ii): $\Pperp(y_t-z)=
+c_t(x_t)+\Pperp\varepsilon_t$ because $\Pperp S=0$; given $x_t$, $\Pperp\varepsilon_t/\sigma$ is standard normal on the
+$r$-dimensional range of $\Pperp$, so $\|\Pperp(y_t-z)\|^2/\sigma^2\sim\chi^2_r(\|c_t(x_t)\|^2/\sigma^2)$. In the healthy
+state $c\equiv0$ and the residuals $\Pperp\varepsilon_t$ are iid and independent of $(x_s)$. For $\delta_t=vtu$,
+$\|c_t\|=vt\kappa(u)$ is deterministic and $F_r$ is increasing. (iii): The point mass at $x'$ belongs to
+$\Pclass_{\rm all}$, so $\Prob(Sx'+z+\varepsilon\notin A)\le\nu$: $\mathbf 1_{A^c}$ is a level-$\nu$ test of
+$\mathcal N(p,\sigma^2I)$ against $\mathcal N(p+c_t(x),\sigma^2I)$, $p=Sx'+z$. By the Neyman--Pearson lemma its power is
+at most $\Phi(\|c_t(x)\|/\sigma-z_{1-\nu})$. Solving $\Phi(vt\kappa/\sigma-z_{1-\nu})\ge\alpha$ gives the bound.
+\end{proof}
+
+The theorem turns the hierarchy into a dichotomy. Degradation is reliably detectable exactly where it has an
+off-manifold component, and the residual test detects it within a factor $\sqrt{\lambda^\ast(r,\nu,\alpha)}/
+(z_{1-\nu}-z_{1-\alpha})$ of the best possible time: the price of not knowing the drift direction, $1.7$ for $r=7$ and
+$2.4$ for $r=38$ at $\nu=0.05$, $\alpha=0.5$, growing as $r^{1/4}$ by Proposition~\ref{prop:dim}. With the direction
+known, the half-space test on $\Pperp u$ attains the bound. Detectors that use process-scale information---the $T^2$
+part of Corollary~\ref{cor:split}, or a learned density---can respond to on-manifold drift, but only by assuming the
+law of the conditions; their level then depends on that law, which is what E1 and E2 violate.
+
+\begin{remark}[Certificate]\label{rem:cert}
+For offset drift on sensor $j$, $\kappa_j:=\|\Pperp e_j\|$ and~\eqref{eq:cert} give a certified time $\bar t_j$ per
+sensor from calibration data alone. The ellipsoid of Corollary~\ref{cor:split} works with the smaller margin
+$r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, because it also uses the on-manifold part, but its time holds only
+for the assumed law of the conditions. For gain loss by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,
+\kappa_j$ with $s_j^\top$ the $j$th row of $S$: gain loss is certified only at operating points where the sensor reads
+well above its zero, as Corollary~\ref{cor:separable} requires. With correlated noise of covariance
+$\Sigma_\varepsilon$, all statements hold after whitening by $\Sigma_\varepsilon^{-1/2}$.
+\end{remark}
+
+\begin{remark}[Hypotheses and how to check them]
+The guarantees need (a) stationary noise independent of the conditions; (b) a residual subspace free of process
+directions, which requires calibration data that excite every process direction above the noise; (c) a linear or
+linearised response, since curvature of $\mathcal M$ leaks process variation into the residual; (d) no feedback from the
+drifting sensor. Heavy tails are handled by setting the threshold on held-out residuals and solving for $\lambda^\ast$
+at that threshold. Hypotheses (a)--(c) are testable: the residual test's realised level on time-ordered held-out data
+spanning the expected operating changes must stay at $\nu$.
+\end{remark}
+
+%======================================================================
 \section{Mapping to industrial settings}\label{sec:domains}
 %======================================================================
 
@@ -1104,7 +1175,17 @@ measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $
   \item \emph{Component failures.} In the event windows of the 11 anomaly datasets every detector raises more alarms than
         in those of the normal datasets (AUC 0.74--0.92; robust covariance 0.92, maximum residual 0.74). These are component
         faults, not sensor faults, and the theory does not rank detectors for them.
+  \item \emph{Certificates.} Before injecting drift we computed the certified time $\bar t_j$ of~\eqref{eq:cert} for the
+        whitened residual test on the residual subspace of the 90\%-variance PCA model ($r=37$--$38$; threshold on held-out
+        data, $1.5$ times the $\chi^2$ quantile). Interleaved level $0.052$; observed over certified time has median
+        $1.03$ ($10$--$90\%$: $0.89$--$1.15$) for the 389 pairs certified above three days, the resolution of the smoothed
+        daily rate (Fig.~\ref{fig:certify}b). The time-ordered level, however, is $0.10$ (range $0.01$--$0.27$, against 0.062 for unwhitened PCA-SPE, which weights the low-variance residual directions less): with an
+        unseen season the residual relations of temperatures and power curves change, violating hypotheses (a) and (c)
+        of Theorem~\ref{thm:reliable}. The detection-time certificate survived; the false-alarm guarantee did not.
 \end{itemize}
+On the Tennessee Eastman process the same certificate ($r=7$) gives a realised level of $0.052$ and observed times of
+$0.90$--$0.98$ of the certified ones for all 12 sensors certified within the horizon; the other ten are certified beyond it
+and are not detected (Fig.~\ref{fig:certify}a).
 
 \begin{figure}[p]\centering
   \includegraphics[scale=0.88]{fig_reach.pdf}
@@ -1114,6 +1195,14 @@ measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $
   (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median observed
   time per bin of $r_j$.}
   \label{fig:reach}
+\end{figure}
+
+\begin{figure}[t]\centering
+  \includegraphics[scale=0.88]{fig_certify.pdf}
+  \caption{Certified versus observed time to 50\% alarms of the whitened residual test under injected offset drift on
+  one signal at a time. (a) Tennessee Eastman process. (b) Wind turbines; certified times below three days are below
+  the resolution of the smoothed daily alarm rate (shaded).}
+  \label{fig:certify}
 \end{figure}
 
 %======================================================================
@@ -1127,7 +1216,8 @@ The theory and the case study translate into rules for engineers who deploy unsu
         Budget co-located or analytically redundant sensors, or periodic reference checks.
   \item \emph{Monitor the residual space.} Degradation that leaves the calibration manifold is measured against sensor
         noise rather than process variability and is immune to operating-condition changes, as far as the response is
-        linear (Corollary~\ref{cor:split}; case study A--B).
+        linear. Only residual tests hold their level whatever the process does (Corollary~\ref{cor:split},
+        Theorem~\ref{thm:reliable}; case study A--B).
   \item \emph{Match the statistic to the sparsity of drift.} For faults expected on single sensors use directional or
         per-sensor statistics (maximum residual, contribution analysis); use global statistics (SPE, Mahalanobis) for
         fleet-wide ageing (Proposition~\ref{prop:dim}, Theorem~\ref{thm:minimax}; Table~\ref{tab:caseB}).
@@ -1149,6 +1239,11 @@ The theory and the case study translate into rules for engineers who deploy unsu
         (Proposition~\ref{prop:box}, Corollary~\ref{cor:baseline}).
   \item \emph{Scale residuals by their noise, not by signal variance.} Autoscaling before PCA or autoencoder training measures
         drift on high-variance sensors on the process scale (Remark~\ref{rem:shape}; P5); it matters when process-to-noise ratios differ widely between channels, which they do not in case study B.
+  \item \emph{Certify before deploying.} Fit the residual model, check its realised level on time-ordered held-out data
+        that span the expected operating changes, and compute the certified time $\bar t_j$ of~\eqref{eq:cert} for the
+        largest tolerable drift speed. Sensors whose $\bar t_j$ exceeds the recalibration interval, and gain loss of
+        sensors that operate near their zero, are not reliably monitored: add redundancy or reference checks
+        (Theorem~\ref{thm:reliable}, Remark~\ref{rem:cert}; Fig.~\ref{fig:certify}).
 \end{enumerate}
 
 \clearpage

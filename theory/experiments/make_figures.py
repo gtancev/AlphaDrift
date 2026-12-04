@@ -328,7 +328,34 @@ def fig_reach():
     fs.save(fig, FIG / "fig_reach")
 
 
-ALL = dict(synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach)
+def fig_certify():
+    R = load("certify.json")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(fs.SINGLE, 1.78))
+    st = dict(s=9, marker="s", color=fs.MAGENTA, lw=0, zorder=3)
+
+    def diag(ax, lim, unit):
+        fs.theory(ax, lim, lim, label=None)
+        ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xlabel=f"certified $\\bar t_j$ [{unit}]",
+               ylabel=f"observed $t^\\ast_{{0.5}}$ [{unit}]")
+        fmt_log(ax), fmt_log(ax, "y")
+
+    t = R["tep"]
+    c, o = np.array(t["cert_fitted"]), np.array([np.nan if x is None else x for x in t["obs"]["fitted"]], float)
+    diag(a, (0.8, 45), "h")
+    a.scatter(c[c < 40], o[c < 40], **st)
+    fs.panel(a, "a")
+    C, N = R["care"]["datasets"], R["care"]["normal"]
+    c = np.concatenate([C[str(e)]["cert_fitted"] for e in N])
+    o = np.array(sum([C[str(e)]["obs"] for e in N], []), float)
+    diag(b, (0.4, 150), "days")
+    b.axvspan(0.4, 3, color=fs.GRID, lw=0, zorder=0)
+    b.text(0.5, 90, "below\nresolution", fontsize=6.3, color=fs.INK2, va="top")
+    b.scatter(c, np.maximum(o, 0.45), **(st | dict(s=5, alpha=0.5)))
+    fs.panel(b, "b")
+    fs.save(fig, FIG / "fig_certify")
+
+
+ALL = dict(synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify)
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         try:
