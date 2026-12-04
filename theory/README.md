@@ -1,0 +1,23 @@
+# When does unsupervised anomaly detection fail under drift?
+
+A region-based theory of detectability for industrial monitoring (working draft).
+
+A pointwise anomaly detector is treated as an acceptance region in signal space; latent
+operating conditions vary within an operating envelope; instruments or assets degrade through
+gain (multiplicative) and offset (additive) drift. The paper derives a three-level hierarchy:
+
+- **Level 0** – degradation no method can detect (an admissible change of operating conditions reproduces the data);
+- **Level 1** – degradation that changes the distribution but stays inside every symmetric convex region;
+- **Level 2** – degradation that is detected, at time *reach / drift speed*.
+
+## Contents
+
+- `detectability.tex`, `detectability.pdf` – the manuscript
+- `checks/check_dip.py` – Monte Carlo check of the initial alarm-rate dip
+- `checks/lambda_table.py` – critical noncentrality values used in the paper
+
+## Build
+
+    pdflatex detectability.tex && pdflatex detectability.tex
+
+Checks need `numpy` and `scipy`.
