@@ -1,0 +1,104 @@
+# Response to the review
+
+Thank you for the careful review. Below, each point is followed by the change made. Section and equation names refer
+to the revised manuscript (`manuscript.tex`); new experiments are in `experiments/calibration_uncertainty.py` and
+`experiments/certify.py`, results in the corresponding JSON files.
+
+## 3.1 Linear model; global versus local linearisation
+
+New paragraph "Nonlinear response" (Sec. When Detection Is Reliable). A fixed projection is a global linearisation,
+and curvature leaks process variation of second order in its spread into the residual. With a local linearisation
+(nonlinear least-squares fit x̂, Jacobian J at x̂, residual y − h(x̂)), the residual lies to first order in σ in
+range(J)^⊥, and Theorem 6 holds with P⊥(x̂) = I − JJ⁺. Not implemented experimentally; stated as a first-order result.
+
+## 3.2 / Q2 Conditional guarantee; feedback control
+
+We re-examined the feedback assumption and found it can be weakened. Theorem 6 now assumes only that the current
+noise is independent of past and present operating conditions. That holds for any strictly causal controller, one
+that acts on past measurements. The proof is unchanged, because conditioning on x_t remains legitimate. New paragraph
+"Feedback":
+- A controller moves x_t but cannot move the off-manifold displacement of offset drift, so the certificate holds in
+  closed loop.
+- Under gain loss, a loop that holds the drifting sensor at its set point raises |s_jᵀx| and therefore the displacement.
+- Feedback hides degradation from the drifting signal itself, which is what per-variable limits watch, not from the
+  residual.
+
+We state plainly that this is theory only. The case studies inject drift outside the control loops; this limitation is
+now in the conclusion ("Open are an empirical test in closed loop ...") and in the extended draft's Limitations.
+
+## 3.3 / Q3 Admissible operating-condition classes in practice
+
+New text in "Hypotheses and practice":
+- The certificate of Theorem 6 needs no prior on the operating conditions at all.
+- The envelope priors of Levels 0–1 need only a support, which follows from physics and design (non-negativity, rated
+  ranges, balances, actuator limits), not a fitted distribution.
+- Stationarity priors need evidence and are the first to fail.
+
+## 3.4 Scope of the optimality claim
+
+Added after Theorem 6:
+- Optimality refers to pointwise detectors with guaranteed level.
+- Sequential tests on the residual (CUSUM) can detect slow drift earlier.
+- Detectors with extra information (logged conditions, references) are outside the class.
+- Because the healthy residuals are i.i.d. with known law (part (i)), such sequential tests can be calibrated exactly.
+
+## Q1 / Model uncertainty: estimated residual subspace
+
+New Proposition 3 (Estimated residual subspace), with proof in the Appendix. With the subspace estimated from N
+calibration samples, an operating shift of D_k calibration standard deviations along process direction k adds a
+noncentrality of E λ_leak = (r/N) Σ_k D_k² (1 + σ²/γ_k)².
+
+Consequences:
+- The level survives operating changes up to about √(N/r) calibration standard deviations.
+- Directions barely excited during calibration (γ_k → 0) are the weak point. This answers the reviewer's
+  "incomplete excitation" item.
+
+Validation:
+
+| Check | Setting | Observed | Predicted / range |
+|---|---|---|---|
+| Synthetic (new P8; m = 10, r = 7, shift of 10 sd, held-out threshold) | N = 300 / 1000 / 3000 / 10⁴ | level 0.173 / 0.082 / 0.060 / 0.053 | 0.170 / 0.080 / 0.059 / 0.053 |
+| Tennessee Eastman, model refitted on N calibration samples, 5 draws each | N = 200 | observed/certified 0.79–0.96; level 0.03–0.07 | — |
+| | N = 10⁴ | observed/certified 0.89–1.03; level 0.050–0.054 | — |
+
+Calibration uncertainty is propagated into the certificate only to first order. This is now named as open in the
+conclusion.
+
+## Q4 Changes of the calibration manifold
+
+Added: sensor replacement, re-mounting or process modifications change h itself. The residual test flags them like
+degradation; telling them apart needs maintenance records and a new reference after each such change.
+
+## Q5 / Noise model
+
+Added under "Hypotheses and practice":
+
+| Noise property | Effect on the guarantees |
+|---|---|
+| Heavy tails | Keep the level with a held-out threshold, with λ* solved at that threshold. This is what the turbine study does. |
+| Temporal correlation | Keeps the per-sample level but correlates alarms, so windows must follow the noise-floor result (eq. floor). |
+| Scale depending on the operating point (heteroscedastic) | Breaks part (i) unless the noise is whitened locally. |
+
+## Prominence of the turbine false-alarm failure
+
+The abstract now states "The guarantee requires stationary residual noise". The conclusion says that an unseen season
+broke the guarantee on the turbines and that it must be checked on time-ordered data. Section X reports the
+time-ordered level (0.10, range 0.01–0.27) next to the successful detection-time certificate.
+
+## Points not addressed experimentally
+
+- **Fault diversity** (nonlinear, intermittent, interacting faults). The theory covers any path through Theorem 6(ii)
+  conditional on x_t, but the experiments use ramps.
+- **Closed loop:** see 3.2.
+- **Fully non-Gaussian calibration experiments** beyond the turbine data.
+
+These would need new simulations or plant data and are left for future work.
+
+## Reproducibility
+
+All code, result files and figure scripts are in the public repository (`theory/experiments`). `make_figures.py`
+regenerates every figure from the JSON results. The AI-use disclosure is unchanged.
+
+## Length
+
+The revision adds about two-thirds of a page; the manuscript is now 11 pages.
