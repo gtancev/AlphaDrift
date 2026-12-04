@@ -474,7 +474,7 @@ new reference after each such change.
 %======================================================================
 \section{Synthetic Validation}\label{sec:validation}
 %======================================================================
-We test eight predictions (P1--P8) by simulation (code and data in the accompanying repository). Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3
+We test nine predictions (P1--P9) by simulation (code and data in the accompanying repository). Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3
 cross-sensitive), Gaussian conditions with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$, correlation
 $0.3$ between variables 2 and 3, $\sigma=2$, $\nu=0.05$, and $N=3000$ reference samples. Learned detectors are fitted on
 standardised signals: robust covariance (minimum covariance determinant), isolation forest (200 trees), RBF one-class
@@ -499,7 +499,8 @@ P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\
 P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\
 P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; iid formula $2.6\times$ low\\
 P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\
-P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 & 0.082 / 0.173\\\bottomrule
+P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 & 0.082 / 0.173\\
+P9 noise, fault types (Thm.~\ref{thm:reliable}) & see text & within ensemble error; $t_4$: 5\% late\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -521,6 +522,12 @@ as~\eqref{eq:split} predicts. For drift on sensor 1, PCA-SPE needs 0.31 periods 
 one-class SVM needs 9.3, LOF 7.3, and isolation forest saturates at 18\%. The plain autoencoder needs 7.9 periods; its reconstruction registers 73\% of
 the drift, close to PCA's 76\%, so the loss comes from the metric, and residual weighting recovers 0.50 periods. In P4 the learned regions flag none of the interior but 78--94\% of points near three faces: boundary erosion
 (Section~\ref{sec:level2}).
+
+\emph{Beyond the hypotheses (P9):} Varying noise and fault type (400 runs each; theory in parentheses), AR(1) noise
+keeps level and detection time but correlates alarms, $\tau_{\rm int}=2.63$ (2.65); noise growing with an operating
+variable breaks~(i), level 0.197 (0.196), repaired by local whitening, 0.050; $t_4$ noise needs a held-out threshold,
+0.048 against 0.096, and the certificate is then 5\% early; intermittent, joint and gain faults follow
+Theorem~\ref{thm:reliable}(ii) within ensemble error.
 
 %======================================================================
 \section{Case Study: A Co-Located Sensor Network}\label{sec:case}

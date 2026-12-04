@@ -895,6 +895,26 @@ test flags them like degradation, and telling them apart needs maintenance recor
 change.
 \end{remark}
 
+\paragraph{Beyond the hypotheses of Theorem~\ref{thm:reliable}.} \texttt{experiments/robust\_synthetic.py} varies the
+noise model and the fault type with $m=10$, $n=3$, the true projection, $\nu=0.05$, $\alpha=0.5$ and 400 runs per case
+(Table~\ref{tab:robsyn}). The certificate and the level behave as predicted wherever the theory extends: temporal
+correlation affects only the alarm autocorrelation, heavy tails only the threshold, and intermittent, joint and gain
+faults follow part (ii) conditional on the operating point. Operating-point-dependent noise breaks part (i), as stated,
+and local whitening repairs it.
+\begin{table}[ht]\centering\footnotesize
+\caption{Robustness of the residual test beyond the hypotheses of Theorem~\ref{thm:reliable} (synthetic).}\label{tab:robsyn}
+\begin{tabular}{@{}lll@{}}\toprule
+Case & Quantity & Simulation (theory)\\\midrule
+iid Gaussian (reference) & level; $t^\ast_{0.5}$ & $0.049$ ($0.05$); $6.0$ ($6.06$)\\
+AR(1) noise, $\phi=0.9$ & level; $t^\ast_{0.5}$; $\tau_{\rm int}$ of alarms & $0.050$ ($0.05$); $5.8$ ($6.06$); $2.63$ ($2.65$)\\
+noise sd $\propto 1+0.5\,x_1/\mathrm{sd}(x_1)$ & level; after shift; local whitening & $0.197$ ($0.196$); $0.743$ ($0.744$); $0.050$ ($0.05$)\\
+multivariate $t_4$ noise & level $\chi^2$ / held-out thr.; $t^\ast_{0.5}$ & $0.096$ / $0.048$ ($0.05$); $8.95$ ($8.51$)\\
+offset present 30\% of time & late alarm plateau; $t^\ast_{0.25}$ & $0.333$ ($0.335$); $7.2$ ($7.5$)\\
+two sensors drifting & $t^\ast_{0.5}$ & $5.95$ ($6.18$)\\
+gain loss, 5\%/unit time & $t^\ast_{0.3}$; alarm-curve RMS error & $12.4$ ($12.95$); $0.021$ (ensemble sd $0.025$)\\\bottomrule
+\end{tabular}
+\end{table}
+
 %======================================================================
 \section{Mapping to industrial settings}\label{sec:domains}
 %======================================================================

@@ -1,0 +1,55 @@
+{
+ "iid": {
+  "level": 0.04923316708229426,
+  "level_theory": 0.05,
+  "t50": 6.0,
+  "t50_theory": 6.055289265552788
+ },
+ "ar1": {
+  "level": 0.050105985037406486,
+  "level_theory": 0.05,
+  "t50": 5.800000000000001,
+  "t50_theory": 6.055289265552788,
+  "tau_int": 2.627233900766974,
+  "tau_int_theory": 2.6503157894736837
+ },
+ "hetero": {
+  "level": 0.1965648379052369,
+  "level_theory": 0.19564227581050642,
+  "level_shift": 0.7434164588528678,
+  "level_shift_theory": 0.7441370740225699,
+  "level_local_whitening": 0.050143391521197005,
+  "level_local_theory": 0.05
+ },
+ "t4": {
+  "level_chi2": 0.09630922693266833,
+  "level_heldout": 0.04777431421446384,
+  "level_theory": 0.05,
+  "thr_over_chi2": 1.5484645326466269,
+  "t50": 8.950000000000001,
+  "t50_cert_heldout": 8.505539797502605
+ },
+ "intermittent": {
+  "p_on": 0.3,
+  "note": "alpha = 0.5 exceeds the plateau p_on + (1 - p_on) nu: never reached",
+  "alarm_late": 0.3326732673267327,
+  "alarm_late_theory": 0.3349978589563805,
+  "t25": 7.2,
+  "t25_theory": 7.5
+ },
+ "pair": {
+  "kappa": 0.9134810192418437,
+  "kappa_single": 0.932515582642366,
+  "t50": 5.95,
+  "t50_theory": 6.181465710389407
+ },
+ "gain": {
+  "t50": 17.25,
+  "t50_theory": 19.3,
+  "t30": 12.4,
+  "t30_theory": 12.950000000000001,
+  "curve_rmse": 0.021318877840397578,
+  "ensemble_sd_at_half": 0.025,
+  "note": "alarm curve flat near 0.5: operating points near the sensor zero hide gain loss"
+ }
+}

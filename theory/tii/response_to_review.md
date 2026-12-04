@@ -87,15 +87,20 @@ conclusion.
 Added: sensor replacement, re-mounting or process modifications change h itself. The residual test flags them like
 degradation; telling them apart needs maintenance records and a new reference after each such change.
 
-## Q5 / Noise model
+## Q5 / Noise model, fault diversity
 
-Added under "Hypotheses and practice":
+Added under "Hypotheses and practice", and tested in a new synthetic study (P9;
+`experiments/robust_synthetic.py`). The setup is m = 10, n = 3, the true projection, and 400 runs per case; theory is in
+parentheses. The full table is in the extended draft.
 
-| Noise property | Effect on the guarantees |
-|---|---|
-| Heavy tails | Keep the level with a held-out threshold, with λ* solved at that threshold. This is what the turbine study does. |
-| Temporal correlation | Keeps the per-sample level but correlates alarms, so windows must follow the noise-floor result (eq. floor). |
-| Scale depending on the operating point (heteroscedastic) | Breaks part (i) unless the noise is whitened locally. |
+| Case | Effect on the guarantees | Simulation (theory) |
+|---|---|---|
+| AR(1) noise, coefficient 0.9 | Keeps the per-sample level and the detection time; correlates alarms, so windows must follow eq. floor. | Level 0.050 (0.05); t* 5.8 (6.06); alarm τ_int 2.63 (2.65) |
+| Noise scale growing with an operating variable | Breaks part (i); local whitening repairs it. | Level 0.197 (0.196); 0.743 (0.744) after an operating shift; 0.050 with local whitening |
+| Multivariate t noise, 4 degrees of freedom | Needs a held-out threshold; the certificate solved at that threshold is then slightly early. | Level 0.096 with the χ² threshold, 0.048 held out; t* 8.95, certified 8.51 |
+| Offset present 30 % of the time | Follows Theorem 6(ii) conditional on the operating point. | Alarm plateau 0.333 (0.335); t*₀.₂₅ 7.2 (7.5) |
+| Two sensors drifting together | Certificate with the combined direction. | t* 5.95 (6.18) |
+| Gain loss | Operating-point average of Theorem 6(ii). | Alarm-curve RMS error 0.021, ensemble sd 0.025 |
 
 ## Prominence of the turbine false-alarm failure
 
@@ -107,12 +112,10 @@ time-ordered level (0.10, range 0.01–0.27) next to the successful detection-ti
 
 ## Points not addressed experimentally
 
-- **Fault diversity** (nonlinear, intermittent, interacting faults). The theory covers any path through Theorem 6(ii)
-  conditional on x_t, but the experiments use ramps.
-- **Closed loop:** see 3.2.
-- **Fully non-Gaussian calibration experiments** beyond the turbine data.
-
-These would need new simulations or plant data and are left for future work.
+- **Closed loop:** see 3.2. A test needs a simulation with the drifting transmitter inside a control loop.
+- **Real ageing against an independent reference:** all quantitative fault tests use injected faults. A real test needs
+  data with reference measurements, which none of the three datasets has.
+- **Calibration uncertainty in the level beyond first order** (Proposition 3).
 
 ## Reproducibility
 
