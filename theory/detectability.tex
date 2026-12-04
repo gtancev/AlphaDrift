@@ -87,9 +87,8 @@ In machine-learning language the first is a change of the conditional law of the
 given the conditions (concept drift), the second a change of the law of the conditions
 (covariate shift)~\cite{quionero2009,gama2014}. The monitor sees only the signal.
 
-Simulation studies show that detectors' alarm rates rise as drift accumulates. For
-electrochemical gas sensors this was quantified in~\cite{tancev2021} with a population-based
-Monte Carlo model (AlphaDrift). Simulations, however, do not say when detection \emph{must}
+Simulation studies routinely show detectors' alarm rates rising as drift accumulates.
+Simulations, however, do not say when detection \emph{must}
 fail or why. We ask three structural questions:
 \begin{enumerate}[label=(\roman*)]
   \item When is degradation detectable \emph{at all}, by any method using the signals alone?
@@ -133,7 +132,7 @@ operating-condition dynamics.
 
 \paragraph{Running case study.} Electrochemical air-quality sensors: the latent conditions are
 gas concentrations, the signals are sensor currents, and degradation is sensitivity decay and
-baseline drift~\cite{tancev2021,zimmerman2018}. Section~\ref{sec:domains} maps the framework to
+baseline drift~\cite{zimmerman2018}. Section~\ref{sec:domains} maps the framework to
 other industrial settings.
 
 %======================================================================
@@ -164,7 +163,7 @@ $z:=z_0$, and $S$ has full column rank ($m\ge n$). Degradation is
   \Delta S_t := S_t - S\quad\text{(gain drift, multiplicative fault)},\qquad
   \delta_t := z_t - z\quad\text{(offset drift, additive fault)}.
 \]
-Results do not depend on a specific drift law; when one is needed we use the AlphaDrift form
+Results do not depend on a specific drift law; when one is needed we use the simple form
 \begin{equation}\label{eq:drift}
   S_t = S\odot D^{\,t/T},\qquad z_t = z + d\,t/T,
 \end{equation}
@@ -314,8 +313,8 @@ gain loss becomes detectable as soon as $\lambda_{j,s}x_{j,s}<\ell_j$ with posit
 \end{corollary}
 
 \begin{example}[Gas-sensor array]
-In the array of~\cite{tancev2021} (CO; NO$_2$; an oxidising-gas sensor responding to
-NO$_2$+O$_3$ with equal coefficients), $S_s=S\Lambda_s$ holds iff the NO$_2$ and oxidising
+Consider a three-sensor array (CO; NO$_2$; an oxidising-gas sensor responding to
+NO$_2$+O$_3$ with equal coefficients). Then $S_s=S\Lambda_s$ holds iff the NO$_2$ and oxidising
 sensors share the same gain factor. Only \emph{differential} ageing breaks it: the induced O$_3$
 concentration $d_3^{t/T}x_{\mathrm{O_3}}+(d_3^{t/T}-d_2^{t/T})x_{\mathrm{NO_2}}$ leaves the
 envelope (turns negative) only if $d_3<d_2$ and NO$_2$ is high while O$_3$ is low.
@@ -482,7 +481,7 @@ $\alpha=0.2$ and $2.40$ at $\alpha=0.5$.
 \paragraph{Population view.} With unit-to-unit variability the fleet distribution of failure
 times is the law of $w_A^\alpha(d/\|d\|)/\|d\|$; for ellipsoids, of
 $\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$---the closed-form counterpart of averaged Monte Carlo
-alarm curves~\cite{tancev2021}.
+alarm curves from simulation studies.
 
 \subsection{What sets the reach: region geometry}
 
@@ -708,7 +707,7 @@ were co-located decides whether they provide redundancy.}
 \label{tab:zimm}
 \end{table}
 
-Predictions for simulation (AlphaDrift) and field data:
+Predictions for simulation and field data:
 \begin{enumerate}[label=P\arabic*.]
   \item \textbf{Initial dip.} Under gain loss only, the ellipsoid's alarm rate falls below $\nu$ with
         slope~\eqref{eq:dip} before rising.
@@ -736,7 +735,6 @@ gain laws and feedback control (which can mask degradation by moving operating c
 treated. The minimax optimality of the minimum-volume set is conjectured, not proved.
 
 \begin{thebibliography}{99}
-\bibitem{tancev2021} G.~Tancev, \emph{Sensors} \textbf{21}(9), 3298 (2021).
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
   improve sensor performance for lower-cost air quality monitoring, \emph{Atmos.\ Meas.\ Tech.}
   \textbf{11}, 291--313 (2018).
