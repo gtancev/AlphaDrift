@@ -78,9 +78,24 @@ Validation:
 The certified time itself needs no correction. It is computed with the same estimated projection and whitening as the
 test, so the drift term of the statistic is exactly κ̂vt. Estimation enters only the null law, through leakage that
 makes alarms earlier, not later. This explains why observed times sit at or below certified ones on Tennessee Eastman
-even for small N (new remark after Proposition 3). Calibration uncertainty in the level is still treated only to first
-order. This is now named as open in the
-conclusion.
+even for small N (new remark after Proposition 3). Calibration uncertainty beyond first order is now treated in a new Proposition 4 (Finite-sample calibration) and a
+synthetic check P10 (`experiments/calibration_finite.py`, 500 calibrations per size):
+
+- **Stationary level, exact.** With the threshold at the conformal order statistic of N_h held-out statistics, the
+  level given the calibration data is Beta(N_h + 1 − k, k) distributed for any fitted model and noise law; its mean is
+  at most ν. Observed 95 % quantiles: 0.069 / 0.062 / 0.056 / 0.054 for N_h = 300 / 1000 / 3000 / 10⁴, against
+  0.072 / 0.062 / 0.057 / 0.054 from the Beta law. On Tennessee Eastman this explains the level spread of the
+  calibration-size study.
+- **Operating shift, non-asymptotic.** A relative Davis–Kahan argument bounds the leak noncentrality with probability
+  1 − δ in terms of f = ‖Σ^{-1/2} Σ̂ Σ^{-1/2} − I‖, which concentrates at rate √(m/N). The bound held in all 4000 runs
+  and scales in 1/N like Proposition 3, but it is 15–20 times conservative and informative only for N ≳ 3000. It is
+  stated and proved in the extended draft; the manuscript mentions it in one sentence.
+- **The first-order law is accurate in distribution.** λ_leak ≈ E λ_leak · χ²_r / r matches the simulated 95 %
+  quantiles within 6 % from N = 300. What remains open is a tight non-asymptotic bound, not the size of the effect.
+
+We considered bootstrap intervals for the certified time but did not add them. The certificate is computed for the
+fitted model, so calibration enters only through the null law, which part (i) now controls exactly. A bootstrap would
+measure how much the certificate varies from one calibration to the next, which is a different question.
 
 ## Q4 Changes of the calibration manifold
 
@@ -135,7 +150,7 @@ period avoids this. Details and a figure are in the extended draft.
 ## Points not addressed experimentally
 
 - **Closed loop:** see 3.2. A test needs a simulation with the drifting transmitter inside a control loop.
-- **Calibration uncertainty in the level beyond first order** (Proposition 3).
+- **A tight non-asymptotic bound for operating shifts:** the bound of Proposition 4 is valid but conservative (see Q1).
 
 ## Reproducibility
 
