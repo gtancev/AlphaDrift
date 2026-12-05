@@ -70,4 +70,4 @@ learned detectors can differ slightly across library versions.
     pdflatex detectability && pdflatex detectability
     cd tii && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 
-The manuscript includes the author photo only if `tii/photo.jpg` exists (it is not in the repository).
+The manuscript includes the author photo `tii/photo.jpg`.
