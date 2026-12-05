@@ -385,7 +385,75 @@ def fig_ageing():
     fs.save(fig, FIG / "fig_ageing")
 
 
-ALL = dict(synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify, ageing=fig_ageing)
+# ------------------------------------------------------------------ intuition: the running example (two sensors, one condition)
+def fig_intuition():
+    """Two sensors read one concentration x in [0, 1]: y = s x + noise, s = (1, 0.8). Geometry of Levels 0 and 2."""
+    rng = np.random.default_rng(1)
+    s = np.array([1.0, 0.8])
+    sig, n = 0.025, 220
+    x = rng.uniform(0, 1, n)
+    noise = lambda: sig * rng.standard_normal((n, 2))
+    Y0 = np.outer(x, s) + noise()
+    u = s / np.linalg.norm(s)                      # manifold direction
+    nrm = np.array([u[1], -u[0]])                  # off-manifold direction, pointing down-right
+    seg = np.outer([0, 1], s)
+    fig, axs = plt.subplots(1, 3, figsize=(fs.DOUBLE, 2.25))
+    grey = dict(s=2.5, color="#c4c4c4", lw=0, label="healthy", zorder=1)
+    arrow = lambda a, p, q, c, lw=1.2, ls="-": a.annotate(
+        "", xy=q, xytext=p, zorder=5,
+        arrowprops=dict(arrowstyle="-|>", color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0, mutation_scale=7))
+    for a in axs:
+        a.plot(*seg.T, color=fs.INK, lw=0.8, zorder=3)
+        a.set(xlabel="sensor 1", ylabel="sensor 2", xlim=(-0.1, 1.35), ylim=(-0.1, 1.2), aspect="equal")
+        a.set_xticks([0, 0.5, 1]); a.set_yticks([0, 0.5, 1])
+        a.grid(False)
+    txt = dict(fontsize=6.3, zorder=6)
+    # (a) uniform gain loss = a lower concentration
+    a = axs[0]
+    a.scatter(*Y0.T, **grey)
+    Y1 = 0.6 * np.outer(x, s) + noise()
+    a.scatter(*Y1.T, s=2.5, color=fs.BLUE, lw=0, label="both gains $\\times0.6$", zorder=2)
+    arrow(a, s + 0.06 * nrm, 0.6 * s + 0.06 * nrm, fs.BLUE)
+    a.text(-0.05, 0.60, "manifold $\\mathcal{M}$:\nwhat changes of the\nconditions can do", color=fs.INK, **txt)
+    a.text(0.55, 0.02, "degraded data = healthy\ndata at a lower\nconcentration: Level 0", color=fs.BLUE, **txt)
+    a.legend(loc="upper left", fontsize=6.3, markerscale=2.5, handletextpad=0.2)
+    fs.panel(a, "a")
+    # (b) offset on sensor 1: on- and off-manifold parts
+    a = axs[1]
+    a.scatter(*Y0.T, **grey)
+    dlt = np.array([0.3, 0.0])
+    a.scatter(*(Y0 + dlt).T, s=2.5, color=fs.ORANGE, lw=0, label="offset $\\delta$ on sensor 1", zorder=2)
+    p0 = 0.5 * s
+    on = (dlt @ u) * u
+    arrow(a, p0, p0 + dlt, fs.INK)
+    arrow(a, p0, p0 + on, fs.INK2, lw=1.0)
+    arrow(a, p0 + on, p0 + dlt, fs.RED, lw=1.4)
+    a.text(-0.05, 0.62, "along $\\mathcal{M}$: looks like\na change of\nconditions", color=fs.INK2, **txt)
+    a.text(0.70, 0.08, "off $\\mathcal{M}$: $c=P_\\perp\\delta$,\nthe part every\nmethod can see", color=fs.RED, **txt)
+    a.legend(loc="upper left", fontsize=6.3, markerscale=2.5, handletextpad=0.2)
+    fs.panel(a, "b")
+    # (c) thin and thick regions, and their reach
+    a = axs[2]
+    a.scatter(*Y0.T, **grey)
+    w_thin = 2 * sig
+    for sgn in (1, -1):
+        a.plot(*(seg + sgn * w_thin * nrm).T, color=fs.MAGENTA, lw=1.0, zorder=4)
+    a.plot([], [], color=fs.MAGENTA, lw=1.0, label="residual test: thin")
+    cen, half, w_thick = 0.5 * s, 0.5 * np.linalg.norm(s) + 0.1, 0.17
+    t = np.linspace(0, 2 * np.pi, 200)
+    ell = cen + np.outer(half * np.cos(t), u) + np.outer(w_thick * np.sin(t), nrm)
+    a.plot(*ell.T, color=fs.AQUA, lw=1.0, ls="--", label="learned region: thick", zorder=4)
+    q = 0.75 * s
+    arrow(a, q, q + w_thin * nrm, fs.MAGENTA, lw=1.4)
+    q2 = 0.3 * s
+    arrow(a, q2, q2 + w_thick * nrm, fs.AQUA, lw=1.4)
+    a.text(0.62, -0.04, "reach: how far data must\nmove off $\\mathcal{M}$ before\nalarms; time = reach/speed",
+           color=fs.INK, **txt)
+    a.legend(loc="upper left", fontsize=6.3, handletextpad=0.4)
+    fs.panel(a, "c")
+    fs.save(fig, FIG / "fig_intuition")
+
+ALL = dict(intuition=fig_intuition, synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify, ageing=fig_ageing)
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         try:
