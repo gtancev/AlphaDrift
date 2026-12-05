@@ -133,7 +133,7 @@ def fig_p5():
     fs.save(fig, FIG / "fig_p5_redundancy")
 
 
-# ------------------------------------------------------------------ P2, P4, P6 (extended draft only)
+# ------------------------------------------------------------------ P2, P4, P6 (extended version only)
 def fig_p2():
     P = load("results.json")["P2"]
     D, d = np.array(P["D"]), np.array(P["d"])

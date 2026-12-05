@@ -123,10 +123,11 @@ class Controller:
         return self.xmv
 
 
-def simulate(hours, seed, burn_in=24.0, dt_save=0.05, idv=None, fault=None):
+def simulate(hours, seed, burn_in=24.0, dt_save=0.05, idv=None, fault=None, idv_after=None):
     """Run burn_in + hours; return (t, Y) with Y the measurements seen by the monitor, sampled every dt_save hours
     after the burn-in. idv: 28 disturbance flags (default: IDV8, random feed composition, as in Ricker's model).
-    fault: dict(j=xmeas index 1..41, v=offset per hour, onset=hours after burn-in, inside=bool)."""
+    fault: dict(j=xmeas index 1..41, v=offset per hour, onset=hours after burn-in, inside=bool).
+    idv_after: (onset, flags) switches the disturbance flags to `flags` at `onset` hours after the burn-in."""
     p = Plant(seed=seed)
     p.x = X0.copy()
     d = np.zeros(28)
@@ -149,6 +150,8 @@ def simulate(hours, seed, burn_in=24.0, dt_save=0.05, idv=None, fault=None):
             raise RuntimeError(f"plant shutdown (code {code}) at t = {t:.2f} h")
         ym = y.copy()
         tt = t - burn_in
+        if idv_after is not None and tt > idv_after[0]:
+            d = np.asarray(idv_after[1], dtype=float)
         if fault is not None and tt > fault["onset"]:
             ym[fault["j"] - 1] += fault["v"] * (tt - fault["onset"])
         xmv = c.step(ym if (fault is not None and fault.get("inside", True)) else y).copy()
