@@ -88,9 +88,13 @@ In deployment, two kinds of change happen at once.
         (gain) and \emph{additive} (offset) faults~\cite{isermann2006}. This is what the
         monitor should detect.
   \item \emph{Changes in operating conditions}: load, throughput, feed composition, speed,
-        ambient temperature or, for environmental sensors, the air itself. This should not
-        raise alarms, but it constantly moves the data.
+        ambient temperature or, for environmental sensors, the air itself, but also process faults (fouling, leaks,
+        catalyst decay, upsets) that shift the state of the process or drive it out of its envelope. For instrument
+        monitoring these should not raise alarms; they constantly move the data.
 \end{itemize}
+Which change counts as the fault depends on what is monitored: for instrument monitoring a process fault is a change
+of conditions the measurement must follow; for process monitoring it is the target. We take the first view and
+derive what it implies for the second (Section~\ref{sec:reliable}).
 In machine-learning language the first is a change of the conditional law of the signal
 given the conditions (concept drift), the second a change of the law of the conditions
 (covariate shift)~\cite{quionero2009,gama2014}. The monitor sees only the signal.
@@ -262,12 +266,13 @@ All results are derived from the following assumptions; each result states the s
         with $S$ of full column rank, or its local linearisation.
   \item[A2 (degradation)] Degradation changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
         $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and are
-        not distinguished from degradation.
+        not distinguished from degradation. Process faults that change only the state $x_t$ fall under A4.
   \item[A3 (noise)] $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and past
         conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by whitening;
         non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
   \item[A4 (operating conditions)] Their law is unknown; prior knowledge is only the class $\Pclass$
-        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Level~1 and the
+        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Faulty process
+        states are conditions too, admissible or not according to $\Pclass$. Level~1 and the
         ellipsoid results add Gaussian E0 conditions (Assumption~\ref{ass:gauss}).
   \item[A5 (detectors)] A pointwise detector is a fixed acceptance region whose level $\nu$ is set on healthy reference
         data; general detectors are used only in Level~0.
@@ -860,7 +865,11 @@ off-manifold component, and the residual test detects it within a factor $\sqrt{
 $2.4$ for $r=38$ at $\nu=0.05$, $\alpha=0.5$, growing as $r^{1/4}$ by Proposition~\ref{prop:dim}. With the direction
 known, the half-space test on $\Pperp u$ attains the bound. Detectors that use process-scale information---the $T^2$
 part of Corollary~\ref{cor:split}, or a learned density---can respond to on-manifold drift, but only by assuming the
-law of the conditions; their level then depends on that law, which is what E1 and E2 violate. Optimality refers to
+law of the conditions; their level then depends on that law, which is what E1 and E2 violate. The same invariance
+has a converse: a process fault that moves $x_t$ along $\mathcal M$ is invisible to the residual test by part~(i), and
+can be detected only through the conditions, by an envelope or a law prior, with the level of that detector depending
+on the prior. Residual and process-scale statistics thus have separate jobs, instrument health and process state, and
+an alarm on the latter cannot be attributed to the instrument without the former. Optimality refers to
 pointwise detectors with guaranteed level: sequential tests on the residual (CUSUM) accumulate evidence and detect slow
 drift earlier, and detectors with extra information (logged conditions, references) are outside the class; because the
 healthy residuals are iid with known law, such tests can be calibrated exactly.

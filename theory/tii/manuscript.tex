@@ -67,9 +67,12 @@ autoencoders~\cite{chandola2009,pang2021,ruff2021}.
 
 In deployment two kinds of change occur at once. The measurement chain or asset degrades: sensitivities decay and
 offsets wander, i.e.\ \emph{multiplicative} and \emph{additive} faults~\cite{isermann2006,vergara2012}. Meanwhile the
-operating conditions---load, feed, speed, ambient conditions---move the data without any fault. In
-machine-learning terms the first is concept drift and the second covariate
-shift~\cite{quionero2009,gama2014,lu2019}. Simulation studies show alarm rates rising with accumulated drift, but not
+operating conditions move the data: through normal operation (load, feed, speed, ambient conditions) but also
+through process faults (fouling, leaks, catalyst decay, upsets), which shift the conditions or leave the operating
+envelope. In machine-learning terms the first is concept drift and the second covariate
+shift~\cite{quionero2009,gama2014,lu2019}. Which change counts as the fault depends on what is monitored: for
+instrument monitoring a process fault is a change of conditions the measurement must follow; for process monitoring
+it is the target. This paper takes the first view and asks what that implies for the second. Simulation studies show alarm rates rising with accumulated drift, but not
 when detection \emph{must} fail, or why.
 
 We ask four questions. (i) When is degradation detectable at all from the signals? (ii) When is it detectable by
@@ -176,12 +179,13 @@ Each result states which of the following it uses; most use few.
         with $S$ of full column rank, or its local linearisation.
   \item[A2] \emph{Degradation} changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
         $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and
-        are not distinguished from degradation.
+        are not distinguished from degradation. Process faults that change only the state $x_t$ fall under A4.
   \item[A3] \emph{Noise.} $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and
         past conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by
         whitening; non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
   \item[A4] \emph{Operating conditions.} Their law is unknown; prior knowledge is only the class $\Pclass$
-        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Level~1 and the
+        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Faulty process
+        states are conditions too, admissible or not according to $\Pclass$. Level~1 and the
         ellipsoid results add Gaussian E0 conditions (Assumption~\ref{ass:gauss}).
   \item[A5] \emph{Detectors.} A pointwise detector is a fixed acceptance region whose level $\nu$ is set on healthy
         reference data; general detectors are used only in Level~0.
@@ -452,7 +456,12 @@ off-manifold component, and the residual test detects it within a factor $\sqrt{
 2.4 for $r=38$ at $\nu=0.05$, $\alpha=0.5$, growing as $r^{1/4}$ by~\eqref{eq:lamstar}. With the direction known, the
 half-space test on $\Pperp u$ attains the bound. Detectors that use process-scale information, the $T^2$
 part of~\eqref{eq:split} or a learned density, can respond to on-manifold drift, but only by assuming the law of the
-conditions; their level then depends on that law, which is what E1 and E2 violate.
+conditions; their level then depends on that law, which is what E1 and E2 violate. The same invariance has a
+converse: a process fault that moves $x_t$ along $\mathcal M$ is invisible to the residual test by
+Theorem~\ref{thm:reliable}(i), and can be detected only through the conditions, by an envelope or a law prior, with the
+level of that detector depending on the prior. Residual and process-scale statistics thus have separate jobs,
+instrument health and process state, and an alarm on the latter cannot be attributed to the instrument without the
+former.
 
 \emph{Certificate:} For offset drift on sensor $j$, $\kappa_j:=\|\Pperp e_j\|$ and~\eqref{eq:cert} give a certified time
 $\bar t_j$ per sensor from calibration data alone. The ellipsoid of Corollary~\ref{cor:split} works with the
