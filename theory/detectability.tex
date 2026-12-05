@@ -41,8 +41,8 @@
 \begin{abstract}
 Industrial monitoring systems train unsupervised anomaly detectors on a reference period and
 then watch for deviations. Two kinds of change compete for their attention: slow degradation
-of the instrument or asset (gain and offset drift, i.e.\ multiplicative and additive faults),
-which should be detected, and changes in operating conditions (load, feed, ambient), which
+of the monitored equipment or of its sensors, which changes the response of the signals to the operating
+conditions (gain and offset drift, i.e.\ multiplicative and additive faults) and should be detected, and changes in operating conditions (load, feed, ambient), which
 should not. We develop an algorithm-free theory of when detection is possible. A pointwise
 detector is identified with an acceptance region in signal space, and operating conditions are
 treated as a latent process constrained by an operating envelope. The result is a three-level
@@ -83,18 +83,21 @@ factor~\cite{breunig2000}, isolation forests~\cite{liu2008} and autoencoders.
 
 In deployment, two kinds of change happen at once.
 \begin{itemize}
-  \item \emph{Degradation of the measurement chain or asset}: sensitivities decay, offsets
-        wander, components wear. In fault-diagnosis terms these are \emph{multiplicative}
-        (gain) and \emph{additive} (offset) faults~\cite{isermann2006}. This is what the
-        monitor should detect.
+  \item \emph{Degradation of the monitored unit}: the equipment observed by the sensors wears, fouls or loses
+        efficiency, or the sensors themselves lose sensitivity and their offsets wander. Either way the relation
+        between operating conditions and signals changes: a worn bearing runs hotter at the same load, a fouled
+        exchanger transfers less heat at the same flow, a turbine with degraded blades delivers less power at the same
+        wind speed. In fault-diagnosis terms these are \emph{multiplicative} (gain) and \emph{additive} (offset)
+        faults~\cite{isermann2006}. This is what the monitor should detect.
   \item \emph{Changes in operating conditions}: load, throughput, feed composition, speed,
-        ambient temperature or, for environmental sensors, the air itself, but also process faults (fouling, leaks,
-        catalyst decay, upsets) that shift the state of the process or drive it out of its envelope. For instrument
-        monitoring these should not raise alarms; they constantly move the data.
+        ambient temperature or, for environmental sensors, the air itself, but also upsets and faults of upstream
+        units that shift the conditions or drive them out of their envelope. These should not be attributed to the
+        unit; they constantly move the data.
 \end{itemize}
-Which change counts as the fault depends on what is monitored: for instrument monitoring a process fault is a change
-of conditions the measurement must follow; for process monitoring it is the target. We take the first view and
-derive what it implies for the second (Section~\ref{sec:reliable}).
+Where the line falls is a modelling choice: the health of the monitored unit, equipment or instrument, enters the
+map from conditions to signals; whatever drives the unit from outside enters the conditions, so a fault of one unit
+is a change of conditions for the next. The theory applies to equipment and instrument monitoring alike; sensor
+drift is its most transparent instance.
 In machine-learning language the first is a change of the conditional law of the signal
 given the conditions (concept drift), the second a change of the law of the conditions
 (covariate shift)~\cite{quionero2009,gama2014}. The monitor sees only the signal.
@@ -173,8 +176,13 @@ through a health-dependent map,
   y_t = h_{\theta_t}(x_t) + \varepsilon_t,\qquad
   \varepsilon_t\overset{\text{iid}}{\sim}\mathcal N(0,\sigma^2 I_m),
 \end{equation}
-where $\theta_t$ is the health state of the instrument or asset; $\theta_0$ is the reference
-(healthy, calibrated) state and we write $h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. The set
+where $\theta_t$ is the health state of the monitored unit (the equipment, its sensors or both); $\theta_0$ is the
+reference (healthy, calibrated) state and we write $h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. For equipment
+monitoring, $x_t$ are the exogenous conditions (load, wind, feed, ambient), $y_t$ include sensors of these conditions
+and of the equipment response, and redundancy comes from the physical relations among them (balances, power curves,
+thermal models); a gain or offset change of $h$ in a response channel is then a change in efficiency or an added loss
+of the equipment. Nothing depends on the sensing principle, electrochemical, optical, acoustic or vibration;
+Section~\ref{sec:domains} works through optical spectroscopy and machine vision. The set
 $\X$ is the \emph{operating envelope}: physically or operationally feasible conditions
 (non-negative flows and concentrations, rated load ranges). The \emph{calibration manifold} is
 $\mathcal M:=h(\X)$.
@@ -266,13 +274,13 @@ All results are derived from the following assumptions; each result states the s
         with $S$ of full column rank, or its local linearisation.
   \item[A2 (degradation)] Degradation changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
         $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and are
-        not distinguished from degradation. Process faults that change only the state $x_t$ fall under A4.
+        not distinguished from degradation. Faults outside the monitored unit that change only $x_t$ fall under A4.
   \item[A3 (noise)] $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and past
         conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by whitening;
         non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
   \item[A4 (operating conditions)] Their law is unknown; prior knowledge is only the class $\Pclass$
-        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Faulty process
-        states are conditions too, admissible or not according to $\Pclass$. Level~1 and the
+        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Abnormal
+        conditions caused by upsets or upstream faults are conditions too, admissible or not according to $\Pclass$. Level~1 and the
         ellipsoid results add Gaussian E0 conditions (Assumption~\ref{ass:gauss}).
   \item[A5 (detectors)] A pointwise detector is a fixed acceptance region whose level $\nu$ is set on healthy reference
         data; general detectors are used only in Level~0.
@@ -866,10 +874,10 @@ $2.4$ for $r=38$ at $\nu=0.05$, $\alpha=0.5$, growing as $r^{1/4}$ by Propositio
 known, the half-space test on $\Pperp u$ attains the bound. Detectors that use process-scale information---the $T^2$
 part of Corollary~\ref{cor:split}, or a learned density---can respond to on-manifold drift, but only by assuming the
 law of the conditions; their level then depends on that law, which is what E1 and E2 violate. The same invariance
-has a converse: a process fault that moves $x_t$ along $\mathcal M$ is invisible to the residual test by part~(i), and
+has a converse: an upset that moves $x_t$ along $\mathcal M$ is invisible to the residual test by part~(i), and
 can be detected only through the conditions, by an envelope or a law prior, with the level of that detector depending
-on the prior. Residual and process-scale statistics thus have separate jobs, instrument health and process state, and
-an alarm on the latter cannot be attributed to the instrument without the former. Optimality refers to
+on the prior. Residual and process-scale statistics thus have separate jobs, the health of the monitored unit and the
+state of its conditions, and an alarm on the latter cannot be attributed to the unit without the former. Optimality refers to
 pointwise detectors with guaranteed level: sequential tests on the residual (CUSUM) accumulate evidence and detect slow
 drift earlier, and detectors with extra information (logged conditions, references) are outside the class; because the
 healthy residuals are iid with known law, such tests can be calibrated exactly.
@@ -1032,7 +1040,9 @@ Setting & Latent conditions $x$ & Signals $y$, map $h$ & Degradation (gain / off
 Gas-sensor networks & gas concentrations, $\X=\R^n_{\ge0}$ & sensor currents; linear cross-sensitivities & sensitivity decay / baseline drift\\
 Process plants (MSPM) & latent process variables (feed, throughput), set-point ranges & redundant measurements; PCA loading $S$ & transmitter span / zero drift, fouling\\
 Rotating machinery & speed, load & vibration or temperature features; locally linearised & sensor gain loss, mounting changes / bias\\
-Energy and buildings & weather, occupancy, load & meter and HVAC readings & meter calibration drift, sensor bias\\\bottomrule
+Energy and buildings & weather, occupancy, load & meter and HVAC readings & meter calibration drift, sensor bias\\
+Optical spectroscopy & concentrations, path length & absorbances at $m$ wavelengths; Beer--Lambert, $S$ = pure spectra & detector responsivity, window fouling / lamp decay, dark signal, wavelength shift\\
+Machine vision & product variation, pose, illumination & pixels or learned features; nonlinear & lens soiling, illumination decay / dark signal, defocus\\\bottomrule
 \end{tabular}
 \caption{Instances of the framework. In each, redundancy, envelope faces and the stationarity of the
 operating conditions decide detectability (Remark~\ref{rem:break}).}
@@ -1041,6 +1051,26 @@ operating conditions decide detectability (Remark~\ref{rem:break}).}
 Where the map is nonlinear (machinery, many process units), Theorem~\ref{thm:level0nl} applies directly:
 degradation is detectable from signals alone only if it moves data off $\mathcal M=h(\X)$ or implies
 infeasible operating conditions. Linearisation around an operating point recovers the explicit results.
+
+\paragraph{Any sensing principle.} The theory uses only the form of~\eqref{eq:modelnl}, not the physics of the sensor.
+Optical process analysers are a clean instance. In absorbance space, Beer--Lambert makes~\eqref{eq:model} exact: $y$
+are absorbances at $m$ wavelengths, $x$ concentrations (and path length), and the columns of $S$ the pure-component
+spectra; with hundreds of wavelengths and a few components, the redundancy $r=m-n$ is large. Typical degradations
+map onto the levels directly. Lamp decay and uniform window fouling add the same absorbance at every wavelength, an
+offset along $\mathbf 1$: if the calibration model contains a baseline term (as chemometric models usually do), it
+lies in $\range(S)$ and the drift is Level~0, read as a change of baseline (Corollary~\ref{cor:baseline}); without
+one it is detected on the noise scale through $\|\Pperp\mathbf 1\|$. Fouling with a spectral shape is detectable
+through its component outside the span of the pure spectra, and Level~0 to the extent that it resembles one of them.
+A wavelength shift changes $S$ itself and deforms $\mathcal M$; to first order it adds $\Delta S=\partial_\lambda S$
+times the shift, which is detectable where the derivative spectra leave $\range(S)$. Detector ageing raises dark
+signal (offset) and lowers responsivity (gain). For cameras, $y$ are pixels or learned features, $h$ is nonlinear and
+learned, and an autoencoder residual plays the role of $\Pperp$ (Section~\ref{sec:level2}); lens soiling and
+illumination decay act as gain, dark signal as offset, and because $r$ is very large, localised faults are diluted by
+global statistics (Proposition~\ref{prop:dim}), so local statistics are needed (rule R3). For vibration and acoustic
+monitoring, $y$ are spectral features and $x$ speed and load; a bearing defect adds energy at frequencies that the
+healthy map does not produce, an off-manifold component. One assumption needs care across modalities: photon shot
+noise and other signal-dependent noise violate A3, because the noise then depends on the conditions; a
+variance-stabilising transform (square root or Anscombe for counts) or whitening per operating point restores it.
 
 \paragraph{Regulated manufacturing.} In GMP manufacturing an instrument that measures a critical process parameter is
 qualified and calibrated on a schedule, and any monitoring added to it must be justified. The theory changes the question
@@ -1531,7 +1561,7 @@ is only as safe as its assumptions; where an experiment found an assumption viol
 \caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
 that tested it.}\label{tab:trace}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
 \toprule
 Rule & Statement (short) & Results & Assumptions & Tested in\\
 \midrule
@@ -1549,9 +1579,10 @@ R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estim
 \end{tabular}
 \end{table}
 \begin{enumerate}[label=R\arabic*.]
-  \item \emph{Do not expect an instrument to detect its own gain loss.} Without redundancy or a reference, uniform gain
+  \item \emph{Do not expect a unit to reveal its own gain loss.} Without redundancy or a reference, uniform gain
         loss is indistinguishable from a change of operating conditions (Corollary~\ref{cor:separable}; case study B).
-        Budget co-located or analytically redundant sensors, or periodic reference checks.
+        Budget co-located or analytically redundant sensors, physical relations among the signals, or periodic
+        reference checks.
   \item \emph{Monitor the residual space.} Degradation that leaves the calibration manifold is measured against sensor
         noise rather than process variability and is immune to operating-condition changes, as far as the response is
         linear. Only residual tests hold their level whatever the process does (Corollary~\ref{cor:split},
