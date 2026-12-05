@@ -32,6 +32,7 @@ within an operating envelope; instruments or assets degrade through gain (multip
 | `case_study.py`, `robustness.py` | gas-sensor network (A–D) | `case_study.json`, `robustness/` | `../Zimmerman/Zimmerman2018.csv` (in repo) |
 | `real_ageing.py` | real drift against the reference (E) | `real_ageing.json` | `../Zimmerman/Zimmerman2018.csv` |
 | `tep_closed/build.sh`, `tep_closed_study.py` | closed loop (Tennessee Eastman simulator) | `tep_closed.json` | plant source downloaded by `build.sh` |
+| `tep_attribution.py` | attribution: sensor drift versus kinetics drift (Proposition 5) | `tep_attribution.json` | Tennessee Eastman simulator |
 | `tep_study.py` | Tennessee Eastman | `tep/tep.json` | download (below) |
 | `care_study.py`, `care_summary.py` | wind turbines | `care/care.json`, `care/summary.json` | download (below) |
 | `care_regime.py` | turbine diagnosis | `care/regime.json`, `care/regime_drift.json` | download (below) |

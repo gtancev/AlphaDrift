@@ -1602,6 +1602,20 @@ results.
 Open-loop injection, the usual protocol and ours on recorded data, therefore overstates detectability exactly where a
 controlled variable has no second sensor.
 
+\paragraph{Attribution (\texttt{experiments/tep\_attribution.py}).} To test Proposition~\ref{prop:attrib} we used the same closed loop with equipment degradation, the slow drift of the
+reaction kinetics (IDV13), switched on 4~h into each run. The condition space is fitted on normal runs ($k=9$, $r=13$);
+the equipment directions on runs in which the kinetics vary, as reference data spanning health states of the
+equipment would: two directions carry 95\% of their residual variance above noise, leaving $r_s=11$. Under kinetics
+drift the residual test alarms on 64\% of samples (50\% after 2.8~h), whereas the sensor test stays at 2.3\%, below its
+level: the equipment fault is detected and not blamed on the sensors. Offset drift on single sensors (outside the
+loop, 20 runs each) is attributed to the sensor in observed over certified time 0.98--1.12 for all 19 sensors certified
+within 44~h, and in 0.75--1.12 while the kinetics drift at the same time; the other three are not attributed.
+Attribution costs time: certified times are about twice those of detection. The equipment response is curved, so the
+linear $\mathcal V_q$ leaks: the sensor threshold, set on held-out normal and kinetics runs, is 2.3 times the $\chi^2$
+quantile, which keeps the test valid but conservative (no false alarms on normal runs). The residual test detects 21 sensors, in
+0.99--1.46 of its certified time; sensor 19 (certified beyond 300~h) is seen by neither test. Sensors 2 and 9 are
+detected but, as certified (77 and 87~h), not attributed within the horizon.
+
 \begin{table}[t]\centering\footnotesize
 \caption{Closed-loop Tennessee Eastman simulation: time to 50\% alarms (h) under an offset ramp of 0.2 calibration
 standard deviations per hour, outside or inside the control loops (20 runs each; --- not reached within 44~h). C:
@@ -1664,7 +1678,7 @@ R7 & windows to process memory; matched realised levels & Prop.~\ref{prop:floor}
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline}, Prop.~\ref{prop:box} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
 R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
-R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & consistent with case A, closed-loop TEP; not tested directly\\
+R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP with kinetics drift\\
 \bottomrule
 \end{tabular}
 \end{table}

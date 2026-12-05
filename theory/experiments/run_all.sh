@@ -21,6 +21,7 @@ if [ -f tep/data/TEP_FaultFree_Training.npz ]; then
 else echo "skip Tennessee Eastman: tep/data/*.npz missing (run tep_study.py --convert after download)"; fi
 if bash tep_closed/build.sh; then
   step "Closed loop (Tennessee Eastman simulator)"   ; python tep_closed_study.py
+  step "Attribution (Tennessee Eastman simulator)"  ; python tep_attribution.py
 else echo "skip closed loop: plant source could not be downloaded or built"; fi
 if [ -d care/data/datasets ]; then
   step "Wind turbines"                            ; python care_study.py && python care_summary.py
