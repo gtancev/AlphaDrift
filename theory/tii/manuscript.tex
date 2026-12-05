@@ -72,7 +72,8 @@ the sensors (wear, fouling, catalyst decay, efficiency loss) or the sensors them
 wandering offsets). Either way the relation between operating conditions and signals changes, through
 \emph{multiplicative} and \emph{additive} faults~\cite{isermann2006,vergara2012}: a worn bearing runs hotter at the
 same load, a fouled exchanger transfers less heat at the same flow, a turbine with degraded blades delivers less
-power at the same wind speed. Meanwhile the operating conditions move the data: load, feed, speed and ambient
+power at the same wind speed, and the same holds for any sensing principle, electrochemical, optical, acoustic or
+vibration. Meanwhile the operating conditions move the data: load, feed, speed and ambient
 conditions, but also upsets and faults of upstream units, which shift the conditions or drive them out of their
 envelope. In machine-learning terms the first is concept drift and the second covariate
 shift~\cite{quionero2009,gama2014,lu2019}. Where the line falls is a modelling choice: the health of the monitored
@@ -145,7 +146,18 @@ with health state $\theta_t$ of the monitored unit (the equipment, its sensors o
 $h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. For equipment monitoring, $x_t$ are the exogenous conditions (load, wind,
 feed, ambient), $y_t$ include sensors of these conditions and of the equipment response, and redundancy comes from
 the physical relations among them (balances, power curves, thermal models); a gain or offset change of $h$ in a
-response channel is then a change in efficiency or an added loss of the equipment. The set $\X$ is the
+response channel is then a change in efficiency or an added loss of the equipment.
+
+Nothing depends on the sensing principle; only the form of~\eqref{eq:modelnl} is used. For an optical
+spectrometer, $y$ are absorbances at $m$ wavelengths, $x$ the concentrations of $n$ components and, by Beer--Lambert,
+$S$ the matrix of pure-component spectra, so~\eqref{eq:model} is exact and $r=m-n$ is large. Lamp decay or uniform
+window fouling then adds the same absorbance at every wavelength, an offset along $\mathbf 1$ that is Level~0
+whenever a baseline term lies in $\range(S)$ (Corollary~\ref{cor:baseline}); fouling with a spectral shape is
+detectable through its component outside the span of the pure spectra, and a wavelength shift deforms $\mathcal M$.
+For cameras, $y$ are image features with a learned, nonlinear $h$, and lens soiling, illumination decay and dark
+signal act as gain and offset; for vibration and acoustic sensors, $y$ are spectral features and $x$ speed and load.
+Signal-dependent noise, such as photon shot noise, violates A3 below unless a variance-stabilising transform is
+applied first. The set $\X$ is the
 \emph{operating envelope} (non-negative flows and concentrations, rated load ranges) and $\mathcal M:=h(\X)$ the
 \emph{calibration manifold}. The explicit results use the linear (or linearised) model
 \begin{equation}\label{eq:model}
