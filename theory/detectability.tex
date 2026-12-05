@@ -88,9 +88,13 @@ In deployment, two kinds of change happen at once.
         (gain) and \emph{additive} (offset) faults~\cite{isermann2006}. This is what the
         monitor should detect.
   \item \emph{Changes in operating conditions}: load, throughput, feed composition, speed,
-        ambient temperature or, for environmental sensors, the air itself. This should not
-        raise alarms, but it constantly moves the data.
+        ambient temperature or, for environmental sensors, the air itself, but also process faults (fouling, leaks,
+        catalyst decay, upsets) that shift the state of the process or drive it out of its envelope. For instrument
+        monitoring these should not raise alarms; they constantly move the data.
 \end{itemize}
+Which change counts as the fault depends on what is monitored: for instrument monitoring a process fault is a change
+of conditions the measurement must follow; for process monitoring it is the target. We take the first view and
+derive what it implies for the second (Section~\ref{sec:reliable}).
 In machine-learning language the first is a change of the conditional law of the signal
 given the conditions (concept drift), the second a change of the law of the conditions
 (covariate shift)~\cite{quionero2009,gama2014}. The monitor sees only the signal.
@@ -143,6 +147,14 @@ operating conditions, with the operating envelope as the deciding constraint; (b
 law-level formulation that applies to any detector, not only to $T^2$/$Q$; (c) the
 region-level analysis (Levels~1--2) that covers learned detectors; and (d) the interplay with
 operating-condition dynamics.
+Monte Carlo simulations of electrochemical sensor populations with laboratory calibration and aging
+found that robust covariance, LOF, one-class SVM and isolation forest detect drift on most devices but fail on a
+sizeable share, because aging and changes of the atmosphere are often indistinguishable, opposite trends mask each
+other, and drift can move into the calibration envelope~\cite{tancev2021}. Those observations follow from the present
+theory: the three-sensor, three-gas device is the square case of Corollary~\ref{cor:square}, drift into the envelope
+is Corollary~\ref{cor:baseline}, and the excess failure rate over a simple geometric estimate is explained by
+contraction blindness and the initial dip (Theorems~\ref{thm:anderson} and~\ref{thm:dip}). The theory also corrects
+one expectation: adding sensors helps only through redundancy $r=m-n$, not through their number.
 
 \paragraph{Case study.} A co-located network of low-cost electrochemical air-quality sensors (six devices,
 18 channels, three gases; real data from~\cite{zimmerman2018}): the latent conditions are gas concentrations, the
@@ -254,12 +266,13 @@ All results are derived from the following assumptions; each result states the s
         with $S$ of full column rank, or its local linearisation.
   \item[A2 (degradation)] Degradation changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
         $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and are
-        not distinguished from degradation.
+        not distinguished from degradation. Process faults that change only the state $x_t$ fall under A4.
   \item[A3 (noise)] $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and past
         conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by whitening;
         non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
   \item[A4 (operating conditions)] Their law is unknown; prior knowledge is only the class $\Pclass$
-        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Level~1 and the
+        ($\Pclass_{\rm all}$, $\Pclass_\X$ or $\Pclass_{\rm stat}$) and the dynamics regime (E0--E2). Faulty process
+        states are conditions too, admissible or not according to $\Pclass$. Level~1 and the
         ellipsoid results add Gaussian E0 conditions (Assumption~\ref{ass:gauss}).
   \item[A5 (detectors)] A pointwise detector is a fixed acceptance region whose level $\nu$ is set on healthy reference
         data; general detectors are used only in Level~0.
@@ -852,7 +865,11 @@ off-manifold component, and the residual test detects it within a factor $\sqrt{
 $2.4$ for $r=38$ at $\nu=0.05$, $\alpha=0.5$, growing as $r^{1/4}$ by Proposition~\ref{prop:dim}. With the direction
 known, the half-space test on $\Pperp u$ attains the bound. Detectors that use process-scale information---the $T^2$
 part of Corollary~\ref{cor:split}, or a learned density---can respond to on-manifold drift, but only by assuming the
-law of the conditions; their level then depends on that law, which is what E1 and E2 violate. Optimality refers to
+law of the conditions; their level then depends on that law, which is what E1 and E2 violate. The same invariance
+has a converse: a process fault that moves $x_t$ along $\mathcal M$ is invisible to the residual test by part~(i), and
+can be detected only through the conditions, by an envelope or a law prior, with the level of that detector depending
+on the prior. Residual and process-scale statistics thus have separate jobs, instrument health and process state, and
+an alarm on the latter cannot be attributed to the instrument without the former. Optimality refers to
 pointwise detectors with guaranteed level: sequential tests on the residual (CUSUM) accumulate evidence and detect slow
 drift earlier, and detectors with extra information (logged conditions, references) are outside the class; because the
 healthy residuals are iid with known law, such tests can be calibrated exactly.
@@ -1581,6 +1598,9 @@ variables seen by a single transmitter (Level~0 by feedback); the closed-loop si
 non-asymptotic bound of Proposition~\ref{prop:finite} is valid but conservative. The minimax result (Theorem~\ref{thm:minimax}) is proved for Gaussian reference laws only.
 
 \begin{thebibliography}{99}
+\bibitem{tancev2021} G.~Tancev, Relevance of drift components and unit-to-unit variability in the predictive
+  maintenance of low-cost electrochemical sensor systems in air quality monitoring, \emph{Sensors} \textbf{21}(9),
+  3298 (2021).
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
   improve sensor performance for lower-cost air quality monitoring, \emph{Atmos.\ Meas.\ Tech.}
   \textbf{11}, 291--313 (2018).
