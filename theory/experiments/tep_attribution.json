@@ -127,7 +127,11 @@
    "rate_post_res": 0.6433256616800921,
    "rate_post_s": 0.022612197928653623,
    "rate_last12_res": 0.6527196652719666,
-   "rate_last12_s": 0.02384937238493724
+   "rate_last12_s": 0.02384937238493724,
+   "s_alarms": 393,
+   "unexplained": 0.9872773536895675,
+   "top_sensor": 10,
+   "top_sensor_share": 0.5699745547073791
   },
   "sensor1": {
    "shutdowns": 0,
@@ -612,6 +616,261 @@
    "rate_post_s": 0.9559263521288838,
    "rate_last12_res": 1.0,
    "rate_last12_s": 1.0
+  },
+  "unmodelled_idv14": {
+   "shutdowns": 0,
+   "t50_res": 0.5499999999999998,
+   "t50_s": 0.6000000000000005,
+   "level_pre_res": 0.07357142857142857,
+   "level_pre_s": 0.0,
+   "rate_post_res": 0.8965477560414269,
+   "rate_post_s": 0.46219792865362486,
+   "rate_last12_res": 0.897071129707113,
+   "rate_last12_s": 0.449581589958159,
+   "s_alarms": 8033,
+   "unexplained": 0.42026640109548113,
+   "top_sensor": 21,
+   "top_sensor_share": 0.5758745176148388
+  },
+  "unmodelled_idv15": {
+   "shutdowns": 0,
+   "t50_res": null,
+   "t50_s": null,
+   "level_pre_res": 0.07357142857142857,
+   "level_pre_s": 0.0,
+   "rate_post_res": 0.07077100115074798,
+   "rate_post_s": 0.0,
+   "rate_last12_res": 0.08263598326359832,
+   "rate_last12_s": 0.0,
+   "s_alarms": 0,
+   "unexplained": null,
+   "top_sensor": null,
+   "top_sensor_share": null
+  }
+ },
+ "isolation": {
+  "cutoff": 0.8306729142622088,
+  "cases": {
+   "sensor1": {
+    "alarms": 7089,
+    "correct": 0.988009592326139,
+    "unexplained": 0.0437297221046692
+   },
+   "sensor1+eq": {
+    "alarms": 7325,
+    "correct": 0.9725597269624573,
+    "unexplained": 0.1287372013651877
+   },
+   "sensor2": {
+    "alarms": 31,
+    "correct": 0.5483870967741935,
+    "unexplained": 0.9354838709677419
+   },
+   "sensor2+eq": {
+    "alarms": 504,
+    "correct": 0.2638888888888889,
+    "unexplained": 0.9642857142857143
+   },
+   "sensor3": {
+    "alarms": 2240,
+    "correct": 0.9910714285714286,
+    "unexplained": 0.42142857142857143
+   },
+   "sensor3+eq": {
+    "alarms": 3048,
+    "correct": 0.8677821522309711,
+    "unexplained": 0.7680446194225722
+   },
+   "sensor4": {
+    "alarms": 7035,
+    "correct": 0.9813788201847903,
+    "unexplained": 0.04406538734896944
+   },
+   "sensor4+eq": {
+    "alarms": 7266,
+    "correct": 0.8981557941095514,
+    "unexplained": 0.1322598403523259
+   },
+   "sensor5": {
+    "alarms": 7613,
+    "correct": 1.0,
+    "unexplained": 0.02311835019046368
+   },
+   "sensor5+eq": {
+    "alarms": 7793,
+    "correct": 0.9924291030411908,
+    "unexplained": 0.08764275631977415
+   },
+   "sensor6": {
+    "alarms": 7573,
+    "correct": 1.0,
+    "unexplained": 0.022580219199788722
+   },
+   "sensor6+eq": {
+    "alarms": 7771,
+    "correct": 0.9912495174366234,
+    "unexplained": 0.09239480118388882
+   },
+   "sensor7": {
+    "alarms": 8625,
+    "correct": 1.0,
+    "unexplained": 0.0017391304347826088
+   },
+   "sensor7+eq": {
+    "alarms": 8627,
+    "correct": 1.0,
+    "unexplained": 0.004404775704184537
+   },
+   "sensor8": {
+    "alarms": 4408,
+    "correct": 1.0,
+    "unexplained": 0.1837568058076225
+   },
+   "sensor8+eq": {
+    "alarms": 5422,
+    "correct": 0.9710438952416083,
+    "unexplained": 0.4553670232386573
+   },
+   "sensor9": {
+    "alarms": 11,
+    "correct": 0.36363636363636365,
+    "unexplained": 1.0
+   },
+   "sensor9+eq": {
+    "alarms": 462,
+    "correct": 0.12337662337662338,
+    "unexplained": 0.974025974025974
+   },
+   "sensor10": {
+    "alarms": 6062,
+    "correct": 0.999670075882547,
+    "unexplained": 0.08066644671725504
+   },
+   "sensor10+eq": {
+    "alarms": 6062,
+    "correct": 0.9864731111844276,
+    "unexplained": 0.19877928076542395
+   },
+   "sensor11": {
+    "alarms": 8044,
+    "correct": 1.0,
+    "unexplained": 0.018150174042764793
+   },
+   "sensor11+eq": {
+    "alarms": 8100,
+    "correct": 0.9965432098765432,
+    "unexplained": 0.05740740740740741
+   },
+   "sensor12": {
+    "alarms": 6006,
+    "correct": 0.999000999000999,
+    "unexplained": 0.08191808191808192
+   },
+   "sensor12+eq": {
+    "alarms": 6515,
+    "correct": 0.9748273215656178,
+    "unexplained": 0.2615502686108979
+   },
+   "sensor13": {
+    "alarms": 8624,
+    "correct": 1.0,
+    "unexplained": 0.0022031539888682744
+   },
+   "sensor13+eq": {
+    "alarms": 8625,
+    "correct": 1.0,
+    "unexplained": 0.004521739130434782
+   },
+   "sensor14": {
+    "alarms": 6347,
+    "correct": 0.9996848904994485,
+    "unexplained": 0.06869387112021427
+   },
+   "sensor14+eq": {
+    "alarms": 6744,
+    "correct": 0.984282325029656,
+    "unexplained": 0.20833333333333334
+   },
+   "sensor15": {
+    "alarms": 3103,
+    "correct": 0.9784079922655494,
+    "unexplained": 0.323880116016758
+   },
+   "sensor15+eq": {
+    "alarms": 3548,
+    "correct": 0.8213077790304397,
+    "unexplained": 0.6440248027057497
+   },
+   "sensor16": {
+    "alarms": 8616,
+    "correct": 1.0,
+    "unexplained": 0.0032497678737233053
+   },
+   "sensor16+eq": {
+    "alarms": 8617,
+    "correct": 0.998955552976674,
+    "unexplained": 0.006034582801439016
+   },
+   "sensor17": {
+    "alarms": 2660,
+    "correct": 0.9815789473684211,
+    "unexplained": 0.36917293233082704
+   },
+   "sensor17+eq": {
+    "alarms": 3381,
+    "correct": 0.8036083998816919,
+    "unexplained": 0.7444543034605147
+   },
+   "sensor18": {
+    "alarms": 7750,
+    "correct": 1.0,
+    "unexplained": 0.022064516129032256
+   },
+   "sensor18+eq": {
+    "alarms": 7877,
+    "correct": 0.9927637425415767,
+    "unexplained": 0.07299733401041006
+   },
+   "sensor19": {
+    "alarms": 1,
+    "correct": 0.0,
+    "unexplained": 1.0
+   },
+   "sensor19+eq": {
+    "alarms": 237,
+    "correct": 0.004219409282700422,
+    "unexplained": 0.9746835443037974
+   },
+   "sensor20": {
+    "alarms": 8230,
+    "correct": 1.0,
+    "unexplained": 0.012150668286755772
+   },
+   "sensor20+eq": {
+    "alarms": 8243,
+    "correct": 0.9980589591168264,
+    "unexplained": 0.04124711876743904
+   },
+   "sensor21": {
+    "alarms": 6916,
+    "correct": 0.9989878542510121,
+    "unexplained": 0.046414112203585885
+   },
+   "sensor21+eq": {
+    "alarms": 7212,
+    "correct": 0.983222407099279,
+    "unexplained": 0.12922906267332224
+   },
+   "sensor22": {
+    "alarms": 8233,
+    "correct": 1.0,
+    "unexplained": 0.012996477590185837
+   },
+   "sensor22+eq": {
+    "alarms": 8306,
+    "correct": 0.9986756561521791,
+    "unexplained": 0.027570431013725017
+   }
   }
  }
 }

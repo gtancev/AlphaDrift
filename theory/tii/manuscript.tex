@@ -35,21 +35,20 @@
 \maketitle
 
 \begin{abstract}
-Unsupervised anomaly detectors monitor industrial equipment through its sensors. They must detect degradation of the
-equipment or the sensors, which changes how signals respond to operating conditions through gain and offset drift,
-but not changes in the conditions themselves. We develop an algorithm-independent theory of when detection is
-possible, reliable and attributable, treating a pointwise detector as an acceptance region in signal space and the
-conditions as a latent process within an operating envelope. Degradation falls into three levels: no method can
-detect it, because an admissible change of conditions reproduces the data; no symmetric convex region can; or it is
-detected at a time equal to the region's reach divided by the drift speed. Consequences: uniform gain loss per latent variable is undetectable for any number of sensors; early gain loss
-lowers alarm rates; redundancy makes drift
-visible on the noise scale, an advantage lost when regions are thick off the calibration manifold or residuals are
-scaled by signal variance. Conversely, the residual test holds its false-alarm rate whatever the conditions do,
-detects drift within a time certified from calibration data, and is near-optimal among detectors with that
-guarantee. Whether an alarm points to the sensors, the
-equipment or the conditions depends on how the redundancy splits between them. Simulations and three case studies
-(electrochemical sensors, the Tennessee Eastman process, wind turbines) confirm the predictions: certified and
-observed times agree; residual detectors respond more strongly to drift than one-class SVM and local outlier factor.
+Unsupervised anomaly detectors monitor industrial equipment through its sensors. An alarm should mean that the
+equipment or a sensor degraded, not that the operating conditions changed, and an engineer then needs to know which of
+the three it was. We develop an algorithm-independent theory of when detection is possible, reliable and attributable,
+treating a pointwise detector as an acceptance region in signal space and the conditions as a latent process within an
+operating envelope. Degradation falls into three levels: no method can detect it, because an admissible change of
+conditions reproduces the data; no symmetric convex region can; or it is detected at a time equal to the region's reach
+divided by the drift speed. Uniform gain loss per latent variable is therefore undetectable for any number of sensors,
+and redundancy makes other drift visible on the noise scale. The residual test holds its false-alarm rate whatever the
+conditions do and detects drift within a time certified from calibration data, close to the best any detector with
+that guarantee can achieve. Detecting degradation is not identifying its source: whether an alarm points to the
+sensors, the equipment or the conditions depends on how the redundancy splits into relations that only sensor faults
+can break and directions in which the equipment can move. Simulations and three case studies (electrochemical sensors,
+the Tennessee Eastman process in open and closed loop, wind turbines) confirm the predictions and show where the
+assumptions fail.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -110,7 +109,8 @@ operating conditions and $A$ relate.
   \item An attribution result (Proposition~\ref{prop:attrib}): splitting the redundancy into sensor redundancy $r_s$
         and equipment visibility $r_q$ decides whether an alarm can be attributed to the sensors, the equipment or
         the operating conditions, with a test for sensor faults whose level holds under any condition change and any
-        equipment degradation, confirmed in a closed-loop plant with drifting reaction kinetics.
+        modelled equipment degradation, and a signature check for degradation the model does not contain; tested in a
+        closed-loop plant with drifting reaction kinetics and with faults absent from the reference data.
   \item Validation by simulation, on two real data sets (a co-located network of electrochemical gas sensors and wind
         turbines) and on the Tennessee Eastman benchmark in open and closed loop, including certified against observed
         detection times, and design rules for monitoring under drift (Section~\ref{sec:rules}).
@@ -536,6 +536,10 @@ the first-order law itself matches the simulated 95\% quantiles of $\lambda_{\rm
 a local linearisation removes the leak: with $\hat x$ the
 nonlinear least-squares fit of $y$ on $h$ and $J$ the Jacobian of $h$ at $\hat x$, the residual $y-h(\hat x)$ lies,
 to first order in $\sigma$, in $\range(J)^\perp$ and the theorem holds with $\Pperp(\hat x)=I-JJ^+$ and $r=m-n$.
+This guarantee is local: it holds where the linearisation is accurate, at operating points covered by calibration, and
+fails under extrapolation (Section~\ref{sec:more}). Theorem~\ref{thm:level0nl}, by contrast, is global and needs no
+linearisation: the nonlinear theory says what no method can detect; what is reliably detected, and how fast, rests on
+the linear or locally linear form.
 
 \emph{Hypotheses and practice:} The guarantees need (a) stationary noise independent of the conditions (A3), (b) a
 residual subspace free of process directions (A6) and (c) a linear or locally linearised response (A1). Heavy tails need a held-out
@@ -609,6 +613,19 @@ sees a drifting transmitter moves the true quantity, so sensor drift turns into 
 Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system acquired a degree of freedom the model
 lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
 told apart from one only by its signature.
+
+\emph{Where $\mathcal E$ comes from:} The proposition needs the space $\mathcal E$, not the failure mechanisms. It can
+be set in three ways. (a) From physics: the health-invariant relations (balances, duplicate sensors, kinematic
+constraints) define $\mathcal E$ as everything they allow, so failure modes need not be listed. (b) From data:
+reference periods that span health states, such as records before and after maintenance or run-to-failure histories,
+give $\mathcal E$ as the residual directions they excite beyond the conditions (Section~\ref{sec:more}). (c) By
+updating: a mechanism confirmed by maintenance adds its direction to $\Xi$ and lowers $r_s$ by one. Errors are not
+symmetric. Too large an $\mathcal E$ only costs sensor redundancy. Too small an $\mathcal E$ breaks the level of $A_s$:
+degradation outside $\mathcal E$ has a component in $\mathcal V_q^\perp$ and raises sensor alarms. Part~(iv) then helps
+in part: a single sensor offset leaves the residual $P_s(y_t-z_0)$ along $P_se_j$, so a residual aligned with no
+$P_se_j$ is neither a sensor fault nor modelled equipment, and says that the model lacks a direction. Unmodelled
+degradation that acts along $P_se_j$, typically at the location of sensor $j$, cannot be told from a fault of that
+sensor by any test on the signals; a reference check of the sensor settles it.
 
 \begin{table}[t]\centering\footnotesize
 \caption{What an Alarm Can Mean: Statistic, Causes It Responds To, and Requirement}\label{tab:attrib}
@@ -783,9 +800,15 @@ threshold lies in the tail of 350 held-out residuals.
 
 \emph{E. Real drift against the reference:} Regressed on the reference monitors, temperature, humidity and
 offset and gain trends, 17 of 18 sensors drift ($|t|>3$); NO$_2$ and OX sensors lose 5--15\% gain per month, largely in
-common, hence invisible to the network (Corollary~\ref{cor:baseline}). Theorem~\ref{thm:reliable}(ii) with the measured
-drift predicts a mean daily alarm rate of 0.063 and 0.024 is observed, both at the held-out level of 0.052: the
-ageing is real, large and not detected, as Level~0 requires.
+common, hence invisible to the network (Corollary~\ref{cor:baseline}). The prediction adds the measured
+displacement to the held-out residuals and counts threshold crossings, i.e., Theorem~\ref{thm:reliable}(ii) with the
+empirical noise law. It is a mean daily alarm rate of 0.063, of which 0.054 is the rate at zero displacement and 0.009 the drift:
+the off-manifold part of the ageing reaches a whitened norm of 4.8 after 66 days, against a threshold radius of 9.1
+(the heavy-tailed residuals put the threshold at 3.3 times the $\chi^2$ quantile). The observed rate, 0.024, lies below
+the held-out level of 0.052, as the realised levels of all detectors in Table~\ref{tab:caseB} do: held-out thresholds transfer
+unevenly to later data, and predicted and observed daily rates are uncorrelated ($-0.12$). The comparison therefore
+confirms that the ageing goes undetected, as Level~0 requires, but not the rate itself, which is dominated by the
+realised level.
 
 %======================================================================
 \section{Process Plant and Wind Turbines}\label{sec:more}
@@ -862,7 +885,7 @@ R7 & windows to process memory; matched realised levels & \eqref{eq:floor} & A4 
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
 R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
-R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP with kinetics drift\\
+R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP: kinetics drift, unmodelled valve faults\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -875,7 +898,9 @@ variables other sensors also see (the pressure loop moves the displacement onto 
 controlled variables seen only by their own transmitter (three levels, reactor temperature) are never detected: no
 measurement shifts by more than 0.8 standard deviations. Limits on the drifting signal are blind for six of 13
 controlled transmitters inside the loop. The level varies between runs (mean 0.09): slow feed-composition excursions
-leave the calibrated envelope.
+leave the calibrated envelope. These are simulations of one plant under one decentralised control structure;
+model-predictive or cascaded control may move the displacement differently, and the Level~0 argument, not the
+numbers, is what transfers.
 
 \emph{Attribution:} To test Proposition~\ref{prop:attrib} we used the same closed loop with equipment degradation, the slow drift of the
 reaction kinetics (IDV13), switched on 4~h into each run. The condition space is fitted on normal runs ($k=9$, $r=13$);
@@ -887,7 +912,18 @@ loop, 20 runs each) is attributed to the sensor in observed over certified time 
 within 44~h, and in 0.75--1.12 while the kinetics drift at the same time; the other three are not attributed.
 Attribution costs time: certified times are about twice those of detection. The equipment response is curved, so the
 linear $\mathcal V_q$ leaks: the sensor threshold, set on held-out normal and kinetics runs, is 2.3 times the $\chi^2$
-quantile, which keeps the test valid but conservative (no false alarms on normal runs).
+quantile, which keeps the test valid but conservative (no false alarms on normal runs). The construction used no
+physics, only normal runs and runs labelled as degrading, i.e., route~(b) of Section~\ref{sec:attribution}. For
+isolation we compared each sensor alarm with the single-sensor signatures and set a cutoff on their alignment
+($\cos^2=0.83$) from sensor faults in other runs. For the 19 attributed sensors, alarms point to the drifting sensor in
+at least 98\% of cases (median 100\%), and in at least 80\% (median 99\%) during the kinetics drift; 99\% of the few
+sensor alarms that kinetics drift alone causes have no single-sensor signature. Two equipment faults absent from the
+reference data test the limits. A sticking reactor cooling-water valve (IDV14) raises the residual test to 90\% and
+the sensor test to 46\%: it lies outside $\mathcal E$. Of its sensor alarms, 42\% have no single-sensor signature and
+are flagged as unexplained; 58\% point to sensor 21, the cooling-water outlet temperature, which the valve moves
+directly, and would be blamed on that sensor without a reference check. A sticking condenser valve (IDV15) is
+absorbed by its loop and detected by neither test. Attribution is thus as good as $\mathcal E$: inside it, alarms are
+attributed and isolated; outside it, part of the error is flagged and the rest resembles the sensor nearest the fault.
 
 %======================================================================
 \section{Design Rules}\label{sec:rules}
@@ -900,8 +936,8 @@ as safe as its assumptions; where an experiment found an assumption violated, th
   \item[R1] \emph{Do not expect a unit to reveal its own gain loss.} Budget redundant sensors, physical relations
         among the signals or periodic reference checks (Corollary~\ref{cor:separable}; case B).
   \item[R2] \emph{Monitor the residual space.} Drift that leaves the manifold is measured against sensor noise and is
-        immune to operating changes, as far as the response is linear; only residual tests hold their level whatever
-        the process does (Corollary~\ref{cor:split}, Theorem~\ref{thm:reliable}; cases A, B).
+        immune to operating changes, as far as the response is linear; residual tests hold their level whatever
+        the process does, process-scale statistics do not (Corollary~\ref{cor:split}, Theorem~\ref{thm:reliable}; cases A, B).
   \item[R3] \emph{Match the statistic to the sparsity of drift}: per-sensor or directional statistics for single-sensor
         faults, global ones for fleet-wide ageing~\eqref{eq:lamstar}; Table~\ref{tab:caseB}.
   \item[R4] \emph{Do not apply flexible density estimators to raw redundant signals for drift detection}: their regions
@@ -932,6 +968,21 @@ as safe as its assumptions; where an experiment found an assumption violated, th
         equipment needs $r_q>0$ and $r_s>0$; changes of the conditions are seen only through priors. A single-signal
         detector cannot tell any of them apart (Proposition~\ref{prop:attrib}).
 \end{enumerate}
+\emph{Deployment checklist:} The guarantees hold only while their assumptions do, and each assumption can be checked.
+\begin{enumerate}
+  \item[C1] \emph{Noise stability (A3):} residual covariance on successive time-ordered windows of healthy data; whiten
+        with it and refit when it changes.
+  \item[C2] \emph{Coverage (A6):} calibration data reach the envelope faces and the seasons and loads expected in
+        operation; shifts beyond about $\sqrt{N/r}$ calibration standard deviations are extrapolation
+        (Proposition~\ref{prop:estimated}).
+  \item[C3] \emph{Threshold:} set on held-out, time-ordered healthy data; $N_h\ge1000$ keeps the level below 0.062
+        with probability 95\% (Proposition~\ref{prop:finite}).
+  \item[C4] \emph{Subspace:} the leakage of the estimated $\widehat\Pperp$ under the expected operating shifts,
+        from~\eqref{eq:leak} or by refitting on resampled calibration data.
+  \item[C5] \emph{After deployment:} the realised alarm rate against the Beta interval of
+        Proposition~\ref{prop:finite}; an excess whose residuals align with no sensor signature points to a violated
+        assumption (new regime, season, unmodelled equipment) rather than to sensor drift.
+\end{enumerate}
 
 %======================================================================
 \section{Conclusion}
@@ -946,9 +997,10 @@ Contraction is invisible to every symmetric convex region, and early gain loss l
 only through the shape of their acceptance region: thin regions, such as residual tests, measure off-manifold drift
 against sensor noise, whereas flexible density estimators, autoscaled residuals and bounded scores lose this advantage.
 
-How reliably: residual tests are the only pointwise detectors whose false-alarm rate does not depend on the
-conditions, and they detect every drift with an off-manifold component within a time certified per sensor before
-deployment. On the process plant and the turbines, certified and observed times agreed within about 10\%, in open and
+How reliably: the residual test holds a false-alarm rate that does not depend on the law of the conditions, and
+detects every drift with an off-manifold component within a time certified per sensor before deployment, within a
+dimension-dependent factor of the best time any detector with that guarantee can achieve. This guarantee is linear or
+local; the nonlinear theory is global only for what cannot be detected. On the process plant and the turbines, certified and observed times agreed within about 10\%, in open and
 closed loop, except for controlled variables seen by a single transmitter, where feedback makes the drift Level~0. The
 guarantee rests on stationary residual noise, which an unseen season broke on the turbines, so the level must be
 checked on time-ordered data. Real ageing of the gas sensors was large but common to the devices, and went undetected
@@ -959,6 +1011,9 @@ faults can break and directions in which the equipment can move. With one signal
 health-invariant relations an alarm says ``equipment or sensor'' but not which; changes of the conditions are seen
 only through priors. In the closed-loop plant, a sensor test built on these relations ignored a kinetics drift
 that the residual test caught, and attributed sensor drift within its certified time, even during the kinetics drift.
+Attribution is only as good as the modelled equipment space: an unmodelled valve fault raised sensor alarms, part
+of which the signature check flagged and part of which resembled the nearest sensor. These results are from
+simulation; industrial validation of attribution remains open.
 
 The design rules follow from these results and inherit their assumptions (Table~\ref{tab:trace}). Explicit results
 assume a linear map and Gaussian noise; the initial dip does not need Gaussian conditions. Open are
@@ -967,7 +1022,7 @@ operating-point-dependent noise and a tight finite-sample bound for operating sh
 \section*{Acknowledgment}
 The author used Claude (Anthropic) to draft and edit the text, to develop and check the proofs
 (Sections~\ref{sec:level0}--\ref{sec:attribution}, Appendix), and to write the code and figures
-(Sections~\ref{sec:validation}--\ref{sec:more}); the author directed and reviewed all work and takes full responsibility.
+(Sections~\ref{sec:validation}--\ref{sec:more}); the author directed and reviewed all work and takes full responsibility. Every number in Sections~\ref{sec:validation}--\ref{sec:more} is regenerated by one script in the accompanying repository, and the synthetic predictions P1--P10 check the theorems numerically.
 
 \appendix[Proofs]
 \begin{proof}[Proof of Theorem~\ref{thm:level0nl}]
