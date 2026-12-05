@@ -19,6 +19,12 @@ Protocol
       sensor j + eq.  both at once
   * Prediction: A_s keeps its level under equipment degradation; A_res does not. For sensor drift, the attribution time
     of A_s is sqrt(lambda*(c_s, r_s)) / (V kappa_s,j), the certificate with the sensor redundancy r_s.
+  * Isolation (Proposition, part iv): at every alarm of A_s, the whitened sensor residual w is compared with the
+    signatures s_j = W^T e_j of single-sensor offsets; the alarm points to argmax_j cos^2(w, s_j). An alarm whose best
+    alignment is below a cutoff (5 % quantile over sensor-fault alarms of the first half of the seeds) has no
+    single-sensor signature and is reported as "unexplained": neither modelled equipment nor one sensor.
+  * Unmodelled equipment degradation: IDV14 and IDV15 (sticking reactor / condenser cooling-water valves), switched on
+    at the onset; neither is represented in the reference data that define V_q.
 Writes tep_attribution.json; runs are cached in tep_closed/cache/.
 """
 import json
@@ -58,7 +64,7 @@ def run(args):
 
 def batch(jobs, name):
     f = CACHE / f"attr_{name}.npz"
-    if f.exists():
+    if f.exists() or jobs is None:
         z = np.load(f)
         return z["Y"], z["err"]
     with Pool(int(os.environ.get("NPROC", os.cpu_count()))) as p:
@@ -74,7 +80,7 @@ def whitened(Zfit, P, r):
     """Statistic ||W^T z||^2 on range(P), whitened with the covariance of the projected fitting data."""
     e, U = np.linalg.eigh(np.cov((Zfit @ P).T))
     W = U[:, -r:] / np.sqrt(e[-r:])
-    return (lambda Z: ((Z @ W) ** 2).sum(1)), np.linalg.norm(W, axis=1)
+    return (lambda Z: ((Z @ W) ** 2).sum(1)), np.linalg.norm(W, axis=1), W
 
 
 def main():
@@ -106,7 +112,8 @@ def main():
     Q, _ = np.linalg.qr(np.hstack([Vx, Ub[:, :ke]]))
     Ps = np.eye(NV) - Q @ Q.T
     rs = NV - Q.shape[1]
-    T_s, kappa_s = whitened(std(Afit), Ps, rs)
+    T_s, kappa_s, Ws = whitened(std(Afit), Ps, rs)
+    Sig = Ws / np.linalg.norm(Ws, axis=1, keepdims=True)          # row j: unit signature of an offset on sensor j
     c_s = float(np.quantile(T_s(std(np.concatenate([Ahold, Bhold]))), 1 - NU))
     cert_res = np.sqrt(lam_star(c_res, r)) / (V * kappa)
     cert_s = np.sqrt(lam_star(c_s, rs)) / (V * kappa_s)
@@ -144,13 +151,57 @@ def main():
         print(f"{key:14s} res t50 {cs['t50_res']}  s t50 {cs['t50_s']}  post rate res {cs['rate_post_res']:.3f} "
               f"s {cs['rate_post_s']:.3f}  shutdowns {cs['shutdowns']}", flush=True)
 
+    def align(Ys):
+        """For each sample: best single-sensor alignment cos^2 and the sensor it points to (NaN after a shutdown)."""
+        ok = ~np.isnan(Ys[:, :, 0])
+        cos2, arg = np.full(ok.shape, np.nan), np.full(ok.shape, -1)
+        w = std(Ys[ok]) @ Ws
+        c = (w @ Sig.T) ** 2 / (w ** 2).sum(1, keepdims=True)
+        cos2[ok], arg[ok] = c.max(1), c.argmax(1) + 1
+        return cos2, arg
+
     eq = (ONSET, IDV8_13)
+    iso = {}
     record("normal", *batch([(s, HOURS + ONSET, None, IDV8, None) for s in seeds], "normal"))
     record("equipment", *batch([(s, HOURS + ONSET, None, IDV8, eq) for s in seeds], "equipment"))
     for j in range(1, NV + 1):
         fault = dict(j=j, v=V * sd[j - 1], onset=ONSET, inside=False)
         record(f"sensor{j}", *batch([(s, HOURS + ONSET, fault, IDV8, None) for s in seeds], f"s{j:02d}"))
         record(f"sensor{j}+eq", *batch([(s, HOURS + ONSET, fault, IDV8, eq) for s in seeds], f"s{j:02d}_eq"))
+        for key, name in ((f"sensor{j}", f"s{j:02d}"), (f"sensor{j}+eq", f"s{j:02d}_eq")):
+            Ys, _ = batch(None, name)
+            iso[key] = (Ys, j)
+
+    # isolation: cutoff from sensor-fault alarms of the first half of the seeds, evaluated on the second half
+    half = R // 2
+    def alarmed_align(Ys, rows):
+        As = alarms(Ys[rows], T_s, c_s).astype(bool) & post[None, :]
+        cos2, arg = align(Ys[rows])
+        return cos2[As & ~np.isnan(cos2)], arg[As & ~np.isnan(cos2)]
+    cut = float(np.quantile(np.concatenate([alarmed_align(Ys, slice(0, half))[0]
+                                            for k, (Ys, j) in iso.items() if "+" not in k]), 0.05))
+    res_iso = {}
+    for k, (Ys, j) in iso.items():
+        c2, a = alarmed_align(Ys, slice(half, R))
+        res_iso[k] = dict(alarms=int(len(c2)), correct=float(np.mean(a == j)) if len(c2) else None,
+                          unexplained=float(np.mean(c2 < cut)) if len(c2) else None)
+    out["isolation"] = dict(cutoff=cut, cases=res_iso)
+    print(f"isolation cutoff cos2 = {cut:.3f}", flush=True)
+
+    # unmodelled equipment degradation, and the modelled one for comparison
+    for idv in (13, 14, 15):
+        flags = IDV8.copy()
+        flags[idv - 1] = 1.0
+        key = "equipment" if idv == 13 else f"unmodelled_idv{idv}"
+        if idv != 13:
+            record(key, *batch([(s, HOURS + ONSET, None, IDV8, (ONSET, flags)) for s in seeds], f"idv{idv}"))
+        Ys, _ = batch(None, "equipment" if idv == 13 else f"idv{idv}")
+        c2, a = alarmed_align(Ys, slice(0, R))
+        out["cases"][key].update(s_alarms=int(len(c2)), unexplained=float(np.mean(c2 < cut)) if len(c2) else None,
+                                 top_sensor=int(np.bincount(a).argmax()) if len(c2) else None,
+                                 top_sensor_share=float(np.bincount(a).max() / len(a)) if len(c2) else None)
+        print(key, {q: out["cases"][key][q] for q in ("rate_post_res", "rate_post_s", "unexplained", "top_sensor",
+                                                       "top_sensor_share")}, flush=True)
     (HERE / "tep_attribution.json").write_text(json.dumps(out, indent=1))
 
 
