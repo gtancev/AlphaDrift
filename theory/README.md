@@ -15,8 +15,7 @@ within an operating envelope; instruments or assets degrade through gain (multip
 
 | Path | What |
 |---|---|
-| `tii/manuscript.tex`, `tii/manuscript.pdf` | IEEE Transactions on Industrial Informatics manuscript (12 pages) |
-| `tii/response_to_review.md` | point-by-point response to an external review |
+| `tii/manuscript.tex`, `tii/manuscript.pdf` | IEEE Transactions on Industrial Informatics manuscript |
 | `detectability.tex`, `detectability.pdf` | extended version (supplementary material) |
 | `experiments/` | all experiments; `run_all.sh` reproduces everything |
 | `checks/` | small Monte Carlo checks and the λ* table |
