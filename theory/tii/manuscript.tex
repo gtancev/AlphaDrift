@@ -427,6 +427,7 @@ Table~\ref{tab:synth} summarises detectability by degradation type.
 
 \begin{table}[t]\centering\footnotesize
 \caption{Detectability by Degradation Type (Envelope Prior $\Pclass_\X$)}\label{tab:synth}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright}p{3.0cm}>{\raggedright}p{1.95cm}>{\raggedright\arraybackslash}p{2.35cm}@{}}
 \toprule
 Degradation & $m=n$ & $m>n$\\\midrule
@@ -609,19 +610,18 @@ Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system a
 lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
 told apart from one only by its signature.
 
-\begin{table}[!t]
-\caption{What an alarm can mean}\label{tab:attrib}
-\centering\small
-\begin{tabular}{@{}>{\raggedright}p{0.29\columnwidth}>{\raggedright}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.28\columnwidth}@{}}
+\begin{table}[t]\centering\footnotesize
+\caption{What an Alarm Can Mean: Statistic, Causes It Responds To, and Requirement}\label{tab:attrib}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright}p{2.6cm}>{\raggedright}p{3.0cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
 \toprule
-Statistic & Fires on & Requires\\
-\midrule
+Statistic & Fires on & Requires\\\midrule
 process scale ($T^2$, density, envelope) & conditions, equipment or sensors & prior on the conditions\\
 residual $\Pperp$ & equipment or sensors & $r>0$\\
 sensor residual $P_s$ & sensors only & $r_s>0$\\
-$\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_s>0$\\
-\bottomrule
-\end{tabular}
+$\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_q>0$, $r_s>0$\\\bottomrule
+\end{tabular}\\[2pt]
+\raggedright\footnotesize $r$: redundancy; $r_s$: sensor redundancy; $r_q$: equipment visibility.
 \end{table}
 
 %======================================================================
@@ -654,6 +654,7 @@ Fig.~\ref{fig:synth} report the results.
 
 \begin{table}[t]\centering\footnotesize
 \caption{Synthetic Validation: Theory Versus Simulation}\label{tab:valid}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright}p{2.3cm}>{\raggedright}p{2.75cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
 \toprule
 Prediction & Theory & Simulation\\\midrule
@@ -725,14 +726,14 @@ Device: robust cov. & .021 & .00 / .00 / .00 & .05 & .89 / .06 / .00\\
 Device: isol.\ forest & .010 & .00 / .00 / .00 & .05 & .07 / .40 / .00\\
 Device: one-class SVM & .005 & .81 / .06 / .00 & .05 & .97 / .77 / .08\\
 Device: LOF & .013 & .94 / .27 / .00 & .05 & .97 / .59 / .02\\\midrule
-Network: robust cov. & .024 & 1.0 / .01 / .02 & .05 & 1.0 / .04 / .06\\
+Network: robust cov. & .024 & 1.00 / .01 / .02 & .05 & 1.00 / .04 / .06\\
 Network: isol.\ forest & .010 & .00 / .00 / .00 & .05 & .04 / .06 / .03\\
 Network: one-class SVM & .005 & .00 / .00 / .00 & .05 & .59 / .39 / .19\\
 Network: LOF & .012 & .00 / .00 / .00 & .05 & .70 / .27 / .08\\
-Network: autoencoder & .008 & .01 / .01 / .01 & .05 & 1.0 / .96 / .38\\
-Network: AE, weighted & .011 & .07 / .01 / .01 & .05 & 1.0 / .95 / .38\\
-Network: PCA-SPE & .019 & .82 / .47 / .11 & .05 & 1.0 / .98 / .48\\
-Network: max residual & .028 & 1.0 / .97 / .35 & .05 & 1.0 / 1.0 / .63\\\bottomrule
+Network: autoencoder & .008 & .01 / .01 / .01 & .05 & 1.00 / .96 / .38\\
+Network: AE, weighted & .011 & .07 / .01 / .01 & .05 & 1.00 / .95 / .38\\
+Network: PCA-SPE & .019 & .82 / .47 / .11 & .05 & 1.00 / .98 / .48\\
+Network: max residual & .028 & 1.00 / .97 / .35 & .05 & 1.00 / 1.00 / .63\\\bottomrule
 \end{tabular}\\[2pt]
 \raggedright\footnotesize ``Level'': realised mean alarm rate on undegraded test data (nominal $\nu=0.05$).
 \end{table}
@@ -845,13 +846,12 @@ on $N$ calibration samples keeps observed over certified time at 0.79--0.96 for 
 with the level spread of Proposition~\ref{prop:finite}.
 
 \begin{table*}[!t]
-\caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
-that tested it}\label{tab:trace}
-\centering\small
-\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\centering\footnotesize
+\caption{Traceability of the Design Rules: Rule $\leftarrow$ Results $\leftarrow$ Assumptions, and the Experiments That
+Tested Each Rule}\label{tab:trace}
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
 \toprule
-Rule & Statement (short) & Results & Assumptions & Tested in\\
-\midrule
+Rule & Statement (short) & Results & Assumptions & Tested in\\\midrule
 R1 & no self-detection of gain loss & Thm.~\ref{thm:level0nl}, Cor.~\ref{cor:separable} & A1, A2, A3; A4 ($\Pclass_\X$, box $\ni0$) & case B\\
 R2 & monitor the residual space & Cor.~\ref{cor:split}, Thm.~\ref{thm:reliable}(i)--(ii) & A1 (linear), A2, A3 & P5, P9, cases A, B, TEP\\
 R3 & match statistic to drift sparsity & Thm.~\ref{thm:reliable}(iii), \eqref{eq:lamstar}, half-space optimality & A1 (linear), A3, A5 & Table~\ref{tab:caseB}\\

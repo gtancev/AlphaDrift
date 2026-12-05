@@ -808,6 +808,7 @@ Table~\ref{tab:lamstar} gives exact values. Numerically the $O(1)$ term settles 
 and $0.8$ for $m$ between 3 and 200.
 
 \begin{table}[!htbp]\centering
+\caption{Noncentrality $\lambda^\ast(m,\nu,\alpha)$ at which the residual test alarms with probability $\alpha=0.5$ at level $\nu=0.05$, by dimension $m$.}\label{tab:lamstar}
 \begin{tabular}{rccc}\toprule
 $m$ & $\lambda^\ast$ & $\sqrt{\lambda^\ast}$ (one sensor drifts) & $\lambda^\ast/m$ (all drift)\\\midrule
 1 & 3.84 & 1.96 & 3.84\\
@@ -815,7 +816,6 @@ $m$ & $\lambda^\ast$ & $\sqrt{\lambda^\ast}$ (one sensor drifts) & $\lambda^\ast
 10 & 9.19 & 3.03 & 0.92\\
 50 & 18.31 & 4.28 & 0.37\\\bottomrule
 \end{tabular}
-\caption{Exact values for $\nu=0.05$, $\alpha=0.5$.}\label{tab:lamstar}
 \end{table}
 
 A single failing sensor in a large plant is diluted by extra dimensions; fleet-wide ageing accumulates.
@@ -980,6 +980,7 @@ not the size of the effect.
 \caption{Finite-sample calibration (Proposition~\ref{prop:finite}); 95\% quantiles over 500 calibrations. $\lambda$:
 whitened leak noncentrality; first order: Proposition~\ref{prop:estimated}; bound: \eqref{eq:dk} with the
 high-probability $f$.}\label{tab:finite}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}rcc|ccc|ccc@{}}
 \toprule
  & \multicolumn{2}{c|}{stationary level} & \multicolumn{3}{c|}{$\lambda$, weakest direction} & \multicolumn{3}{c}{$\lambda$, all directions}\\
@@ -1021,6 +1022,7 @@ faults follow part (ii) conditional on the operating point. Operating-point-depe
 and local whitening repairs it.
 \begin{table}[!htbp]\centering\footnotesize
 \caption{Robustness of the residual test beyond the hypotheses of Theorem~\ref{thm:reliable} (synthetic).}\label{tab:robsyn}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lll@{}}\toprule
 Case & Quantity & Simulation (theory)\\\midrule
 iid Gaussian (reference) & level; $t^\ast_{0.5}$ & $0.049$ ($0.05$); $6.0$ ($6.06$)\\
@@ -1097,19 +1099,18 @@ Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system a
 lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
 told apart from one only by its signature.
 
-\begin{table}[!htbp]
-\caption{What an alarm can mean}\label{tab:attrib}
-\centering\small
+\begin{table}[!htbp]\centering\small
+\caption{What an alarm can mean: the statistic, the causes it responds to, and what it requires.}\label{tab:attrib}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}>{\raggedright}p{0.29\textwidth}>{\raggedright}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
 \toprule
-Statistic & Fires on & Requires\\
-\midrule
+Statistic & Fires on & Requires\\\midrule
 process scale ($T^2$, density, envelope) & conditions, equipment or sensors & prior on the conditions\\
 residual $\Pperp$ & equipment or sensors & $r>0$\\
 sensor residual $P_s$ & sensors only & $r_s>0$\\
-$\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_s>0$\\
-\bottomrule
-\end{tabular}
+$\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_q>0$, $r_s>0$\\\bottomrule
+\end{tabular}\\[2pt]
+\raggedright\footnotesize $r$: redundancy; $r_s$: sensor redundancy; $r_q$: equipment visibility.
 \end{table}
 
 \paragraph{Nonlinear form.} With $q=f_\psi(x)$ and $y=g_\phi(q)+\varepsilon$, let $\mathcal K:=\bigcup_\psi f_\psi(\X)$ be the
@@ -1125,6 +1126,9 @@ can be either. Locally, $\mathcal V_x$ and $\mathcal V_q$ are the tangent spaces
 Table~\ref{tab:domains} lists instances of the framework.
 
 \begin{table}[!htbp]\centering\small
+\caption{Instances of the framework. In each, redundancy, envelope faces and the stationarity of the
+operating conditions decide detectability (Remark~\ref{rem:break}).}\label{tab:domains}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{>{\raggedright}p{2.6cm}>{\raggedright}p{3.4cm}>{\raggedright}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}}
 \toprule
 Setting & Latent conditions $x$ & Signals $y$, map $h$ & Degradation (gain / offset)\\\midrule
@@ -1135,8 +1139,6 @@ Energy and buildings & weather, occupancy, load & meter and HVAC readings & mete
 Optical spectroscopy & concentrations, path length & absorbances at $m$ wavelengths; Beer--Lambert, $S$ = pure spectra & detector responsivity, window fouling / lamp decay, dark signal, wavelength shift\\
 Machine vision & product variation, pose, illumination & pixels or learned features; nonlinear & lens soiling, illumination decay / dark signal, defocus\\\bottomrule
 \end{tabular}
-\caption{Instances of the framework. In each, redundancy, envelope faces and the stationarity of the
-operating conditions decide detectability (Remark~\ref{rem:break}).}\label{tab:domains}
 \end{table}
 
 Where the map is nonlinear (machinery, many process units), Theorem~\ref{thm:level0nl} applies directly:
@@ -1179,6 +1181,9 @@ supplement between calibrations, and its own level must be checked on time-order
 Table~\ref{tab:synthesis} collects the detectability of each degradation type.
 
 \begin{table}[!htbp]\centering\small
+\caption{Detectability by degradation type. ``Level 1/2'' entries for $m=n$ assume stationary operating
+conditions ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}\label{tab:synthesis}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{>{\raggedright}p{3.6cm}>{\raggedright}p{2.7cm}>{\raggedright}p{2.7cm}>{\raggedright\arraybackslash}p{4.4cm}}
 \toprule
 Degradation & $m=n$, $\Pclass_\X$ & $m>n$, $\Pclass_\X$ & Comment\\\midrule
@@ -1192,8 +1197,6 @@ Onset of gain loss & Level 1 (FAR dips) & Level 1 on-manifold part & Thm.~\ref{t
 Gain--offset cancellation & Level 1 & Level 1 on-manifold part & Prop.~\ref{prop:cancel}, Thm.~\ref{thm:anderson}\\
 \bottomrule
 \end{tabular}
-\caption{Detectability by degradation type. ``Level 1/2'' entries for $m=n$ assume stationary operating
-conditions ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}\label{tab:synthesis}
 \end{table}
 
 \begin{itemize}
@@ -1322,17 +1325,18 @@ the directional, sparse-drift statistic suggested by Proposition~\ref{prop:dim} 
 Theorem~\ref{thm:minimax}.
 
 \begin{table}[!htbp]\centering\small
+\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
+$^\dagger$A slow seasonal component (lag-7d autocorrelation 0.42) is missed by the crude
+$\tau_{\mathrm{int}}$ estimate. A median of 8 (max.\ 14) devices report CO simultaneously; whether they
+were co-located (Section~\ref{sec:case}).}
+\label{tab:zimm}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{lcccc>{\raggedright\arraybackslash}p{4.2cm}}\toprule
 Gas & mean/sd & 1\% q.\ [ppb] & $\tau_{\mathrm{int}}$ [h] & lag-7d $\rho$ & dead sensor flagged?\\\midrule
 CO & 1.11 & 97.5 & 17.5 & 0.15 & not by ellipsoid; possibly by density region\\
 NO$_2$ & 1.45 & 1.4 & 24.5 & 0.15 & no region (clean air is feasible)\\
 O$_3$ & 1.92 & 0.6 & 7.2$^\dagger$ & 0.42 & no region\\\bottomrule
 \end{tabular}
-\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
-$^\dagger$A slow seasonal component (lag-7d autocorrelation 0.42) is missed by the crude
-$\tau_{\mathrm{int}}$ estimate. A median of 8 (max.\ 14) devices report CO simultaneously; whether they
-were co-located (Section~\ref{sec:case}).}
-\label{tab:zimm}
 \end{table}
 
 \begin{figure}[!htbp]\centering
@@ -1358,6 +1362,10 @@ clean-air signal (estimated by regressing each channel on the reference concentr
 day with an alarm rate $\ge0.25=5\nu$ on which the undegraded baseline stays below that level.
 
 \begin{table}[!htbp]\centering\small
+\caption{Injected degradation, each of the six devices as target: number of targets detected within 47 days
+and median alarm rate in week 6 after onset.}
+\label{tab:caseB}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{lcccccc}\toprule
  & \multicolumn{2}{c}{offset CO} & \multicolumn{2}{c}{offset NO$_2$} & \multicolumn{2}{c}{gain loss}\\
 Detector & det. & week 6 & det. & week 6 & det. & week 6\\\midrule
@@ -1374,9 +1382,6 @@ Network: autoencoder, weighted & 3/6 & 0.07 & 0/6 & 0.01 & 0/6 & 0.01\\
 Network: PCA-SPE & 6/6 & 0.82 & 6/6 & 0.47 & 6/6 & 0.11\\
 Network: max sensor residual & 6/6 & \textbf{1.00} & 6/6 & \textbf{0.97} & 5/6 & \textbf{0.35}\\\bottomrule
 \end{tabular}
-\caption{Injected degradation, each of the six devices as target: number of targets detected within 47 days
-and median alarm rate in week 6 after onset.}
-\label{tab:caseB}
 \end{table}
 
 Table~\ref{tab:caseB} uses thresholds set on held-out calibration data, as in deployment. Their realised levels on the
@@ -1421,7 +1426,8 @@ detect nearly all faults with 28 calibration days or at matched level and none i
 detector meets the criterion within 47 days, because the threshold lies in the heavy tail of about 350 held-out residuals. Table~\ref{tab:robust} lists the network detectors.
 
 \begin{table}[!htbp]\centering\small
-\caption{Robustness of Case Study B: Network Targets Detected (of 6) for Offset CO / Offset NO$_2$ / Gain Loss; Base: 21 Calibration Days, $\nu=0.05$, Criterion $5\nu$}\label{tab:robust}
+\caption{Robustness of case study B: network targets detected (of 6) for offset CO / offset NO$_2$ / gain loss. Base:
+21 calibration days, $\nu=0.05$, criterion $5\nu$.}\label{tab:robust}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}\toprule
 Setting & max res. & SPE & AE & SVM & LOF & IF\\\midrule
@@ -1435,7 +1441,9 @@ Criterion $10\nu$ & 6/6/4 & 6/6/3 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0\\
 Seeds 1, 2 & 6/6/5 & 6/6/6 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0\\
 Matched level & 6/6/6 & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/5 & 0/5/0\\
 Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
-\end{tabular}
+\end{tabular}\\[2pt]
+\raggedright\footnotesize max res.: maximum residual; SPE: PCA-SPE; AE: autoencoder; SVM: one-class SVM; LOF: local
+outlier factor; IF: isolation forest.
 \end{table}
 
 \paragraph{Real drift against the reference (\texttt{experiments/real\_ageing.py}).} The data include regulatory
@@ -1623,6 +1631,7 @@ detected but, as certified (77 and 87~h), not attributed within the horizon.
 \caption{Closed-loop Tennessee Eastman simulation: time to 50\% alarms (h) under an offset ramp of 0.2 calibration
 standard deviations per hour, outside or inside the control loops (20 runs each; --- not reached within 44~h). C:
 controlled; C$^\ast$: controlled and seen by no other sensor.}\label{tab:closed}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}rllrrrrr@{}}
 \toprule
  & & & & \multicolumn{2}{c}{residual test} & \multicolumn{2}{c}{own limit}\\
@@ -1666,7 +1675,7 @@ is only as safe as its assumptions; where an experiment found an assumption viol
 \centering\small
 \caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
 that tested it.}\label{tab:trace}
-\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
 \toprule
 Rule & Statement (short) & Results & Assumptions & Tested in\\
