@@ -594,7 +594,7 @@ Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,\Xi]$ for (iii), and with t
 Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
 \end{proof}
 
-The proposition answers the question by counting. With \emph{one sensor}, or $m\le n$, none of the three causes is
+The proposition answers the question by counting (Table~\ref{tab:attrib}). With \emph{one sensor}, or $m\le n$, none of the three causes is
 detectable without priors, and an alarm can be any of them: a single-signal detector watches the distribution of its
 signal, not the health of anything. With $r_s=0$, no hardware duplicates and no health-invariant relations among the
 measured quantities, a residual alarm says that the equipment \emph{or} a sensor changed, never which; this is the
@@ -627,6 +627,17 @@ $\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_s>0$\\
 %======================================================================
 \section{Synthetic Validation}\label{sec:validation}
 %======================================================================
+\begin{figure*}[t]\centering
+  \includegraphics{fig_synthetic.pdf}\\[2pt]
+  \includegraphics{fig_p5_redundancy.pdf}
+  \caption{Synthetic validation. Top: (a) alarm rate under uniform gain loss (P1); (b) simulated versus predicted time
+  to 50\% alarms for a fleet with random offset drift (P3); (c) ideal level-set detector under log-normal operating
+  conditions (P7). Bottom: time to 50\% alarms for one device and two co-located devices (P5); hollow markers denote
+  the plain variants (single device, autoscaled PCA-SPE, unweighted autoencoder). Autoscaling, the plain autoencoder,
+  one-class SVM and LOF lose most of the redundancy advantage; isolation forest saturates.}
+  \label{fig:synth}
+\end{figure*}
+
 We test ten predictions (P1--P10) by simulation (code and data in the accompanying repository). Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3
 cross-sensitive), Gaussian conditions with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$, correlation
 $0.3$ between variables 2 and 3, $\sigma=2$, $\nu=0.05$, and $N=3000$ reference samples. Learned detectors are fitted on
@@ -659,17 +670,6 @@ P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% level quantile 0.062 & 0
 \end{tabular}
 \end{table}
 
-\begin{figure*}[t]\centering
-  \includegraphics{fig_synthetic.pdf}\\[2pt]
-  \includegraphics{fig_p5_redundancy.pdf}
-  \caption{Synthetic validation. Top: (a) alarm rate under uniform gain loss (P1); (b) simulated versus predicted time
-  to 50\% alarms for a fleet with random offset drift (P3); (c) ideal level-set detector under log-normal operating
-  conditions (P7). Bottom: time to 50\% alarms for one device and two co-located devices (P5); hollow markers denote
-  the plain variants (single device, autoscaled PCA-SPE, unweighted autoencoder). Autoscaling, the plain autoencoder,
-  one-class SVM and LOF lose most of the redundancy advantage; isolation forest saturates.}
-  \label{fig:synth}
-\end{figure*}
-
 The dip persists: at $\varepsilon=0.6$ the alarm rates lie between $0.003$ and $0.015$, because the dead-array point lies
 inside the ellipsoid (squared Mahalanobis distance $5.48<\chi^2_{3,0.95}$). For P5 with drift on sensor 2, where process
 spread and noise are comparable, all detectors need 1.2--1.4 periods (theory 1.42 single, 1.35 joint): little speed-up,
@@ -677,6 +677,15 @@ as~\eqref{eq:split} predicts. For drift on sensor 1, PCA-SPE needs 0.31 periods 
 one-class SVM needs 9.3, LOF 7.3, and isolation forest saturates at 18\%. The plain autoencoder needs 7.9 periods; its reconstruction registers 73\% of
 the drift, close to PCA's 76\%, so the loss comes from the metric, and residual weighting recovers 0.50 periods. In P4 the learned regions flag none of the interior but 78--94\% of points near three faces: boundary erosion
 (Section~\ref{sec:level2}).
+
+\begin{figure*}[t]\centering
+  \includegraphics{fig_case.pdf}
+  \caption{Case study on the sensor network. (a) Daily alarm rates on unmodified data, with reference CO; the high-CO
+  days are an operating shift. (b)--(d) Mean daily alarm rate over the six target devices after onset of injected
+  degradation (held-out thresholds; gain loss 5\% per week); dashed lines with hollow markers are single-device
+  detectors. (e)--(g) Gain of every sensor relative to the consensus of the other devices, in two-week blocks.}
+  \label{fig:case}
+\end{figure*}
 
 \emph{Beyond the hypotheses (P9):} AR(1) noise keeps level and detection time but correlates alarms,
 $\tau_{\rm int}=2.63$ (theory 2.65); noise growing with an operating variable breaks~(i), level 0.197 (0.196), repaired by
@@ -705,12 +714,6 @@ level (daily rate 0.005--0.028). On the five high-CO days single-device robust c
 against 0.5\% otherwise; network detectors halve this (7--9\%) but are not immune, because extreme episodes
 leave the linear subspace.
 
-\emph{B. Injected degradation (Fig.~\ref{fig:case}b--d, Table~\ref{tab:caseB}):} Each device in turn is degraded by an
-offset drift of 0.25 calibration standard deviations per week on its CO or its NO$_2$ channel, or by uniform gain loss
-of 5\% per week about its clean-air signal. We report the median alarm rate in week 6 after onset under two threshold
-settings: the deployable one (held-out calibration data), and thresholds set at $\nu$ on the undegraded test data,
-which matches the realised false-alarm level of all detectors and isolates the shape of their regions.
-
 \begin{table}[t]\centering\footnotesize
 \caption{Injected Degradation: Median Alarm Rate in Week 6 (Six Targets) for Offset CO / Offset NO$_2$ / Gain Loss}\label{tab:caseB}
 \setlength{\tabcolsep}{2.6pt}
@@ -734,14 +737,11 @@ Network: max residual & .028 & 1.0 / .97 / .35 & .05 & 1.0 / 1.0 / .63\\\bottomr
 \raggedright\footnotesize ``Level'': realised mean alarm rate on undegraded test data (nominal $\nu=0.05$).
 \end{table}
 
-\begin{figure*}[t]\centering
-  \includegraphics{fig_case.pdf}
-  \caption{Case study on the sensor network. (a) Daily alarm rates on unmodified data, with reference CO; the high-CO
-  days are an operating shift. (b)--(d) Mean daily alarm rate over the six target devices after onset of injected
-  degradation (held-out thresholds; gain loss 5\% per week); dashed lines with hollow markers are single-device
-  detectors. (e)--(g) Gain of every sensor relative to the consensus of the other devices, in two-week blocks.}
-  \label{fig:case}
-\end{figure*}
+\emph{B. Injected degradation (Fig.~\ref{fig:case}b--d, Table~\ref{tab:caseB}):} Each device in turn is degraded by an
+offset drift of 0.25 calibration standard deviations per week on its CO or its NO$_2$ channel, or by uniform gain loss
+of 5\% per week about its clean-air signal. We report the median alarm rate in week 6 after onset under two threshold
+settings: the deployable one (held-out calibration data), and thresholds set at $\nu$ on the undegraded test data,
+which matches the realised false-alarm level of all detectors and isolates the shape of their regions.
 
 The results line up with the theory. \emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}):
 single-device robust covariance stays at 0.00, the flexible single-device detectors reach at most 0.08, and they flag only
@@ -763,6 +763,16 @@ two-week blocks reveals monotone relative drift over eight weeks: the OX sensor 
 device 1 loses 9\%, and the CO sensor of device 16 loses 10\%. This drift is heterogeneous, the kind redundancy can
 see; without a reference it cannot be told apart from temperature-dependent response (Theorem~\ref{thm:level0}).
 
+\begin{figure*}[t]\centering
+  \includegraphics{fig_reach.pdf}
+  \caption{Time to 50\% alarms under injected drift on one signal at a time. (a), (b) Tennessee Eastman process
+  (22 sensors, 150 runs): observed versus predicted for robust covariance (hollow: gain loss; star: common-mode offset
+  on three pressures), and observed time against the residual spread $r_j$ for all detectors. (c), (d) Wind turbines
+  (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median
+  observed time per bin of $r_j$.}
+  \label{fig:reach}
+\end{figure*}
+
 \emph{D. Robustness:} We varied the calibration window, $\nu$, the detection criterion (first day
 with alarm rate $\ge k\nu$ while the baseline stays below) and the seed, with and without matched levels. In every setting single-device robust covariance shows the dip on
 all six devices and never detects gain loss, network isolation forest detects at most one gain-loss target, and no network detector detects more targets than the
@@ -775,7 +785,6 @@ offset and gain trends, 17 of 18 sensors drift ($|t|>3$); NO$_2$ and OX sensors 
 common, hence invisible to the network (Corollary~\ref{cor:baseline}). Theorem~\ref{thm:reliable}(ii) with the measured
 drift predicts a mean daily alarm rate of 0.063 and 0.024 is observed, both at the held-out level of 0.052: the
 ageing is real, large and not detected, as Level~0 requires.
-
 
 %======================================================================
 \section{Process Plant and Wind Turbines}\label{sec:more}
@@ -812,6 +821,14 @@ predicts~\eqref{eq:lamstar}. Isolation forest detects 9\% of the cases. Calibrat
 levels of one-class SVM, LOF and the autoencoders rise to 0.10--0.13, those of robust covariance and the residual
 detectors to 0.06 (Corollary~\ref{cor:split}, R8). All detectors respond to the 11 labelled component failures (AUC 0.74--0.92).
 
+\begin{figure}[t]\centering
+  \includegraphics{fig_certify.pdf}
+  \caption{Certified versus observed time to 50\% alarms of the whitened residual test under injected offset drift on
+  one signal at a time. (a) Tennessee Eastman process. (b) Wind turbines; certified times below three days are below
+  the resolution of the smoothed daily alarm rate (shaded).}
+  \label{fig:certify}
+\end{figure}
+
 \emph{Certificates:} To test Theorem~\ref{thm:reliable} we computed, before injecting any drift, the certified time
 $\bar t_j$ of~\eqref{eq:cert} for the whitened residual test on the residual subspace of the 90\%-variance PCA model
 ($r=7$ for the process, $r=37$--38 for the turbines; threshold set on held-out data) and compared it with the observed
@@ -826,53 +843,6 @@ against 0.077 linear) and still detects 99.6\% of the drifts; outside it alarms 
 extrapolation is not (R8). Refitting the process model
 on $N$ calibration samples keeps observed over certified time at 0.79--0.96 for $N=200$ and 0.89--1.03 for $N=10^4$,
 with the level spread of Proposition~\ref{prop:finite}.
-
-\emph{Closed loop:} We simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under decentralised
-control~\cite{ricker1996} and ramped an offset of 0.2 calibration standard deviations per hour into each sensor, seen by
-the controllers (inside the loop) or only by the monitor (outside), 20 runs each. Outside, observed over certified time
-is 0.93--1.16 for all 20 sensors certified within 44~h; inside, 0.67--1.17 for uncontrolled sensors and for controlled
-variables other sensors also see (the pressure loop moves the displacement onto two other pressures). The four
-controlled variables seen only by their own transmitter (three levels, reactor temperature) are never detected: no
-measurement shifts by more than 0.8 standard deviations. Limits on the drifting signal are blind for six of 13
-controlled transmitters inside the loop. The level varies between runs (mean 0.09): slow feed-composition excursions
-leave the calibrated envelope.
-
-\emph{Attribution:} To test Proposition~\ref{prop:attrib} we used the same closed loop with equipment degradation, the slow drift of the
-reaction kinetics (IDV13), switched on 4~h into each run. The condition space is fitted on normal runs ($k=9$, $r=13$);
-the equipment directions on runs in which the kinetics vary, as reference data spanning health states of the
-equipment would: two directions carry 95\% of their residual variance above noise, leaving $r_s=11$. Under kinetics
-drift the residual test alarms on 64\% of samples (50\% after 2.8~h), whereas the sensor test stays at 2.3\%, below its
-level: the equipment fault is detected and not blamed on the sensors. Offset drift on single sensors (outside the
-loop, 20 runs each) is attributed to the sensor in observed over certified time 0.98--1.12 for all 19 sensors certified
-within 44~h, and in 0.75--1.12 while the kinetics drift at the same time; the other three are not attributed.
-Attribution costs time: certified times are about twice those of detection. The equipment response is curved, so the
-linear $\mathcal V_q$ leaks: the sensor threshold, set on held-out normal and kinetics runs, is 2.3 times the $\chi^2$
-quantile, which keeps the test valid but conservative (no false alarms on normal runs).
-
-\begin{figure*}[t]\centering
-  \includegraphics{fig_reach.pdf}
-  \caption{Time to 50\% alarms under injected drift on one signal at a time. (a), (b) Tennessee Eastman process
-  (22 sensors, 150 runs): observed versus predicted for robust covariance (hollow: gain loss; star: common-mode offset
-  on three pressures), and observed time against the residual spread $r_j$ for all detectors. (c), (d) Wind turbines
-  (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median
-  observed time per bin of $r_j$.}
-  \label{fig:reach}
-\end{figure*}
-
-\begin{figure}[t]\centering
-  \includegraphics{fig_certify.pdf}
-  \caption{Certified versus observed time to 50\% alarms of the whitened residual test under injected offset drift on
-  one signal at a time. (a) Tennessee Eastman process. (b) Wind turbines; certified times below three days are below
-  the resolution of the smoothed daily alarm rate (shaded).}
-  \label{fig:certify}
-\end{figure}
-
-%======================================================================
-\section{Design Rules}\label{sec:rules}
-%======================================================================
-The rules below are consequences, not recommendations from experience alone: Table~\ref{tab:trace} lists for each
-the results it follows from, the assumptions those results use and the experiments that tested it. A rule is only
-as safe as its assumptions; where an experiment found an assumption violated, the rule carries the exception.
 
 \begin{table*}[!t]
 \caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
@@ -896,6 +866,35 @@ R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer,
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\emph{Closed loop:} We simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under decentralised
+control~\cite{ricker1996} and ramped an offset of 0.2 calibration standard deviations per hour into each sensor, seen by
+the controllers (inside the loop) or only by the monitor (outside), 20 runs each. Outside, observed over certified time
+is 0.93--1.16 for all 20 sensors certified within 44~h; inside, 0.67--1.17 for uncontrolled sensors and for controlled
+variables other sensors also see (the pressure loop moves the displacement onto two other pressures). The four
+controlled variables seen only by their own transmitter (three levels, reactor temperature) are never detected: no
+measurement shifts by more than 0.8 standard deviations. Limits on the drifting signal are blind for six of 13
+controlled transmitters inside the loop. The level varies between runs (mean 0.09): slow feed-composition excursions
+leave the calibrated envelope.
+
+\emph{Attribution:} To test Proposition~\ref{prop:attrib} we used the same closed loop with equipment degradation, the slow drift of the
+reaction kinetics (IDV13), switched on 4~h into each run. The condition space is fitted on normal runs ($k=9$, $r=13$);
+the equipment directions on runs in which the kinetics vary, as reference data spanning health states of the
+equipment would: two directions carry 95\% of their residual variance above noise, leaving $r_s=11$. Under kinetics
+drift the residual test alarms on 64\% of samples (50\% after 2.8~h), whereas the sensor test stays at 2.3\%, below its
+level: the equipment fault is detected and not blamed on the sensors. Offset drift on single sensors (outside the
+loop, 20 runs each) is attributed to the sensor in observed over certified time 0.98--1.12 for all 19 sensors certified
+within 44~h, and in 0.75--1.12 while the kinetics drift at the same time; the other three are not attributed.
+Attribution costs time: certified times are about twice those of detection. The equipment response is curved, so the
+linear $\mathcal V_q$ leaks: the sensor threshold, set on held-out normal and kinetics runs, is 2.3 times the $\chi^2$
+quantile, which keeps the test valid but conservative (no false alarms on normal runs).
+
+%======================================================================
+\section{Design Rules}\label{sec:rules}
+%======================================================================
+The rules below are consequences, not recommendations from experience alone: Table~\ref{tab:trace} lists for each
+the results it follows from, the assumptions those results use and the experiments that tested it. A rule is only
+as safe as its assumptions; where an experiment found an assumption violated, the rule carries the exception.
 
 \begin{enumerate}
   \item[R1] \emph{Do not expect a unit to reveal its own gain loss.} Budget redundant sensors, physical relations
@@ -1028,8 +1027,6 @@ over $U$ uniform on the sphere, $P_s(A^c)$, where $P_s$ is the law of $g+sU$. It
 $e^{-s^2/2}\E\cosh(s\|y\|U_1)$ increases in $\|y\|$, so by Neyman--Pearson the complement of the ellipsoid maximises
 $P_s(A^c)$ at level $\nu$; by rotational invariance the ellipsoid's alarm rate does not depend on $u$.
 \end{proof}
-
-
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

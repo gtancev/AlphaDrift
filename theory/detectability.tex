@@ -5,6 +5,7 @@
 \graphicspath{{experiments/figures/}}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
+\usepackage[section]{placeins}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -803,10 +804,10 @@ $\sqrt{2m+4\lambda^\ast}=\sqrt{2m}+O(1)$, $\lambda^\ast=q-m-z_{1-\alpha}\sqrt{2m
 $\lambda_t\propto t^2$ (one sensor) and $\lambda_t\propto m\,t^2$ (all sensors).
 \end{proof}
 
-Numerically the $O(1)$ term settles quickly: for $\nu=0.05$ it is about $0.1$, $1.85$ and $5.4$ at $\alpha=0.2$, $0.5$
+Table~\ref{tab:lamstar} gives exact values. Numerically the $O(1)$ term settles quickly: for $\nu=0.05$ it is about $0.1$, $1.85$ and $5.4$ at $\alpha=0.2$, $0.5$
 and $0.8$ for $m$ between 3 and 200.
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \begin{tabular}{rccc}\toprule
 $m$ & $\lambda^\ast$ & $\sqrt{\lambda^\ast}$ (one sensor drifts) & $\lambda^\ast/m$ (all drift)\\\midrule
 1 & 3.84 & 1.96 & 3.84\\
@@ -814,7 +815,7 @@ $m$ & $\lambda^\ast$ & $\sqrt{\lambda^\ast}$ (one sensor drifts) & $\lambda^\ast
 10 & 9.19 & 3.03 & 0.92\\
 50 & 18.31 & 4.28 & 0.37\\\bottomrule
 \end{tabular}
-\caption{Exact values for $\nu=0.05$, $\alpha=0.5$.}
+\caption{Exact values for $\nu=0.05$, $\alpha=0.5$.}\label{tab:lamstar}
 \end{table}
 
 A single failing sensor in a large plant is diluted by extra dimensions; fleet-wide ageing accumulates.
@@ -975,7 +976,7 @@ $N\gtrsim3000$. The first-order law of Proposition~\ref{prop:estimated}, $\lambd
 already matches the simulated 95\% quantiles within 6\% from $N=300$: the open problem is a tight non-asymptotic bound,
 not the size of the effect.
 
-\begin{table}[t]\centering\footnotesize
+\begin{table}[!htbp]\centering\footnotesize
 \caption{Finite-sample calibration (Proposition~\ref{prop:finite}); 95\% quantiles over 500 calibrations. $\lambda$:
 whitened leak noncentrality; first order: Proposition~\ref{prop:estimated}; bound: \eqref{eq:dk} with the
 high-probability $f$.}\label{tab:finite}
@@ -1018,7 +1019,7 @@ noise model and the fault type with $m=10$, $n=3$, the true projection, $\nu=0.0
 correlation affects only the alarm autocorrelation, heavy tails only the threshold, and intermittent, joint and gain
 faults follow part (ii) conditional on the operating point. Operating-point-dependent noise breaks part (i), as stated,
 and local whitening repairs it.
-\begin{table}[ht]\centering\footnotesize
+\begin{table}[!htbp]\centering\footnotesize
 \caption{Robustness of the residual test beyond the hypotheses of Theorem~\ref{thm:reliable} (synthetic).}\label{tab:robsyn}
 \begin{tabular}{@{}lll@{}}\toprule
 Case & Quantity & Simulation (theory)\\\midrule
@@ -1081,7 +1082,7 @@ Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,\Xi]$ for (iii), and with t
 Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
 \end{proof}
 
-The proposition answers the question by counting. With \emph{one sensor}, or $m\le n$, none of the three causes is
+The proposition answers the question by counting (Table~\ref{tab:attrib}). With \emph{one sensor}, or $m\le n$, none of the three causes is
 detectable without priors, and an alarm can be any of them: a single-signal detector watches the distribution of its
 signal, not the health of anything. With $r_s=0$, no hardware duplicates and no health-invariant relations among the
 measured quantities, a residual alarm says that the equipment \emph{or} a sensor changed, never which; this is the
@@ -1096,7 +1097,7 @@ Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system a
 lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
 told apart from one only by its signature.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \caption{What an alarm can mean}\label{tab:attrib}
 \centering\small
 \begin{tabular}{@{}>{\raggedright}p{0.29\textwidth}>{\raggedright}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
@@ -1121,8 +1122,9 @@ can be either. Locally, $\mathcal V_x$ and $\mathcal V_q$ are the tangent spaces
 %======================================================================
 \section{Mapping to industrial settings}\label{sec:domains}
 %======================================================================
+Table~\ref{tab:domains} lists instances of the framework.
 
-\begin{table}[h]\centering\small
+\begin{table}[!htbp]\centering\small
 \begin{tabular}{>{\raggedright}p{2.6cm}>{\raggedright}p{3.4cm}>{\raggedright}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}}
 \toprule
 Setting & Latent conditions $x$ & Signals $y$, map $h$ & Degradation (gain / offset)\\\midrule
@@ -1134,7 +1136,7 @@ Optical spectroscopy & concentrations, path length & absorbances at $m$ waveleng
 Machine vision & product variation, pose, illumination & pixels or learned features; nonlinear & lens soiling, illumination decay / dark signal, defocus\\\bottomrule
 \end{tabular}
 \caption{Instances of the framework. In each, redundancy, envelope faces and the stationarity of the
-operating conditions decide detectability (Remark~\ref{rem:break}).}
+operating conditions decide detectability (Remark~\ref{rem:break}).}\label{tab:domains}
 \end{table}
 
 Where the map is nonlinear (machinery, many process units), Theorem~\ref{thm:level0nl} applies directly:
@@ -1174,8 +1176,9 @@ supplement between calibrations, and its own level must be checked on time-order
 %======================================================================
 \section{Synthesis}\label{sec:synthesis}
 %======================================================================
+Table~\ref{tab:synthesis} collects the detectability of each degradation type.
 
-\begin{table}[h]\centering\small
+\begin{table}[!htbp]\centering\small
 \begin{tabular}{>{\raggedright}p{3.6cm}>{\raggedright}p{2.7cm}>{\raggedright}p{2.7cm}>{\raggedright\arraybackslash}p{4.4cm}}
 \toprule
 Degradation & $m=n$, $\Pclass_\X$ & $m>n$, $\Pclass_\X$ & Comment\\\midrule
@@ -1190,7 +1193,7 @@ Gain--offset cancellation & Level 1 & Level 1 on-manifold part & Prop.~\ref{prop
 \bottomrule
 \end{tabular}
 \caption{Detectability by degradation type. ``Level 1/2'' entries for $m=n$ assume stationary operating
-conditions ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}
+conditions ($\Pclass_{\mathrm{stat}}$); without it they revert to Level 0.}\label{tab:synthesis}
 \end{table}
 
 \begin{itemize}
@@ -1225,11 +1228,24 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         $\varepsilon=0.01$. The rate never recovers: at $\varepsilon=0.6$ it lies between $0.003$ and
         $0.015$. This is Proposition~\ref{prop:dead} at work: the dead-array point has squared Mahalanobis
         distance $5.48<\chi^2_{3,0.95}=7.81$, so it lies inside the ellipsoid.
+  \begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_synthetic.pdf}
+  \caption{(a) P1: alarm rate under uniform gain loss; dashed, the first-order slope of Corollary~\ref{cor:dipgauss}.
+  (b) P3: simulated versus predicted time to 50\% alarms for a fleet with random offset drift. (c) P7: alarm rate of
+  the ideal level-set detector under uniform gain loss with log-normal operating conditions; dashed, the slope of
+  Theorem~\ref{thm:dip}.}
+  \label{fig:p1}\label{fig:p3}\label{fig:p7}
+\end{figure}
   \item[P2 Cancellation (Fig.~\ref{fig:p2}).] For a single-variable sensor ($s=0.5$, $\mu_x=100$,
         $\sigma_x=20$), the alarm rate after one period has a valley along the exact mean-preserving line
         $d=s\mu_x(1-D)$; on it the ideal interval's alarm rate never exceeds $0.049\le\nu$
         (Theorem~\ref{thm:anderson}). Isolation forest shows the same valley. The first-order line
         \eqref{eq:cancel} is accurate for $D\gtrsim0.85$.
+  \begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_p2_cancel.pdf}
+  \caption{P2: alarm rate after one period as a function of gain factor $D$ and offset drift $d$.}
+  \label{fig:p2}
+\end{figure}
   \item[P3 Failure-time law (Fig.~\ref{fig:p3}).] For 150 units with offset rates drawn uniformly from
         $\pm(50,12,10)$ per period, robust covariance reaches 50\% alarms at
         $0.996\times$ the predicted $t^\ast$ (interquartile range $0.981$--$1.004$; rank correlation
@@ -1243,6 +1259,11 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         on uniform test points, the learned regions flag 0\% of the interior, 36--42\% of points near two
         faces and 78--94\% near three faces, and 88--100\% around the zero corner. The detectors buy this
         ``sensitivity'' with nuisance alarms whenever the process is genuinely near zero.
+  \begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_p4_box.pdf}
+  \caption{P4: box calibration with learned detectors.}
+  \label{fig:p4}
+\end{figure}
   \item[P5 Redundancy (Fig.~\ref{fig:p5}).] A second co-located device with gains perturbed by up to
         $\pm20\%$ gives $m=6$, $n=3$. For an offset on sensor 1 (large process spread), one device needs
         $14.1$ periods to reach 50\% alarms (theory $14.2$); robust covariance on both devices needs $0.35$
@@ -1255,10 +1276,21 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         spread brings it to $0.50$ (Remark~\ref{rem:shape}). For an offset on sensor 2 (small process spread) all
         detectors take $1.2$--$1.4$ periods (theory $1.42$ single, $1.35$ joint): little speed-up, because
         process spread and noise are comparable in that direction (Corollary~\ref{cor:split}).
+  \begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_p5_redundancy.pdf}
+  \caption{P5: time to 50\% alarms for a single device and for two co-located devices. Hollow markers: plain variants
+  (single device, autoscaled PCA-SPE, unweighted autoencoder).}
+  \label{fig:p5}
+\end{figure}
   \item[P6 Noise floor (Fig.~\ref{fig:p6}).] With AR(1) operating conditions (coefficient $0.97$ per
         sample) and no degradation, the standard deviation of $\widehat\FAR_W$ matches
         Proposition~\ref{prop:floor} to within 4\% for $W=25$--$1600$, whereas the formula for independent
         samples underestimates it by a factor of about $2.6$ ($\tau_{\mathrm{int}}\approx6.5$).
+  \begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_p6_floor.pdf}
+  \caption{P6: spread of the windowed alarm rate without degradation.}
+  \label{fig:p6}
+\end{figure}
   \item[P7 Dip without Gaussianity (Fig.~\ref{fig:p7}).] Two sensors, two log-normal operating variables
         (coefficients of variation $0.8$ and $0.6$), cross-sensitivity, $\sigma=2$. Taking the condition law to be
         uniform over 3000 log-normal draws makes $p_0$ and $\operatorname{Cov}(\eta\mid y)$ exact, so~\eqref{eq:dipgen}
@@ -1267,33 +1299,6 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         falling, to $0.023$ at $\varepsilon=0.3$. The linear regime is short here ($\varepsilon\lesssim0.01$), because a
         mixture of narrow components has a bumpy density whose level sets change quickly.
 \end{description}
-
-\begin{figure}[p]\centering
-  \includegraphics[scale=0.88]{fig_synthetic.pdf}
-  \caption{(a) P1: alarm rate under uniform gain loss; dashed, the first-order slope of Corollary~\ref{cor:dipgauss}.
-  (b) P3: simulated versus predicted time to 50\% alarms for a fleet with random offset drift. (c) P7: alarm rate of
-  the ideal level-set detector under uniform gain loss with log-normal operating conditions; dashed, the slope of
-  Theorem~\ref{thm:dip}.}
-  \label{fig:p1}\label{fig:p3}\label{fig:p7}
-  \vspace{1em}
-  \includegraphics[scale=0.88]{fig_p5_redundancy.pdf}
-  \caption{P5: time to 50\% alarms for a single device and for two co-located devices. Hollow markers: plain variants
-  (single device, autoscaled PCA-SPE, unweighted autoencoder).}
-  \label{fig:p5}
-\end{figure}
-\begin{figure}[p]\centering
-  \includegraphics[scale=0.88]{fig_p2_cancel.pdf}
-  \caption{P2: alarm rate after one period as a function of gain factor $D$ and offset drift $d$.}
-  \label{fig:p2}
-  \vspace{1em}
-  \includegraphics[scale=0.88]{fig_p4_box.pdf}
-  \caption{P4: box calibration with learned detectors.}
-  \label{fig:p4}
-  \vspace{1em}
-  \includegraphics[scale=0.88]{fig_p6_floor.pdf}
-  \caption{P6: spread of the windowed alarm rate without degradation.}
-  \label{fig:p6}
-\end{figure}
 
 %======================================================================
 \section{Case study: a co-located sensor network}\label{sec:case}\label{sec:predictions}
@@ -1316,6 +1321,29 @@ three-component PCA model: PCA-SPE (squared residual norm) and the \emph{maximum
 the directional, sparse-drift statistic suggested by Proposition~\ref{prop:dim} and the remark after
 Theorem~\ref{thm:minimax}.
 
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{lcccc>{\raggedright\arraybackslash}p{4.2cm}}\toprule
+Gas & mean/sd & 1\% q.\ [ppb] & $\tau_{\mathrm{int}}$ [h] & lag-7d $\rho$ & dead sensor flagged?\\\midrule
+CO & 1.11 & 97.5 & 17.5 & 0.15 & not by ellipsoid; possibly by density region\\
+NO$_2$ & 1.45 & 1.4 & 24.5 & 0.15 & no region (clean air is feasible)\\
+O$_3$ & 1.92 & 0.6 & 7.2$^\dagger$ & 0.42 & no region\\\bottomrule
+\end{tabular}
+\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
+$^\dagger$A slow seasonal component (lag-7d autocorrelation 0.42) is missed by the crude
+$\tau_{\mathrm{int}}$ estimate. A median of 8 (max.\ 14) devices report CO simultaneously; whether they
+were co-located (Section~\ref{sec:case}).}
+\label{tab:zimm}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_case.pdf}
+  \caption{Case study. (a) A: daily alarm rates on unmodified data, with reference CO. (b)--(d) B: mean daily alarm
+  rate over the six target devices after onset of injected degradation (gain loss 5\% per week); dashed lines with
+  hollow markers are single-device detectors. (e)--(g) C: gain of every sensor relative to the consensus of the other
+  devices, in two-week blocks.}
+  \label{fig:caseA}\label{fig:caseB}\label{fig:caseC}
+\end{figure}
+
 \paragraph{A: nuisance alarms (Fig.~\ref{fig:caseA}).} Without injected degradation every detector stays below
 its nominal level on average (daily alarm rate $0.005$--$0.028$). On the five high-CO days the single-device
 robust covariance raises $13.8\%$ alarms against $0.5\%$ on other days. The network detectors halve this
@@ -1329,7 +1357,7 @@ CO channel, (ii) the same on its NO$_2$ channel, or (iii) uniform gain loss of $
 clean-air signal (estimated by regressing each channel on the reference concentrations). Detection is the first
 day with an alarm rate $\ge0.25=5\nu$ on which the undegraded baseline stays below that level.
 
-\begin{table}[h]\centering\small
+\begin{table}[!htbp]\centering\small
 \begin{tabular}{lcccccc}\toprule
  & \multicolumn{2}{c}{offset CO} & \multicolumn{2}{c}{offset NO$_2$} & \multicolumn{2}{c}{gain loss}\\
 Detector & det. & week 6 & det. & week 6 & det. & week 6\\\midrule
@@ -1392,7 +1420,7 @@ network detector detects more targets than the better residual detector; network
 detect nearly all faults with 28 calibration days or at matched level and none in the base setting. At $\nu=0.01$ no network
 detector meets the criterion within 47 days, because the threshold lies in the heavy tail of about 350 held-out residuals. Table~\ref{tab:robust} lists the network detectors.
 
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Robustness of Case Study B: Network Targets Detected (of 6) for Offset CO / Offset NO$_2$ / Gain Loss; Base: 21 Calibration Days, $\nu=0.05$, Criterion $5\nu$}\label{tab:robust}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}\toprule
@@ -1409,7 +1437,6 @@ Matched level & 6/6/6 & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/5 & 0/5/0\\
 Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
 \end{tabular}
 \end{table}
-
 
 \paragraph{Real drift against the reference (\texttt{experiments/real\_ageing.py}).} The data include regulatory
 reference monitors (CO, NO$_2$, O$_3$) and each device's temperature and humidity. Each sensor is regressed over the
@@ -1434,7 +1461,7 @@ the temperature--concentration term is added and are not interpreted, but CO off
         reference itself; for the network that ambiguity is Level~0.
 \end{itemize}
 
-\begin{figure}[ht]\centering
+\begin{figure}[!htbp]\centering
   \includegraphics[scale=0.88]{fig_ageing.pdf}
   \caption{Real drift of the sensor network against the reference monitors. (a) Gain trend of every sensor (dashed:
   mean per gas). (b) Daily alarm rate of the network residual test, observed and predicted by Theorem~\ref{thm:reliable}(ii)
@@ -1442,36 +1469,12 @@ the temperature--concentration term is added and are not interpreted, but CO off
   \label{fig:ageing}
 \end{figure}
 
-
 \paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
 in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
 $13\%$ (offset $+1.1$ residual standard deviations), the OX sensor of device 1 loses $9\%$, and the CO sensor of
 device 16 loses $10\%$. This drift is heterogeneous across devices---the kind that redundancy can see. Part of the
 apparent change may come from temperature-dependent response rather than ageing; the network cannot distinguish
 the two without a reference, which is Theorem~\ref{thm:level0} again.
-
-\begin{table}[h]\centering\small
-\begin{tabular}{lcccc>{\raggedright\arraybackslash}p{4.2cm}}\toprule
-Gas & mean/sd & 1\% q.\ [ppb] & $\tau_{\mathrm{int}}$ [h] & lag-7d $\rho$ & dead sensor flagged?\\\midrule
-CO & 1.11 & 97.5 & 17.5 & 0.15 & not by ellipsoid; possibly by density region\\
-NO$_2$ & 1.45 & 1.4 & 24.5 & 0.15 & no region (clean air is feasible)\\
-O$_3$ & 1.92 & 0.6 & 7.2$^\dagger$ & 0.42 & no region\\\bottomrule
-\end{tabular}
-\caption{Reference concentrations, Zimmerman et al.~\cite{zimmerman2018}, Aug 2016--Feb 2017.
-$^\dagger$A slow seasonal component (lag-7d autocorrelation 0.42) is missed by the crude
-$\tau_{\mathrm{int}}$ estimate. A median of 8 (max.\ 14) devices report CO simultaneously; whether they
-were co-located (Section~\ref{sec:case}).}
-\label{tab:zimm}
-\end{table}
-
-\begin{figure}[p]\centering
-  \includegraphics[scale=0.88]{fig_case.pdf}
-  \caption{Case study. (a) A: daily alarm rates on unmodified data, with reference CO. (b)--(d) B: mean daily alarm
-  rate over the six target devices after onset of injected degradation (gain loss 5\% per week); dashed lines with
-  hollow markers are single-device detectors. (e)--(g) C: gain of every sensor relative to the consensus of the other
-  devices, in two-week blocks.}
-  \label{fig:caseA}\label{fig:caseB}\label{fig:caseC}
-\end{figure}
 
 %======================================================================
 \section{Process plant and wind turbines}\label{sec:more}
@@ -1484,6 +1487,16 @@ Corollary~\ref{cor:split}: $t^\ast_{0.5}=\sqrt{\lambda^\ast}\,r_j/v$, with $v$ t
 deviations and $r_j=(\Lambda_{jj})^{-1/2}$ the standardised residual spread of signal $j$ given all others ($\Lambda$: the
 fitted precision matrix). Per-variable limits (the maximum absolute standardised signal) serve as the no-redundancy
 baseline.
+
+\begin{figure}[!htbp]\centering
+  \includegraphics[scale=0.88]{fig_reach.pdf}
+  \caption{Time to 50\% alarms under injected drift on one signal at a time. (a), (b) Tennessee Eastman process
+  (22 sensors, 150 runs): observed versus predicted for robust covariance (hollow: gain loss; star: common-mode offset
+  on three pressures), and observed time against the residual spread $r_j$ for all detectors. (c), (d) Wind turbines
+  (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median observed
+  time per bin of $r_j$.}
+  \label{fig:reach}
+\end{figure}
 
 \paragraph{Tennessee Eastman process.} We use the fault-free runs of Rieth et al.~\cite{rieth2018} for the benchmark
 plant of Downs and Vogel~\cite{downs1993}: the 22 continuously measured variables at 3-min sampling. Models are fitted on
@@ -1556,17 +1569,7 @@ keeps the certificate near or above the observed time: observed over certified t
 $0.89$--$1.03$ for $N=10^4$, and the level spread shrinks from $0.03$--$0.07$ to $0.050$--$0.054$, the binomial scatter of
 a threshold estimated from $N$ held-out samples.
 
-\begin{figure}[p]\centering
-  \includegraphics[scale=0.88]{fig_reach.pdf}
-  \caption{Time to 50\% alarms under injected drift on one signal at a time. (a), (b) Tennessee Eastman process
-  (22 sensors, 150 runs): observed versus predicted for robust covariance (hollow: gain loss; star: common-mode offset
-  on three pressures), and observed time against the residual spread $r_j$ for all detectors. (c), (d) Wind turbines
-  (42 signals, 11 datasets): observed versus predicted with the fitted threshold (daily resolution), and median observed
-  time per bin of $r_j$.}
-  \label{fig:reach}
-\end{figure}
-
-\begin{figure}[t]\centering
+\begin{figure}[!htbp]\centering
   \includegraphics[scale=0.88]{fig_certify.pdf}
   \caption{Certified versus observed time to 50\% alarms of the whitened residual test under injected offset drift on
   one signal at a time. (a) Tennessee Eastman process. (b) Wind turbines; certified times below three days are below
@@ -1616,7 +1619,7 @@ quantile, which keeps the test valid but conservative (no false alarms on normal
 0.99--1.46 of its certified time; sensor 19 (certified beyond 300~h) is seen by neither test. Sensors 2 and 9 are
 detected but, as certified (77 and 87~h), not attributed within the horizon.
 
-\begin{table}[t]\centering\footnotesize
+\begin{table}[!htbp]\centering\footnotesize
 \caption{Closed-loop Tennessee Eastman simulation: time to 50\% alarms (h) under an offset ramp of 0.2 calibration
 standard deviations per hour, outside or inside the control loops (20 runs each; --- not reached within 44~h). C:
 controlled; C$^\ast$: controlled and seen by no other sensor.}\label{tab:closed}
@@ -1659,7 +1662,7 @@ consequences, not recommendations from experience alone: Table~\ref{tab:trace} l
 from, the assumptions of Section~\ref{sec:assumptions} those results use, and the experiments that tested it. A rule
 is only as safe as its assumptions; where an experiment found an assumption violated, the rule carries the exception.
 
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering\small
 \caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
 that tested it.}\label{tab:trace}
