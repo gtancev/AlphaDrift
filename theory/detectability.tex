@@ -462,9 +462,9 @@ The following theorem does not need Assumption~\ref{ass:gauss}.
 
 \begin{theorem}[Initial dip, distribution-free]\label{thm:dip}
 Let the operating conditions have an arbitrary law (E0) with $\E\|Sx\|<\infty$, write
-$\eta=Sx+z$ for the noise-free signal, and let $q_0$ be the reference density of $y$ (smooth, as a
-Gaussian convolution). Let $A=\{q_0\ge\lambda_\nu\}$ be the ideal level-set region of level $\nu$, with
-$\lambda_\nu$ a regular value of $q_0$. Under uniform gain loss $S_\varepsilon=(1-\varepsilon)S$ and
+$\eta=Sx+z$ for the noise-free signal, and let $p_0$ be the reference density of $y$ (smooth, as a
+Gaussian convolution). Let $A=\{p_0\ge\lambda_\nu\}$ be the ideal level-set region of level $\nu$, with
+$\lambda_\nu$ a regular value of $p_0$. Under uniform gain loss $S_\varepsilon=(1-\varepsilon)S$ and
 offset drift $\delta_\varepsilon=\varepsilon b+o(\varepsilon)$ for any fixed $b$,
 \begin{equation}\label{eq:dipgen}
   \frac{d\,\FAR}{d\varepsilon}\Big|_{\varepsilon=0}
@@ -474,22 +474,22 @@ unless $\eta$ is almost surely constant. Offset drift has no first-order effect.
 \end{theorem}
 \begin{proof}
 Write $u:=\eta-z$, $w(y):=\E[u\mid y]$ and $\varphi$ for the $\mathcal N(0,\sigma^2I)$ density, so that
-$q_\varepsilon(y)=\E\,\varphi\big(y-z-(1-\varepsilon)u-\varepsilon b\big)$ up to $o(\varepsilon)$. Differentiating
+$p_\varepsilon(y)=\E\,\varphi\big(y-z-(1-\varepsilon)u-\varepsilon b\big)$ up to $o(\varepsilon)$. Differentiating
 under the expectation (justified by $\E\|u\|<\infty$ and boundedness of $\nabla\varphi$),
 \[
-  \partial_\varepsilon q_\varepsilon(y)\big|_0
+  \partial_\varepsilon p_\varepsilon(y)\big|_0
   = \E\big[(u-b)\cdot\nabla\varphi(y-\eta)\big]
   = \nabla_y\cdot\E\big[(u-b)\varphi(y-\eta)\big]
-  = \nabla\cdot\big(q_0(w-b)\big)(y).
+  = \nabla\cdot\big(p_0(w-b)\big)(y).
 \]
-Since $q_0$ vanishes at infinity, $A$ is compact; as $\lambda_\nu$ is a regular value, $\partial A=\{q_0=\lambda_\nu\}$
-is a smooth hypersurface. By the divergence theorem, using $q_0=\lambda_\nu$ on $\partial A$ and then the divergence
+Since $p_0$ vanishes at infinity, $A$ is compact; as $\lambda_\nu$ is a regular value, $\partial A=\{p_0=\lambda_\nu\}$
+is a smooth hypersurface. By the divergence theorem, using $p_0=\lambda_\nu$ on $\partial A$ and then the divergence
 theorem again,
 \[
-  \frac{d}{d\varepsilon}Q_\varepsilon(A)\Big|_0=\oint_{\partial A}q_0\,(w-b)\cdot n\,dS
+  \frac{d}{d\varepsilon}Q_\varepsilon(A)\Big|_0=\oint_{\partial A}p_0\,(w-b)\cdot n\,dS
   =\lambda_\nu\oint_{\partial A}(w-b)\cdot n\,dS=\lambda_\nu\int_A\nabla\cdot w\,dy ,
 \]
-because $\nabla\cdot b=0$. Tweedie's formula gives $\E[\eta\mid y]=y+\sigma^2\nabla\log q_0(y)$ and
+because $\nabla\cdot b=0$. Tweedie's formula gives $\E[\eta\mid y]=y+\sigma^2\nabla\log p_0(y)$ and
 $\nabla_y\E[\eta\mid y]=\operatorname{Cov}(\eta\mid y)/\sigma^2$, so $\nabla\cdot w=\tr\operatorname{Cov}(\eta\mid y)/\sigma^2$.
 With $\FAR=1-Q_\varepsilon(A)$ this is~\eqref{eq:dipgen}. The posterior of $\eta$ given $y$ has the same support
 as the law of $\eta$, so its covariance is non-zero for every $y$ unless $\eta$ is degenerate; $A$ has
@@ -626,7 +626,7 @@ at the price of nuisance alarms (F1) in clean or idle conditions.
 \begin{proposition}[Dead instrument]\label{prop:dead}
 If $S_t\to0$ with $\delta_t=0$, then $Q_t\to\mathcal N(z,\sigma^2I)$ and, as $\sigma\to0$, the
 limiting alarm rate is $\mathbf 1\{z\notin A\}$. For the ideal level set: flagged iff
-$q_0(z)<\lambda_\nu$; for the ellipsoid: iff $\|S\mu_x\|^2_{\Sigma^{-1}}>\chi^2_{m,1-\nu}$,
+$p_0(z)<\lambda_\nu$; for the ellipsoid: iff $\|S\mu_x\|^2_{\Sigma^{-1}}>\chi^2_{m,1-\nu}$,
 which for a single variable is approximately $\mu_x/\sigma_x>z_{1-\nu/2}$.
 \end{proposition}
 
@@ -1038,17 +1038,17 @@ gain loss, 5\%/unit time & $t^\ast_{0.3}$; alarm-curve RMS error & $12.4$ ($12.9
 An alarm says that the signals left their reference behaviour. Three causes compete: the operating conditions changed
 (new load, a different atmosphere), the equipment degraded, or a sensor drifted. The map $h$ of~\eqref{eq:modelnl}
 lumps the last two. To separate them, write it as a composition: the equipment maps conditions to physical quantities
-$q_t\in\R^p$ (temperatures, flows, concentrations at the sensor locations), and the sensors map quantities to signals,
+$q_t\in\R^\ell$ (temperatures, flows, concentrations at the sensor locations), and the sensors map quantities to signals,
 \begin{equation}\label{eq:twolayer}
   q_t=Bx_t+b_0+e_t,\qquad y_t=G_tq_t+g_t+\varepsilon_t,
 \end{equation}
 so that $S=GB$ with $G:=G_0$. Equipment degradation enters as a displacement $e_t$ of the quantities (in the linear
 form $e_t=\Delta B_tx_t+\Delta b_t$), sensor degradation as gain $\Delta G_t$ and offset $\delta_t=g_t-g_0$. Physics
 restricts $e_t$: conservation of mass and energy, kinematic constraints and other relations hold for \emph{every}
-health state of the equipment, so $e_t$ lies in a subspace $\mathcal E\subseteq\R^p$, the directions that health can
-move. Let $E$ be a basis of $\mathcal E$, and define in signal space
+health state of the equipment, so $e_t$ lies in a subspace $\mathcal E\subseteq\R^\ell$, the directions that health can
+move. Let $\Xi$ be a basis of $\mathcal E$, and define in signal space
 \[
-  \mathcal V_x:=\range(GB)\subseteq\mathcal V_q:=\range(G[B,\,E]),\qquad r_q:=\dim\mathcal V_q-n,\quad r_s:=m-\dim\mathcal V_q,
+  \mathcal V_x:=\range(GB)\subseteq\mathcal V_q:=\range(G[B,\,\Xi]),\qquad r_q:=\dim\mathcal V_q-n,\quad r_s:=m-\dim\mathcal V_q,
 \]
 so that $r=r_q+r_s$. $\mathcal V_x$ holds what the conditions can do; $\mathcal V_q$ what conditions and equipment can
 do together. Let $P_s$ project onto $\mathcal V_q^\perp$. The \emph{sensor redundancy} $r_s$ counts the relations among
@@ -1077,7 +1077,7 @@ sensors and $z_0:=g_0+Gb_0$:
 \end{proposition}
 \begin{proof}
 $GBx_t\in\mathcal V_x\subseteq\mathcal V_q$ and $Ge_t\in\mathcal V_q$, so $P_s(y_t-z_0)=P_sc^s_t+P_s\varepsilon_t$; apply
-Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,E]$ for (iii), and with the induced conditions of
+Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,\Xi]$ for (iii), and with the induced conditions of
 Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
 \end{proof}
 
@@ -1261,7 +1261,7 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
         samples underestimates it by a factor of about $2.6$ ($\tau_{\mathrm{int}}\approx6.5$).
   \item[P7 Dip without Gaussianity (Fig.~\ref{fig:p7}).] Two sensors, two log-normal operating variables
         (coefficients of variation $0.8$ and $0.6$), cross-sensitivity, $\sigma=2$. Taking the condition law to be
-        uniform over 3000 log-normal draws makes $q_0$ and $\operatorname{Cov}(\eta\mid y)$ exact, so~\eqref{eq:dipgen}
+        uniform over 3000 log-normal draws makes $p_0$ and $\operatorname{Cov}(\eta\mid y)$ exact, so~\eqref{eq:dipgen}
         can be evaluated by Monte Carlo ($2\times10^5$ samples). It predicts a slope of $-0.182$; central finite
         differences give $-0.181$ ($\varepsilon=0.005$) and $-0.183$ ($\varepsilon=0.01$). The alarm rate keeps
         falling, to $0.023$ at $\varepsilon=0.3$. The linear regime is short here ($\varepsilon\lesssim0.01$), because a
@@ -1664,7 +1664,7 @@ R7 & windows to process memory; matched realised levels & Prop.~\ref{prop:floor}
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline}, Prop.~\ref{prop:box} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
 R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
-R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & case A, closed-loop TEP\\
+R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & consistent with case A, closed-loop TEP; not tested directly\\
 \bottomrule
 \end{tabular}
 \end{table}
