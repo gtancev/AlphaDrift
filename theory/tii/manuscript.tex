@@ -38,18 +38,18 @@
 Unsupervised anomaly detectors monitor industrial equipment through its sensors. They must detect degradation of the
 equipment or the sensors, which changes how signals respond to operating conditions through gain and offset drift,
 but not changes in the conditions themselves. We develop an algorithm-independent theory of when detection is
-possible and when it is reliable, treating a pointwise detector as an acceptance region in signal space and the
+possible, reliable and attributable, treating a pointwise detector as an acceptance region in signal space and the
 conditions as a latent process within an operating envelope. Degradation falls into three levels: no method can
 detect it, because an admissible change of conditions reproduces the data; no symmetric convex region can; or it is
-detected at a time equal to the region's reach divided by the drift speed. Consequences: gain loss uniform per latent
-variable is undetectable for any number of sensors; early gain loss lowers alarm rates; and redundancy makes drift
+detected at a time equal to the region's reach divided by the drift speed. Consequences: uniform gain loss per latent variable is undetectable for any number of sensors; early gain loss
+lowers alarm rates; redundancy makes drift
 visible on the noise scale, an advantage lost when regions are thick off the calibration manifold or residuals are
 scaled by signal variance. Conversely, the residual test holds its false-alarm rate whatever the conditions do,
 detects drift within a time certified from calibration data, and is near-optimal among detectors with that
-guarantee; drift without an off-manifold component is invisible to all of them. Simulations and three case studies
+guarantee. Whether an alarm points to the sensors, the
+equipment or the conditions depends on how the redundancy splits between them. Simulations and three case studies
 (electrochemical sensors, the Tennessee Eastman process, wind turbines) confirm the predictions: certified and
-observed times agree; residual detectors respond more strongly to drift than one-class SVM and local outlier factor;
-isolation forest saturates.
+observed times agree; residual detectors respond more strongly to drift than one-class SVM and local outlier factor.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -81,9 +81,10 @@ unit, equipment or instrument, enters the map from conditions to signals; whatev
 enters the conditions, so a fault of one unit is a change of conditions for the next. Simulation studies show alarm rates rising with accumulated drift, but not
 when detection \emph{must} fail, or why.
 
-We ask four questions. (i) When is degradation detectable at all from the signals? (ii) When is it detectable by
+We ask five questions. (i) When is degradation detectable at all from the signals? (ii) When is it detectable by
 a pointwise detector that scores each sample separately? (iii) When it is detectable, how fast? (iv) When can
-both the false-alarm rate and the detection time be guaranteed before deployment? The key
+both the false-alarm rate and the detection time be guaranteed before deployment? (v) When an alarm is raised, did
+the conditions, the equipment or a sensor change? The key
 observation is that a pointwise detector is an acceptance region $A$ in signal space; algorithms differ only in
 the shape of the region they return. Detectability then becomes a geometric question about how degradation,
 operating conditions and $A$ relate.
@@ -106,6 +107,10 @@ operating conditions and $A$ relate.
         calibration data, and is within a factor of order $r^{1/4}$ of every detector with that guarantee; drift
         without an off-manifold component is invisible to all of them. The guarantees extend to strictly causal
         feedback, except for controlled variables seen by one transmitter only, and to estimated models (Propositions~\ref{prop:estimated}--\ref{prop:finite}).
+  \item An attribution result (Proposition~\ref{prop:attrib}): splitting the redundancy into sensor redundancy $r_s$
+        and equipment visibility $r_q$ decides whether an alarm can be attributed to the sensors, the equipment or
+        the operating conditions, with a test for sensor faults whose level holds under any condition change and any
+        equipment degradation.
   \item Validation by simulation and on three real data sets (a co-located network of electrochemical gas sensors, the
         Tennessee Eastman process and wind turbines), including certified against observed detection times, and design
         rules for monitoring under drift (Section~\ref{sec:rules}).
@@ -201,6 +206,7 @@ Each result states which of the following it uses; most use few.
   \item[A2] \emph{Degradation} changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
         $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and
         are not distinguished from degradation. Faults outside the monitored unit that change only $x_t$ fall under A4.
+        Equipment and sensor degradation are separated in Section~\ref{sec:attribution}.
   \item[A3] \emph{Noise.} $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and
         past conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by
         whitening; non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
@@ -537,6 +543,86 @@ balances, actuator limits). Sensor replacement or process modifications change $
 telling them apart needs maintenance records.
 
 %======================================================================
+\section{What Does an Alarm Detect?}\label{sec:attribution}
+%======================================================================
+An alarm says that the signals left their reference behaviour. Three causes compete: the operating conditions changed
+(new load, a different atmosphere), the equipment degraded, or a sensor drifted. The map $h$ of~\eqref{eq:modelnl}
+lumps the last two. To separate them, write it as a composition: the equipment maps conditions to physical quantities
+$q_t\in\R^p$ (temperatures, flows, concentrations at the sensor locations), and the sensors map quantities to signals,
+\begin{equation}\label{eq:twolayer}
+  q_t=Bx_t+b_0+e_t,\qquad y_t=G_tq_t+g_t+\varepsilon_t,
+\end{equation}
+so that $S=GB$ with $G:=G_0$. Equipment degradation enters as a displacement $e_t$ of the quantities (in the linear
+form $e_t=\Delta B_tx_t+\Delta b_t$), sensor degradation as gain $\Delta G_t$ and offset $\delta_t=g_t-g_0$. Physics
+restricts $e_t$: conservation of mass and energy, kinematic constraints and other relations hold for \emph{every}
+health state of the equipment, so $e_t$ lies in a subspace $\mathcal E\subseteq\R^p$, the directions that health can
+move. Let $E$ be a basis of $\mathcal E$, and define in signal space
+\begin{gather*}
+  \mathcal V_x:=\range(GB)\subseteq\mathcal V_q:=\range(G[B,\,E]),\\
+  r_q:=\dim\mathcal V_q-n,\qquad r_s:=m-\dim\mathcal V_q,
+\end{gather*}
+so that $r=r_q+r_s$. $\mathcal V_x$ holds what the conditions can do; $\mathcal V_q$ what conditions and equipment can
+do together. Let $P_s$ project onto $\mathcal V_q^\perp$. The \emph{sensor redundancy} $r_s$ counts the relations among
+the signals that no change of conditions or equipment can break: two sensors reading the same quantity, or balances
+over measured flows. The \emph{equipment visibility} $r_q$ counts the directions in which degradation of the
+equipment shows beyond a change of conditions.
+
+\begin{proposition}[Attribution]\label{prop:attrib}
+Under~\eqref{eq:twolayer}, A3 and $e_t\in\mathcal E$, with $c^s_t:=\Delta G_tq_t+\delta_t$ the displacement caused by the
+sensors and $z_0:=g_0+Gb_0$:
+\begin{enumerate}
+  \item[(i)] \emph{Conditions.} A change of conditions leaves $\Pperp(y_t-z_0)$ and $P_s(y_t-z_0)$ unchanged; it is
+        detectable only through a prior on the conditions.
+  \item[(ii)] \emph{Equipment.} Equipment degradation is Level~0 iff $\Pperp Ge_t=0$ a.s.\ and the induced conditions
+        are admissible; otherwise $A_{\rm res}$ detects it as in Theorem~\ref{thm:reliable} with $c_t=\Pperp Ge_t$.
+        It never changes $P_s(y_t-z_0)$.
+  \item[(iii)] \emph{Sensors.} The test $A_s:=\{\|P_s(y-z_0)\|^2\le\sigma^2\chi^2_{r_s,1-\nu}\}$ has level $\nu$ for every
+        law and dynamics of the conditions \emph{and} every equipment degradation in $\mathcal E$, and alarms with
+        probability $F_{r_s}(\|P_sc^s_t\|^2/\sigma^2)$. Sensor drift with $P_sc^s_t=0$ is indistinguishable from
+        equipment degradation together with a change of conditions. For offset drift $\delta_t=vtu$ the attribution
+        time is $\sqrt{\lambda^\ast(r_s,\nu,\alpha)}\,\sigma/(v\|P_su\|)$.
+  \item[(iv)] \emph{Isolation.} If at most one sensor drifts at a time, an alarm of $A_{\rm res}$ whose residual
+        $\Pperp(y_t-z_0)$ is not aligned with any single-sensor signature $\Pperp e_j$ points to the equipment; one
+        aligned with $\Pperp e_j$ is confusable with sensor $j$ unless $A_s$ also alarms.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+$GBx_t\in\mathcal V_x\subseteq\mathcal V_q$ and $Ge_t\in\mathcal V_q$, so $P_s(y_t-z_0)=P_sc^s_t+P_s\varepsilon_t$; apply
+Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,E]$ for (iii), and with the induced conditions of
+Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
+\end{proof}
+
+The proposition answers the question by counting. With \emph{one sensor}, or $m\le n$, none of the three causes is
+detectable without priors, and an alarm can be any of them: a single-signal detector watches the distribution of its
+signal, not the health of anything. With $r_s=0$, no hardware duplicates and no health-invariant relations among the
+measured quantities, a residual alarm says that the equipment \emph{or} a sensor changed, never which; this is the
+typical machine-monitoring case, where every relation used by a normal-behaviour model depends on the health of the
+machine. With $r_q=0$, nothing between the conditions and the sensors can degrade, and every residual alarm is a
+sensor fault. Ambient monitoring is this case, and only process-scale statistics ($T^2$, densities, envelopes) see the
+atmosphere change, at a level that depends on the prior. Process plants with mass balances over measured flows have
+$r_s>0$ and $r_q>0$, and both attributions are possible: this is gross-error detection in data
+reconciliation~\cite{narasimhan2000}, with the level guarantee of~(iii). Feedback blurs the boundary: a controller that
+sees a drifting transmitter moves the true quantity, so sensor drift turns into a real change of the process, the
+Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system acquired a degree of freedom the model
+lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
+told apart from one only by its signature.
+
+\begin{table}[!t]
+\caption{What an alarm can mean}\label{tab:attrib}
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.29\columnwidth}>{\raggedright}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.28\columnwidth}@{}}
+\toprule
+Statistic & Fires on & Requires\\
+\midrule
+process scale ($T^2$, density, envelope) & conditions, equipment or sensors & prior on the conditions\\
+residual $\Pperp$ & equipment or sensors & $r>0$\\
+sensor residual $P_s$ & sensors only & $r_s>0$\\
+$\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_s>0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
 \section{Synthetic Validation}\label{sec:validation}
 %======================================================================
 We test nine predictions (P1--P9) by simulation (code and data in the accompanying repository). Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3
@@ -791,6 +877,7 @@ R7 & windows to process memory; matched realised levels & \eqref{eq:floor} & A4 
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
 R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
+R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & case A, closed-loop TEP\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -826,13 +913,19 @@ R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estim
         that operate near their zero, are not reliably monitored, nor are controlled variables seen by a single
         transmitter: add redundancy or reference checks
         (Theorem~\ref{thm:reliable}; Fig.~\ref{fig:certify}).
+  \item[R11] \emph{Decide what an alarm is to mean before choosing the signals.} Attributing alarms to sensors needs
+        sensor redundancy $r_s>0$, from duplicate sensors or balances over measured quantities; attributing them to the
+        equipment needs $r_q>0$ and $r_s>0$; changes of the conditions are seen only through priors. A single-signal
+        detector cannot tell any of them apart (Proposition~\ref{prop:attrib}).
 \end{enumerate}
 
 %======================================================================
 \section{Conclusion}
 %======================================================================
 Whether unsupervised monitoring can detect drift is decided before any algorithm is chosen: by redundancy, by the
-operating envelope and by what is assumed about the operating conditions. Algorithms enter only through the shape
+operating envelope and by what is assumed about the operating conditions. What an alarm means is decided the same
+way: by how the redundancy splits into relations that only sensor faults can break and directions in which the
+equipment can move; with one signal, an alarm cannot be attributed at all. Algorithms enter only through the shape
 of their acceptance region, which fixes a blind spot for contracting degradation and a time to failure through the
 reach. The theory explains why classical residual monitoring is hard to beat for sensor faults, why flexible learned
 detectors respond slowly to drift on redundant data, why detectors must be compared at matched realised levels, and

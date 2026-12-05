@@ -104,12 +104,14 @@ given the conditions (concept drift), the second a change of the law of the cond
 
 Simulation studies routinely show detectors' alarm rates rising as drift accumulates.
 Simulations, however, do not say when detection \emph{must}
-fail or why. We ask three structural questions:
+fail or why. We ask four structural questions:
 \begin{enumerate}[label=(\roman*)]
   \item When is degradation detectable \emph{at all}, by any method using the signals alone?
   \item When is it detectable by a \emph{pointwise} detector, one that scores each sample
         separately?
   \item When it is detectable, \emph{how fast}, and what does the speed depend on?
+  \item When an alarm is raised, did the conditions, the equipment or a sensor change
+        (Section~\ref{sec:attribution})?
 \end{enumerate}
 
 \paragraph{Approach.} A pointwise detector is just an acceptance region $A$ in signal space
@@ -275,6 +277,7 @@ All results are derived from the following assumptions; each result states the s
   \item[A2 (degradation)] Degradation changes the map, $h\to h_t$, and nothing else: in the linear form, gain drift
         $\Delta S_t$ and offset drift $\delta_t$. Sensor replacement and process modifications also change $h$ and are
         not distinguished from degradation. Faults outside the monitored unit that change only $x_t$ fall under A4.
+        Equipment and sensor degradation are separated in Section~\ref{sec:attribution}.
   \item[A3 (noise)] $\varepsilon_t$ is i.i.d.\ $\mathcal N(0,\sigma^2I_m)$ and independent of the present and past
         conditions; feedback through strictly causal controllers is allowed. Known correlation is removed by whitening;
         non-Gaussian noise needs a held-out threshold (Proposition~\ref{prop:finite}).
@@ -1030,6 +1033,92 @@ gain loss, 5\%/unit time & $t^\ast_{0.3}$; alarm-curve RMS error & $12.4$ ($12.9
 \end{table}
 
 %======================================================================
+\section{What does an alarm detect?}\label{sec:attribution}
+%======================================================================
+An alarm says that the signals left their reference behaviour. Three causes compete: the operating conditions changed
+(new load, a different atmosphere), the equipment degraded, or a sensor drifted. The map $h$ of~\eqref{eq:modelnl}
+lumps the last two. To separate them, write it as a composition: the equipment maps conditions to physical quantities
+$q_t\in\R^p$ (temperatures, flows, concentrations at the sensor locations), and the sensors map quantities to signals,
+\begin{equation}\label{eq:twolayer}
+  q_t=Bx_t+b_0+e_t,\qquad y_t=G_tq_t+g_t+\varepsilon_t,
+\end{equation}
+so that $S=GB$ with $G:=G_0$. Equipment degradation enters as a displacement $e_t$ of the quantities (in the linear
+form $e_t=\Delta B_tx_t+\Delta b_t$), sensor degradation as gain $\Delta G_t$ and offset $\delta_t=g_t-g_0$. Physics
+restricts $e_t$: conservation of mass and energy, kinematic constraints and other relations hold for \emph{every}
+health state of the equipment, so $e_t$ lies in a subspace $\mathcal E\subseteq\R^p$, the directions that health can
+move. Let $E$ be a basis of $\mathcal E$, and define in signal space
+\[
+  \mathcal V_x:=\range(GB)\subseteq\mathcal V_q:=\range(G[B,\,E]),\qquad r_q:=\dim\mathcal V_q-n,\quad r_s:=m-\dim\mathcal V_q,
+\]
+so that $r=r_q+r_s$. $\mathcal V_x$ holds what the conditions can do; $\mathcal V_q$ what conditions and equipment can
+do together. Let $P_s$ project onto $\mathcal V_q^\perp$. The \emph{sensor redundancy} $r_s$ counts the relations among
+the signals that no change of conditions or equipment can break: two sensors reading the same quantity, or balances
+over measured flows. The \emph{equipment visibility} $r_q$ counts the directions in which degradation of the
+equipment shows beyond a change of conditions.
+
+\begin{proposition}[Attribution]\label{prop:attrib}
+Under~\eqref{eq:twolayer}, A3 and $e_t\in\mathcal E$, with $c^s_t:=\Delta G_tq_t+\delta_t$ the displacement caused by the
+sensors and $z_0:=g_0+Gb_0$:
+\begin{enumerate}
+  \item[(i)] \emph{Conditions.} A change of conditions leaves $\Pperp(y_t-z_0)$ and $P_s(y_t-z_0)$ unchanged; it is
+        detectable only through a prior on the conditions.
+  \item[(ii)] \emph{Equipment.} Equipment degradation is Level~0 iff $\Pperp Ge_t=0$ a.s.\ and the induced conditions
+        are admissible; otherwise $A_{\rm res}$ detects it as in Theorem~\ref{thm:reliable} with $c_t=\Pperp Ge_t$.
+        It never changes $P_s(y_t-z_0)$.
+  \item[(iii)] \emph{Sensors.} The test $A_s:=\{\|P_s(y-z_0)\|^2\le\sigma^2\chi^2_{r_s,1-\nu}\}$ has level $\nu$ for every
+        law and dynamics of the conditions \emph{and} every equipment degradation in $\mathcal E$, and alarms with
+        probability $F_{r_s}(\|P_sc^s_t\|^2/\sigma^2)$. Sensor drift with $P_sc^s_t=0$ is indistinguishable from
+        equipment degradation together with a change of conditions. For offset drift $\delta_t=vtu$ the attribution
+        time is $\sqrt{\lambda^\ast(r_s,\nu,\alpha)}\,\sigma/(v\|P_su\|)$.
+  \item[(iv)] \emph{Isolation.} If at most one sensor drifts at a time, an alarm of $A_{\rm res}$ whose residual
+        $\Pperp(y_t-z_0)$ is not aligned with any single-sensor signature $\Pperp e_j$ points to the equipment; one
+        aligned with $\Pperp e_j$ is confusable with sensor $j$ unless $A_s$ also alarms.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+$GBx_t\in\mathcal V_x\subseteq\mathcal V_q$ and $Ge_t\in\mathcal V_q$, so $P_s(y_t-z_0)=P_sc^s_t+P_s\varepsilon_t$; apply
+Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,E]$ for (iii), and with the induced conditions of
+Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
+\end{proof}
+
+The proposition answers the question by counting. With \emph{one sensor}, or $m\le n$, none of the three causes is
+detectable without priors, and an alarm can be any of them: a single-signal detector watches the distribution of its
+signal, not the health of anything. With $r_s=0$, no hardware duplicates and no health-invariant relations among the
+measured quantities, a residual alarm says that the equipment \emph{or} a sensor changed, never which; this is the
+typical machine-monitoring case, where every relation used by a normal-behaviour model depends on the health of the
+machine. With $r_q=0$, nothing between the conditions and the sensors can degrade, and every residual alarm is a
+sensor fault. Ambient monitoring is this case, and only process-scale statistics ($T^2$, densities, envelopes) see the
+atmosphere change, at a level that depends on the prior. Process plants with mass balances over measured flows have
+$r_s>0$ and $r_q>0$, and both attributions are possible: this is gross-error detection in data
+reconciliation~\cite{narasimhan2000}, with the level guarantee of~(iii). Feedback blurs the boundary: a controller that
+sees a drifting transmitter moves the true quantity, so sensor drift turns into a real change of the process, the
+Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system acquired a degree of freedom the model
+lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
+told apart from one only by its signature.
+
+\begin{table}[h]
+\caption{What an alarm can mean}\label{tab:attrib}
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.29\textwidth}>{\raggedright}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
+\toprule
+Statistic & Fires on & Requires\\
+\midrule
+process scale ($T^2$, density, envelope) & conditions, equipment or sensors & prior on the conditions\\
+residual $\Pperp$ & equipment or sensors & $r>0$\\
+sensor residual $P_s$ & sensors only & $r_s>0$\\
+$\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_s>0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nonlinear form.} With $q=f_\psi(x)$ and $y=g_\phi(q)+\varepsilon$, let $\mathcal K:=\bigcup_\psi f_\psi(\X)$ be the
+quantities reachable under any health state of the equipment. The calibration manifold $\mathcal M=g(f(\X))$ is nested
+in $\mathcal M_q:=g(\mathcal K)$, and Theorem~\ref{thm:level0nl} applied to the two classes of hypotheses gives the same
+picture: equipment degradation is detectable iff it leaves $\mathcal M$ (or implies inadmissible conditions), sensor
+degradation is attributable iff it leaves $\mathcal M_q$, and a change confined to $\mathcal M_q\setminus\mathcal M$
+can be either. Locally, $\mathcal V_x$ and $\mathcal V_q$ are the tangent spaces of $\mathcal M$ and $\mathcal M_q$.
+
+%======================================================================
 \section{Mapping to industrial settings}\label{sec:domains}
 %======================================================================
 
@@ -1575,6 +1664,7 @@ R7 & windows to process memory; matched realised levels & Prop.~\ref{prop:floor}
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline}, Prop.~\ref{prop:box} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
 R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
+R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & case A, closed-loop TEP\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1614,6 +1704,10 @@ R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estim
         (Proposition~\ref{prop:estimated}). Sensors whose $\bar t_j$ exceeds the recalibration interval, and gain loss of
         sensors that operate near their zero, are not reliably monitored: add redundancy or reference checks
         (Theorem~\ref{thm:reliable}, Remark~\ref{rem:cert}; Fig.~\ref{fig:certify}).
+  \item \emph{Decide what an alarm is to mean before choosing the signals.} Attributing alarms to sensors needs sensor
+        redundancy $r_s>0$, from duplicate sensors or balances over measured quantities; attributing them to the
+        equipment needs $r_q>0$ and $r_s>0$; changes of the conditions are seen only through priors. A single-signal
+        detector cannot tell any of them apart (Proposition~\ref{prop:attrib}).
 \end{enumerate}
 
 \clearpage
@@ -1632,6 +1726,8 @@ non-asymptotic bound of Proposition~\ref{prop:finite} is valid but conservative.
 \bibitem{tancev2021} G.~Tancev, Relevance of drift components and unit-to-unit variability in the predictive
   maintenance of low-cost electrochemical sensor systems in air quality monitoring, \emph{Sensors} \textbf{21}(9),
   3298 (2021).
+\bibitem{narasimhan2000} S.~Narasimhan and C.~Jordache, \emph{Data Reconciliation and Gross Error Detection: An
+  Intelligent Use of Process Data}, Gulf Publishing, Houston, 2000.
 \bibitem{zimmerman2018} N.~Zimmerman et al., A machine learning calibration model using random forests to
   improve sensor performance for lower-cost air quality monitoring, \emph{Atmos.\ Meas.\ Tech.}
   \textbf{11}, 291--313 (2018).
