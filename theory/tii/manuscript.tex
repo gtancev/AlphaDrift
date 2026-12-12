@@ -47,8 +47,8 @@ redundancy makes other drift visible on the noise scale. The residual test, whic
 conditions do and detects drift within a time certified from calibration data, close to the best any pointwise detector
 with that guarantee can achieve; sequential tests on the residual keep the guarantee with certified delays. Splitting the residual once more decides whether an alarm
 points to the sensors or the equipment. Simulations and three case studies (electrochemical sensors,
-the Tennessee Eastman process, wind turbines) confirm the predictions, with certified and
-observed detection times within about 10\%, and show where the assumptions fail.
+the Tennessee Eastman process, wind turbines) confirm the predictions, with observed detection
+times 0.9--1.2 times the certified ones, and show where the assumptions fail.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -122,7 +122,7 @@ in which the equipment can move. A running example of two gas sensors follows th
         the operating conditions, with a test for sensor faults whose level holds under any condition change and any
         modelled equipment degradation, and a signature check for degradation the model does not contain; tested in a
         closed-loop plant with drifting reaction kinetics and with faults absent from the reference data.
-  \item Validation by simulation, on two real data sets (a co-located network of electrochemical gas sensors and wind
+  \item Validation by simulation, on two real datasets (a co-located network of electrochemical gas sensors and wind
         turbines) and on the Tennessee Eastman benchmark in open and closed loop, including a comparison of certified and observed
         detection times, and design rules for monitoring under drift (Section~\ref{sec:rules}).
 \end{enumerate}
@@ -624,15 +624,15 @@ Under the hypotheses of Theorem~\ref{thm:reliable}:
         likelihood ratio, windowed tests) has the same in-control run-length distribution as for pure noise, which can
         be computed once.
   \item[(ii)] Let $g_t:=u_\perp^\top\Pperp(y_t-z_0)/\sigma$ with $u_\perp:=\Pperp u/\kappa(u)$, and let the CUSUM
-        $S_t=\max(0,S_{t-1}+g_t-k)$ alarm when $S_t>h$. Under offset drift $\delta_t=v(t-t_0)u$, with $a:=v\kappa(u)/\sigma$ per
+        $L_t=\max(0,L_{t-1}+g_t-k)$, $L_0=0$, alarm when $L_t>H$. Under offset drift $\delta_t=v(t-t_0)u$, with $a:=v\kappa(u)/\sigma$ per
         sample, it alarms within $t$ samples of the onset with probability at least
-        $\Phi\big((a\,t(t+1)/2-kt-h)/\sqrt t\big)$. Its median delay is at most the smallest $t$ with $a\,t(t+1)/2\ge kt+h$,
-        about $(k+\sqrt{k^2+2ah})/a$; this median bound holds for any zero-mean Gaussian noise sequence, also an
+        $\Phi\big((a\,t(t+1)/2-kt-H)/\sqrt t\big)$. Its median delay is at most the smallest $t$ with $a\,t(t+1)/2\ge kt+H$,
+        about $(k+\sqrt{k^2+2aH})/a$; this median bound holds for any zero-mean Gaussian noise sequence, also an
         autocorrelated one.
 \end{enumerate}
 \end{proposition}
 The idea of (ii) is that the CUSUM is never below the running sum of $g_s-k$ since the onset, whose mean grows like
-$a\,t^2/2$ (Appendix). For slow drift the bound is about $2k/a+h/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best
+$a\,t^2/2$ (Appendix). For slow drift the bound is about $2k/a+H/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best
 pointwise test: with $k=0.5$ the constant falls from 1.64 to 1, at an in-control run length of thousands of samples
 instead of $1/\nu=20$.
 
@@ -849,7 +849,7 @@ P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\
 P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (IF)\\
 P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\
 P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\
-P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; iid formula $2.6\times$ low\\
+P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; i.i.d.\ formula $2.6\times$ low\\
 P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\
 P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 ($N=1000$ / 300) & 0.082 / 0.173\\
 P9 noise, fault types (Thm.~\ref{thm:reliable}, Prop.~\ref{prop:hetero}) & AR(1): $\tau_{\rm int}=2.65$; level with condition-dependent noise 0.196 & 2.63; 0.197, 0.050 whitened; $t_4$: 5\% late\\
@@ -1017,7 +1017,7 @@ alarm rate reaches $0.5$; the prediction for the ellipsoid is~\eqref{eq:split}, 
 where $v$ is the drift speed in signal standard deviations and $r_j=(\Lambda_{jj})^{-1/2}$, from the fitted precision
 matrix $\Lambda$, is the standardised residual spread of signal $j$ given all others.
 
-\emph{Tennessee Eastman process.} We use the fault-free runs of~\cite{rieth2018} for the benchmark
+\emph{Tennessee Eastman process (TEP).} We use the fault-free runs of~\cite{rieth2018} for the benchmark
 plant~\cite{downs1993}: the 22 continuously measured variables at 3-min sampling, models fitted on 150 training runs
 (25\,h each), thresholds on 100 further runs, and 150 test runs (48\,h), with drift from hour 8 at $0.1$ standard
 deviations per hour, or gain loss of $0.2\%$ per hour about the physical zero. The drift is injected after simulation,
@@ -1223,8 +1223,8 @@ detects every drift with an off-manifold component within a time certified per s
 dimension-dependent factor of the best time any pointwise detector with that guarantee can achieve. Sequential
 tests on the residual keep the guarantee and detect slow drift sooner, with a certified delay. The guarantees are exact
 for noise that is Gaussian given the operating point and approximate otherwise (Table~\ref{tab:validity}); they are
-linear or local, and the nonlinear theory is global only for what cannot be detected. Observed detection times were 0.90--0.98 of the certified ones on the process plant and
-had a median of 1.03 on the turbines, in open and closed loop, except for controlled variables seen by a single transmitter, where feedback makes the drift Level~0; a CUSUM bank on the plant alarmed within its certified delay for every
+linear or local, and the nonlinear theory is global only for what cannot be detected. Observed detection times were 0.90--0.98 of the certified ones on the process plant in open
+loop and 0.93--1.16 in closed loop, and had a median of 1.03 on the turbines, except for controlled variables seen by a single transmitter, where feedback makes the drift Level~0; a CUSUM bank on the plant alarmed within its certified delay for every
 detected sensor. The guarantee rests on stationary residual noise, which an unseen season broke on the turbines, so the level must be
 checked on time-ordered data. Real ageing of the gas sensors was large but common to the devices, and went undetected
 as Level~0 predicts.
@@ -1301,11 +1301,11 @@ $\Phi(vt\kappa/\sigma-z_{1-\nu})\ge\alpha$ gives the bound.
 \begin{proof}[Proof of Proposition~\ref{prop:seq}]
 \emph{Idea:} the CUSUM dominates the running sum since the onset, and that sum is Gaussian with a quadratically growing
 mean. (i) is Theorem~\ref{thm:reliable}(i): the healthy residual sequence has a law that does not involve the
-conditions. (ii) Since $\max(0,\cdot)\ge\cdot$ and $S_{t_0}\ge0$, $S_{t_0+t}\ge\sum_{s=1}^t(g_{t_0+s}-k)$. Given the
+conditions. (ii) Since $\max(0,\cdot)\ge\cdot$ and $L_{t_0}\ge0$, $L_{t_0+t}\ge\sum_{s=1}^t(g_{t_0+s}-k)$. Given the
 conditions, $g_{t_0+s}=as+\xi_s$ with $\xi_s=u_\perp^\top\Pperp\varepsilon_{t_0+s}/\sigma$ i.i.d.\ $\mathcal N(0,1)$, because
-$u_\perp^\top\Pperp\delta_{t_0+s}=sv\kappa(u)$. The sum is $\mathcal N(a\,t(t+1)/2-kt,\,t)$, which exceeds $h$ with the stated
+$u_\perp^\top\Pperp\delta_{t_0+s}=sv\kappa(u)$. The sum is $\mathcal N(a\,t(t+1)/2-kt,\,t)$, which exceeds $H$ with the stated
 probability. For any zero-mean Gaussian sequence $(\xi_s)$ the sum is Gaussian with mean $a\,t(t+1)/2-kt$, so it exceeds
-$h$ with probability at least $1/2$ once that mean exceeds $h$.
+$h$ with probability at least $1/2$ once that mean exceeds $H$.
 \end{proof}
 \begin{proof}[Proof of Proposition~\ref{prop:estimated}]
 \emph{Idea:} sampling error tilts each estimated process direction towards the residual space by an amount of order
