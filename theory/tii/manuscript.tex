@@ -545,6 +545,8 @@ The idea is the running example's parity relation. The residual $\Pperp(y_t-z_0)
 conditions can do, so what remains is noise plus the part $c_t$ of degradation across $\mathcal M$
 (Fig.~\ref{fig:intuition}b). Its healthy law is known whatever the process does, so a threshold set once holds
 everywhere, and its growth under drift can be computed in advance.
+
+\subsection{The Guarantee}\label{sec:guarantee}
 \begin{theorem}[Reliability]\label{thm:reliable}
 Under~\eqref{eq:model}, let $\varepsilon_t$ be independent of $(x_s)_{s\le t}$; this allows feedback through any
 controller that uses past measurements only.
@@ -567,28 +569,6 @@ takes to detect a drift is noise level times a constant, divided by the speed of
 $\mathcal M$; (iii) no detector with the same guarantee can be much faster, because the part along $\mathcal M$ could
 always be a change of conditions. The proof (Appendix) rests on one identity: degraded data at $x$ equal healthy data at the induced operating point
 $x'$ (Theorem~\ref{thm:level0}) plus $c_t(x)$, so a detector that must hold its level at $x'$ can use only $c_t(x)$.
-Part (iii) covers pointwise detectors only. Detectors with extra information (logged conditions, references) are
-outside the class, and so are sequential tests~\cite{page1954,xie2021}, which accumulate evidence over time and detect slow drift earlier.
-They inherit the guarantee of part~(i), and their delay can be certified as well.
-\begin{proposition}[Sequential residual tests]\label{prop:seq}
-Under the hypotheses of Theorem~\ref{thm:reliable}:
-\begin{enumerate}
-  \item[(i)] In the healthy state the residuals $\Pperp(y_t-z_0)$ are i.i.d.\ $\mathcal N(0,\sigma^2\Pperp)$ for every law
-        and dynamics of the conditions, so every sequential statistic of the residuals (CUSUM, EWMA, generalised
-        likelihood ratio, windowed tests) has the same in-control run-length distribution as for pure noise, which can
-        be computed once.
-  \item[(ii)] Let $g_t:=u_\perp^\top\Pperp(y_t-z_0)/\sigma$ with $u_\perp:=\Pperp u/\kappa(u)$, and let the CUSUM
-        $S_t=\max(0,S_{t-1}+g_t-k)$ alarm when $S_t>h$. Under offset drift $\delta_t=v(t-t_0)u$, with $a:=v\kappa(u)/\sigma$ per
-        sample, it alarms within $t$ samples of the onset with probability at least
-        $\Phi\big((a\,t(t+1)/2-kt-h)/\sqrt t\big)$. Its median delay is at most the smallest $t$ with $a\,t(t+1)/2\ge kt+h$,
-        about $(k+\sqrt{k^2+2ah})/a$; this median bound holds for any zero-mean Gaussian noise sequence, also an
-        autocorrelated one.
-\end{enumerate}
-\end{proposition}
-The idea of (ii) is that the CUSUM is never below the running sum of $g_s-k$ since the onset, whose mean grows like
-$a\,t^2/2$ (Appendix). For slow drift the bound is about $2k/a+h/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best
-pointwise test: with $k=0.5$ the constant falls from 1.64 to 1, at an in-control run length of thousands of samples
-instead of $1/\nu=20$.
 
 The theorem turns the hierarchy into a dichotomy. Degradation is reliably detectable exactly where it has an
 off-manifold component, and the residual test detects it within a factor $\sqrt{\lambda^\ast(r,\nu,\alpha)}/
@@ -617,6 +597,33 @@ turns the offset into a real change of that variable, $\delta\in\range(S)$: the 
 (Corollary~\ref{cor:baseline}). Closed-loop calibration holds that direction still ($\gamma_k\to0$,
 Proposition~\ref{prop:estimated}), so a certificate fitted on it is wrong there. Under gain loss the loop raises
 $|s_j^\top x|$ and $\|c_t\|$. Feedback hides degradation from the drifting signal itself (Section~\ref{sec:more}).
+
+\subsection{Extensions}\label{sec:extensions}
+The theorem assumes a known model, Gaussian noise of constant scale and a pointwise detector. Each assumption can be
+relaxed with the guarantee kept, exactly or approximately.
+
+\emph{Sequential tests:} Part (iii) of Theorem~\ref{thm:reliable} covers pointwise detectors only. Detectors with extra information (logged conditions, references) are
+outside the class, and so are sequential tests~\cite{page1954,xie2021}, which accumulate evidence over time and detect slow drift earlier.
+They inherit the guarantee of part~(i), and their delay can be certified as well.
+\begin{proposition}[Sequential residual tests]\label{prop:seq}
+Under the hypotheses of Theorem~\ref{thm:reliable}:
+\begin{enumerate}
+  \item[(i)] In the healthy state the residuals $\Pperp(y_t-z_0)$ are i.i.d.\ $\mathcal N(0,\sigma^2\Pperp)$ for every law
+        and dynamics of the conditions, so every sequential statistic of the residuals (CUSUM, EWMA, generalised
+        likelihood ratio, windowed tests) has the same in-control run-length distribution as for pure noise, which can
+        be computed once.
+  \item[(ii)] Let $g_t:=u_\perp^\top\Pperp(y_t-z_0)/\sigma$ with $u_\perp:=\Pperp u/\kappa(u)$, and let the CUSUM
+        $S_t=\max(0,S_{t-1}+g_t-k)$ alarm when $S_t>h$. Under offset drift $\delta_t=v(t-t_0)u$, with $a:=v\kappa(u)/\sigma$ per
+        sample, it alarms within $t$ samples of the onset with probability at least
+        $\Phi\big((a\,t(t+1)/2-kt-h)/\sqrt t\big)$. Its median delay is at most the smallest $t$ with $a\,t(t+1)/2\ge kt+h$,
+        about $(k+\sqrt{k^2+2ah})/a$; this median bound holds for any zero-mean Gaussian noise sequence, also an
+        autocorrelated one.
+\end{enumerate}
+\end{proposition}
+The idea of (ii) is that the CUSUM is never below the running sum of $g_s-k$ since the onset, whose mean grows like
+$a\,t^2/2$ (Appendix). For slow drift the bound is about $2k/a+h/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best
+pointwise test: with $k=0.5$ the constant falls from 1.64 to 1, at an in-control run length of thousands of samples
+instead of $1/\nu=20$.
 
 \emph{Estimated model:} In practice $\Pperp$ comes from finite calibration data. With finite data the estimated
 manifold is slightly tilted; far from the calibration mean, the tilt lets process variation leak into the residual,
@@ -658,7 +665,7 @@ Both parts follow from $\Pperp\varepsilon_t\mid x_t\sim\mathcal N(0,\Pi(x_t))$, 
 the operating point is estimated, $\hat x=S^+(y-z_0)$, the level error is of the order of the relative change of $\Pi$
 over one noise standard deviation of $\hat x$: small when noise varies smoothly with the conditions. In simulation,
 noise growing with one condition raised the level of the plain test to 0.20, and local whitening restored 0.050
-(extended version). Table~\ref{tab:validity} collects when the guarantees are exact, approximate or lost.
+(extended version).
 
 \begin{table}[t]\centering\footnotesize
 \caption{When the Guarantees of Theorem~\ref{thm:reliable} Hold}\label{tab:validity}
@@ -679,6 +686,10 @@ operating points outside calibration; unseen season; noise changing for other re
 \end{tabular}
 \end{table}
 
+\subsection{Scope of the Guarantees}\label{sec:scope}
+Table~\ref{tab:validity} collects when the guarantees are exact, approximate or lost. Two cases need more than the
+table: curved responses and learned models.
+
 \emph{Nonlinear response:} Under a fixed $\Pperp$, curvature of $\mathcal M$ leaks process variation into the residual;
 a local linearisation removes the leak: with $\hat x$ the
 nonlinear least-squares fit of $y$ on $h$ and $J$ the Jacobian of $h$ at $\hat x$, the residual $y-h(\hat x)$ lies,
@@ -697,10 +708,8 @@ A learned manifold that is too thick hides drift, and one that extrapolates poor
 checked only on data (Section~\ref{sec:more}). Guarantees for learned representations are therefore conditional on
 calibration coverage, and making them unconditional remains open.
 
-\emph{Hypotheses and practice:} The guarantees need (a) stationary noise independent of the conditions (A3), (b) a
-residual subspace free of process directions (A6) and (c) a linear or locally linearised response (A1). Heavy tails need a held-out
-threshold, with $\lambda^\ast$ solved at it (P9). The realised level on time-ordered
-held-out data spanning the expected operating changes tests (a)--(c). The certificate needs no prior on the conditions;
+\emph{In practice:} The realised level on time-ordered held-out data spanning the expected operating changes tests
+the hypotheses of the table at once (C5 in Section~\ref{sec:rules}). The certificate needs no prior on the conditions;
 the envelope priors of Levels~0--1 need only a support, from physics and design (non-negativity, rated ranges,
 balances, actuator limits). Sensor replacement or process modifications change $h$ and are flagged like degradation;
 telling them apart needs maintenance records.
@@ -833,6 +842,16 @@ P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% level quantile 0.062 & 0
 P11 CUSUM delay (Prop.~\ref{prop:seq}) & median $\le$ bound & holds at all 7 speeds; 0.89 of bound at the fastest\\\bottomrule
 \end{tabular}
 \end{table}
+
+\emph{Protocol:} All studies in Sections~\ref{sec:validation}--\ref{sec:more} follow one protocol. Detectors keep fixed settings that are not tuned on degraded
+data, because an unsupervised monitor has none: isolation forest with 200 trees, RBF one-class SVM with the default
+kernel width and $\nu$ as its outlier share, LOF with 50 neighbours, robust covariance by minimum covariance determinant,
+PCA retaining 90\% of variance (three gases in the sensor network), and tanh autoencoders with a bottleneck of the same
+size and 32 (64 for the turbines) hidden units. Every model is fitted on one part of the healthy data in time order and
+its threshold is the $\nu$-quantile of its score on a later, held-out part; the matched-level variant sets it on the
+undegraded test data instead, to compare shapes. Uncertainty is reported as bootstrap intervals over devices (sensor
+network), ensembles of 20 or more runs (plant, simulations) and quartiles over signal and dataset pairs (turbines);
+calibration length, $\nu$, criterion and seeds are varied in the robustness checks.
 
 We test eleven predictions (P1--P11) by simulation (code and data in the accompanying repository). Unless stated otherwise, $m=n=3$ with $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3
 cross-sensitive), Gaussian conditions with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$, correlation
@@ -977,16 +996,6 @@ realised level.
 %======================================================================
 \section{Process Plant and Wind Turbines}\label{sec:more}
 %======================================================================
-\emph{Protocol:} All studies follow one protocol. Detectors keep fixed settings that are not tuned on degraded
-data, because an unsupervised monitor has none: isolation forest with 200 trees, RBF one-class SVM with the default
-kernel width and $\nu$ as its outlier share, LOF with 50 neighbours, robust covariance by minimum covariance determinant,
-PCA retaining 90\% of variance (three gases in the sensor network), and tanh autoencoders with a bottleneck of the same
-size and 32 (64 for the turbines) hidden units. Every model is fitted on one part of the healthy data in time order and
-its threshold is the $\nu$-quantile of its score on a later, held-out part; the matched-level variant sets it on the
-undegraded test data instead, to compare shapes. Uncertainty is reported as bootstrap intervals over devices (sensor
-network), ensembles of 20 or more runs (plant, simulations) and quartiles over signal and dataset pairs (turbines);
-calibration length, $\nu$, criterion and seeds are varied in the robustness checks.
-
 Two further datasets test the Level-2 results quantitatively, sensor by sensor (Fig.~\ref{fig:reach}). In both,
 an offset ramp or gain loss is injected on one signal at a time and $t^\ast_{0.5}$ is the first time at which the
 alarm rate reaches $0.5$; the prediction for the ellipsoid is~\eqref{eq:split}, $t^\ast_{0.5}=\sqrt{\lambda^\ast}\,r_j/v$,
