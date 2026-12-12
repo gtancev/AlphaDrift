@@ -37,18 +37,18 @@
 \begin{abstract}
 Unsupervised anomaly detectors monitor industrial equipment through its sensors. An alarm should mean that the
 equipment or a sensor degraded, not that the operating conditions changed, and an engineer then needs to know which of
-the three it was. We develop an algorithm-independent theory of when detection is possible, reliable and attributable,
+these it was. We develop an algorithm-independent theory of when detection is possible, reliable and attributable,
 treating a pointwise detector as an acceptance region in signal space and the conditions as a latent process within an
 operating envelope. Degradation falls into three levels: no method can detect it, because an admissible change of
 conditions reproduces the data; no symmetric convex region can; or it is detected at a time equal to the region's reach
-divided by the drift speed. Uniform gain loss per latent variable is therefore undetectable for any number of sensors,
-and redundancy makes other drift visible on the noise scale. The residual test holds its false-alarm rate whatever the
+divided by the drift speed. At the first level lies uniform gain loss per latent variable, for any number of sensors;
+redundancy makes other drift visible on the noise scale. The residual test holds its false-alarm rate whatever the
 conditions do and detects drift within a time certified from calibration data, close to the best any pointwise detector
-with that guarantee can achieve; sequential tests on the residual keep the guarantee and have certified delays. Detecting degradation is not identifying its source: whether an alarm points to the
+with that guarantee can achieve; sequential tests on the residual keep the guarantee with certified delays. Whether an alarm points to the
 sensors, the equipment or the conditions depends on how the redundancy splits into relations that only sensor faults
 can break and directions in which the equipment can move. Simulations and three case studies (electrochemical sensors,
-the Tennessee Eastman process in open and closed loop, wind turbines) confirm the predictions and show where the
-assumptions fail.
+the Tennessee Eastman process, wind turbines) confirm the predictions, with certified and
+observed detection times within about 10\%, and show where the assumptions fail.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -77,14 +77,15 @@ conditions, but also upsets and faults of upstream units, which shift the condit
 envelope. In machine-learning terms the first is concept drift and the second covariate
 shift~\cite{quionero2009,gama2014,lu2019}. Where the line falls is a modelling choice: the health of the monitored
 unit, equipment or instrument, enters the map from conditions to signals; whatever drives the unit from outside
-enters the conditions, so a fault of one unit is a change of conditions for the next. Simulation studies show alarm rates rising with accumulated drift, but not
-when detection \emph{must} fail, or why.
+enters the conditions, so a fault of one unit is a change of conditions for the next. Simulation studies show alarm rates rising with accumulated drift~\cite{tancev2021}, but
+not when detection \emph{must} fail, or why. Deployment needs exactly that: which degradation a monitor can miss
+whatever algorithm it uses, and whether an alarm can be trusted to be about the unit.
 
 We ask five questions. (i) When is degradation detectable at all from the signals? (ii) When is it detectable by
 a pointwise detector that scores each sample separately? (iii) When it is detectable, how fast? (iv) When can
 both the false-alarm rate and the detection time be guaranteed before deployment? (v) When an alarm is raised, did
-the conditions, the equipment or a sensor change? The key
-observation is that a pointwise detector is an acceptance region $A$ in signal space; algorithms differ only in
+the conditions, the equipment or a sensor change? Questions (i)--(iii) concern what can be detected, (iv) how reliably
+and (v) what an alarm means. The key observation is that a pointwise detector is an acceptance region $A$ in signal space; algorithms differ only in
 the shape of the region they return. Detectability then becomes a geometric question about how degradation,
 operating conditions and $A$ relate.
 
@@ -115,7 +116,7 @@ operating conditions and $A$ relate.
         modelled equipment degradation, and a signature check for degradation the model does not contain; tested in a
         closed-loop plant with drifting reaction kinetics and with faults absent from the reference data.
   \item Validation by simulation, on two real data sets (a co-located network of electrochemical gas sensors and wind
-        turbines) and on the Tennessee Eastman benchmark in open and closed loop, including certified against observed
+        turbines) and on the Tennessee Eastman benchmark in open and closed loop, including a comparison of certified and observed
         detection times, and design rules for monitoring under drift (Section~\ref{sec:rules}).
 \end{enumerate}
 The paper is built deductively: Section~\ref{sec:model} states six assumptions A1--A6, Sections~\ref{sec:level0}--\ref{sec:more}
@@ -134,15 +135,17 @@ simulations of electrochemical sensor populations found that robust covariance, 
 sizeable share of devices, because aging and changes of the atmosphere are often indistinguishable and drift can
 move into the calibration envelope~\cite{tancev2021}; the present theory explains these observations
 (Corollaries~\ref{cor:square}--\ref{cor:baseline}, Theorems~\ref{thm:anderson}--\ref{thm:dip}) and shows that
-redundancy, not the number of sensors, removes them. We add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
-the operating envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any
-detector; (c) a region-level analysis that covers learned detectors; and (d) the interplay with operating-condition
-dynamics. Nonstationary process monitoring separates normal operating changes from faults, for instance by
+redundancy, not the number of sensors, removes them. Nonstationary process monitoring separates normal operating changes from faults, for instance by
 cointegration or stationary subspaces~\cite{zhao2022}, and unsupervised drift detection and localisation for
 monitoring are surveyed in~\cite{hinder2024}; both ask whether the data changed, whereas the question here is when a
 change of the unit can be told apart from a change of its conditions at all. Adaptive monitoring with recursive or moving-window models~\cite{li2000} and concept-drift
 adaptation~\cite{gama2014,lu2019} follow the process; they can absorb slow sensor drift,
-and necessarily absorb Level~0 degradation (Section~\ref{sec:level0}).
+and necessarily absorb Level~0 degradation (Section~\ref{sec:level0}). Against this background we add (a) the
+treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with the operating
+envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any detector; (c) a
+region-level analysis that covers learned detectors; (d) the interplay with operating-condition dynamics; (e) false-alarm
+and detection-time guarantees that hold before deployment, for pointwise and sequential tests; and (f) conditions under
+which an alarm can be attributed.
 
 %======================================================================
 \section{Problem Formulation}\label{sec:model}
