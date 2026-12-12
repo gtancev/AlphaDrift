@@ -45,7 +45,7 @@ def fig_synthetic():
     e = np.array(P["eps"])
     for n, f in P["far"].items():
         if n == "Ideal ellipsoid":
-            a.plot(e, f, color=fs.BLUE, lw=1.6, zorder=3)
+            a.plot(e, f, color=fs.INK2, lw=1.6, zorder=3)
         else:
             a.plot(e, f, **fs.det_style(n), lw=1.0)
     ee = np.linspace(0, 0.15, 10)
@@ -72,7 +72,7 @@ def fig_synthetic():
     fs.panel(b, "b")
     # (c) P7: dip under log-normal operating conditions
     e = np.array(N["eps"])
-    c.plot(e, N["far"], color=fs.BLUE, lw=1.6, zorder=3)
+    c.plot(e, N["far"], color=fs.INK2, lw=1.6, zorder=3)
     ee = np.linspace(0, 0.06, 10)
     fs.theory(c, ee, NU + N["slope_theory"] * ee)
     fs.nominal(c, NU)
@@ -82,7 +82,7 @@ def fig_synthetic():
            transform=c.transAxes, ha="left", va="bottom", fontsize=6.5, color=fs.INK2)
     c.set(xlabel=r"uniform gain loss $\varepsilon$", ylabel="alarm rate")
     fs.panel(c, "c")
-    hs = [Line2D([], [], color=fs.BLUE, lw=1.6, label="ideal level set"), h("Robust covariance"),
+    hs = [Line2D([], [], color=fs.INK2, lw=1.6, label="ideal level set"), h("Robust covariance"),
           h("Isolation forest"), h("One-class SVM"), h("LOF"),
           Line2D([], [], color=fs.INK, ls="--", lw=0.9, label="theory")]
     fig.legend(handles=hs, loc="outside upper center", ncol=6)
@@ -377,7 +377,7 @@ def fig_ageing():
     fs.panel(a, "a")
     dd = R["daily"]
     b.plot(dd["day"], dd["obs"], color=fs.MAGENTA, marker="s", ms=2.4, lw=0.9, label="observed")
-    b.plot(dd["day"], dd["emp"], color=fs.INK, ls="--", lw=0.9, label="Theorem 6(ii)")
+    b.plot(dd["day"], dd["emp"], color=fs.INK, ls="--", lw=0.9, label="predicted from reference drift")
     fs.nominal(b, 0.05)
     b.set(xlabel="day", ylabel="daily alarm rate", ylim=(0, 0.3))
     b.legend(loc="upper left", fontsize=6.5)
@@ -429,7 +429,7 @@ def fig_intuition():
     arrow(a, p0, p0 + on, fs.INK2, lw=1.0)
     arrow(a, p0 + on, p0 + dlt, fs.RED, lw=1.4)
     a.text(-0.05, 0.62, "along $\\mathcal{M}$: looks like\na change of\nconditions", color=fs.INK2, **txt)
-    a.text(0.70, 0.08, "off $\\mathcal{M}$: $c=P_\\perp\\delta$,\nthe part every\nmethod can see", color=fs.RED, **txt)
+    a.text(0.70, 0.08, "off $\\mathcal{M}$: $c=P_\\perp\\delta$,\nthe only part a\nmethod can see", color=fs.RED, **txt)
     a.legend(loc="upper left", fontsize=6.3, markerscale=2.5, handletextpad=0.2)
     fs.panel(a, "b")
     # (c) thin and thick regions, and their reach
