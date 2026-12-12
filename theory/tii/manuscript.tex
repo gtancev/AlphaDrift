@@ -128,7 +128,8 @@ methods~\cite{chow1984,gertler1998} and the detectability analysis of PCA monito
 Multiplicative and drift faults have been assessed for the $T^2$ and $Q$ statistics through detection delays and fault
 detection rates~\cite{zhangjfi2017,zhangisa2017}, incipient sensor faults including gain degradation through windowed
 statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}. Low-cost
-sensor networks recalibrate on drift alarms~\cite{delia2024} or against neighbouring nodes~\cite{ahmad2024}. Monte Carlo
+sensor networks recalibrate on drift alarms~\cite{delia2024} or against neighbouring nodes~\cite{ahmad2024}, and a recent review of low-cost sensors names drift and the
+comparability of its corrections as open problems~\cite{hayward2024}. Monte Carlo
 simulations of electrochemical sensor populations found that robust covariance, LOF, one-class SVM and isolation forest miss drift on a
 sizeable share of devices, because aging and changes of the atmosphere are often indistinguishable and drift can
 move into the calibration envelope~\cite{tancev2021}; the present theory explains these observations
@@ -136,7 +137,10 @@ move into the calibration envelope~\cite{tancev2021}; the present theory explain
 redundancy, not the number of sensors, removes them. We add (a) the treatment of multiplicative faults as equivalent to admissible changes of operating conditions, with
 the operating envelope as the deciding constraint; (b) a nonlinear, law-level statement that applies to any
 detector; (c) a region-level analysis that covers learned detectors; and (d) the interplay with operating-condition
-dynamics. Adaptive monitoring with recursive or moving-window models~\cite{li2000} and concept-drift
+dynamics. Nonstationary process monitoring separates normal operating changes from faults, for instance by
+cointegration or stationary subspaces~\cite{zhao2022}, and unsupervised drift detection and localisation for
+monitoring are surveyed in~\cite{hinder2024}; both ask whether the data changed, whereas the question here is when a
+change of the unit can be told apart from a change of its conditions at all. Adaptive monitoring with recursive or moving-window models~\cite{li2000} and concept-drift
 adaptation~\cite{gama2014,lu2019} follow the process; they can absorb slow sensor drift,
 and necessarily absorb Level~0 degradation (Section~\ref{sec:level0}).
 
@@ -564,7 +568,7 @@ $\mathcal M$; (iii) no detector with the same guarantee can be much faster, beca
 always be a change of conditions. The proof (Appendix) rests on one identity: degraded data at $x$ equal healthy data at the induced operating point
 $x'$ (Theorem~\ref{thm:level0}) plus $c_t(x)$, so a detector that must hold its level at $x'$ can use only $c_t(x)$.
 Part (iii) covers pointwise detectors only. Detectors with extra information (logged conditions, references) are
-outside the class, and so are sequential tests, which accumulate evidence over time and detect slow drift earlier.
+outside the class, and so are sequential tests~\cite{page1954,xie2021}, which accumulate evidence over time and detect slow drift earlier.
 They inherit the guarantee of part~(i), and their delay can be certified as well.
 \begin{proposition}[Sequential residual tests]\label{prop:seq}
 Under the hypotheses of Theorem~\ref{thm:reliable}:
@@ -636,7 +640,7 @@ under stationary operation, given the calibration data, is $\mathrm{Beta}(N_h{+}
 and any noise law with continuous statistic; its mean is at most $\nu$.
 \end{proposition}
 The argument is a ranking one: if healthy future data are exchangeable with the held-out data, a new statistic is
-equally likely to fall at any rank among them, whatever the model and the noise law. This is exact and distribution-free~\cite{vovk2013}: with $N_h=1000$ the level exceeds 0.062 with probability 5\%. For
+equally likely to fall at any rank among them, whatever the model and the noise law. This is exact and distribution-free~\cite{vovk2013,bates2023}: with $N_h=1000$ the level exceeds 0.062 with probability 5\%. For
 operating shifts, a Davis--Kahan argument~\cite{davis1970} in relative form gives a high-probability bound on
 $\lambda_{\rm leak}$ that scales in $1/N$ like~\eqref{eq:leak} but is about 15 times conservative (extended version);
 the first-order law itself matches the simulated 95\% quantiles of $\lambda_{\rm leak}$ within 6\% (P10).
@@ -1001,7 +1005,7 @@ The same offset on three correlated pressures takes 13.3\,h (predicted 14.2\,h) 
 one-class SVM and LOF need 27--34\,h whatever $r_j$. The residual metric matters here, unlike in
 Section~\ref{sec:case}: on the most redundant sensors the weighted autoencoder needs 10\,h, the plain one 18\,h.
 
-\emph{Wind turbines.} Wind Farm A of the CARE benchmark~\cite{guck2024} contains 22 datasets of about one year of
+\emph{Wind turbines.} Normal-behaviour models of SCADA signals are the usual tool here~\cite{chesterman2023}. Wind Farm A of the CARE benchmark~\cite{guck2024} contains 22 datasets of about one year of
 10-min SCADA averages from five onshore turbines. We monitor 42 signals in normal production; redundancy is physical
 (three-phase currents, voltages and winding, inverter and transformer temperatures; generator and rotor speed) and
 ranges from $r_j=0.002$ to $0.65$. On the 11 normal datasets, models are fitted on three of every six weeks, thresholds

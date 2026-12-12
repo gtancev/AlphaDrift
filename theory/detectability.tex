@@ -167,6 +167,17 @@ operating conditions, with the operating envelope as the deciding constraint; (b
 law-level formulation that applies to any detector, not only to $T^2$/$Q$; (c) the
 region-level analysis (Levels~1--2) that covers learned detectors; and (d) the interplay with
 operating-condition dynamics.
+Multiplicative and drift faults have been assessed for the $T^2$ and $Q$ statistics through detection delays and fault
+detection rates~\cite{zhangjfi2017,zhangisa2017}, incipient sensor faults including gain degradation through windowed
+statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}.
+Low-cost sensor networks recalibrate on drift alarms~\cite{delia2024} or against neighbouring
+nodes~\cite{ahmad2024}, and a recent review of low-cost sensors names drift and the comparability of its corrections as
+open problems~\cite{hayward2024}. Nonstationary process monitoring separates normal operating changes from faults, for
+instance by cointegration or stationary subspaces~\cite{zhao2022}, and unsupervised drift detection and localisation
+for monitoring are surveyed in~\cite{hinder2024}; both ask whether the data changed, whereas the question here is when
+a change of the unit can be told apart from a change of its conditions at all. Adaptive monitoring with recursive or
+moving-window models~\cite{li2000} and concept-drift adaptation~\cite{gama2014,lu2019} follow the process; they can
+absorb slow sensor drift, and necessarily absorb Level~0 degradation (Section~\ref{sec:level0}).
 Monte Carlo simulations of electrochemical sensor populations with laboratory calibration and aging
 found that robust covariance, LOF, one-class SVM and isolation forest detect drift on most devices but fail on a
 sizeable share, because aging and changes of the atmosphere are often indistinguishable, opposite trends mask each
@@ -1020,7 +1031,7 @@ state of its conditions, and an alarm on the latter cannot be attributed to the 
 
 \paragraph{Scope of the optimality claim.} Part (iii) covers pointwise detectors only: those that decide on each sample
 alone with a fixed region. Detectors with extra information (logged conditions, references) are outside the class, and
-so are sequential tests, which accumulate evidence over time and detect slow drift earlier. They inherit the guarantee
+so are sequential tests~\cite{page1954,xie2021}, which accumulate evidence over time and detect slow drift earlier. They inherit the guarantee
 of part~(i), and their delay can be certified as well.
 \begin{proposition}[Sequential residual tests]\label{prop:seq}
 Under the hypotheses of Theorem~\ref{thm:reliable}:
@@ -1130,7 +1141,7 @@ Let the threshold be the $k$-th smallest of $N_h$ held-out healthy statistics, $
 \begin{proof}
 (i) Given the calibration data, held-out and test statistics are iid with continuous distribution function $G$;
 $G$ at the $k$-th order statistic is the $k$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(k,N_h{+}1{-}k)$, and the
-level is one minus it, with mean $(N_h{+}1{-}k)/(N_h{+}1)\le\nu$ \cite{vovk2013}.
+level is one minus it, with mean $(N_h{+}1{-}k)/(N_h{+}1)\le\nu$ \cite{vovk2013,bates2023}.
 (ii) Write $\widehat\Sigma=\Sigma^{1/2}(I+F)\Sigma^{1/2}$, $\|F\|=f$, so $(1-f)\Sigma\preceq\widehat\Sigma\preceq(1+f)\Sigma$ and, by
 min--max, the estimated residual eigenvalues lie in $[(1-f)\sigma^2,(1+f)\sigma^2]$; the whitening has norm at most
 $((1-f)\sigma^2)^{-1/2}$. With $\lambda_k=\gamma_k+\sigma^2$, $a_k=\widehat\Pperp u_k$ and $\widehat\Sigma_\perp$ the restriction of
@@ -1829,7 +1840,7 @@ the realised levels are $0.044$--$0.052$, so thresholds transfer well in simulat
         most redundant sensors against 18\,h for the plain one.
 \end{itemize}
 
-\paragraph{Wind turbines.} Wind Farm A of the CARE benchmark~\cite{guck2024} holds 22 datasets of about one year of 10-min
+\paragraph{Wind turbines.} Normal-behaviour models of SCADA signals are the usual tool here~\cite{chesterman2023}. Wind Farm A of the CARE benchmark~\cite{guck2024} holds 22 datasets of about one year of 10-min
 SCADA averages from five onshore turbines (EDP open data); 11 end in a labelled component failure. We monitor 42 averaged
 signals in normal production (status 0), leaving out wind and nacelle direction and grid frequency. Redundancy is
 physical: three-phase currents and voltages, winding, inverter and transformer temperatures, generator and rotor speed,
@@ -2170,6 +2181,40 @@ degradation lies is a modelling decision that the signals cannot check.
   Adv.\ Intell.\ Syst.\ Comput.\ \textbf{595}, Springer, 52--63 (2018).
 \bibitem{guck2024} C.~G\"uck, C.~M.~A.~Roelofs and S.~Faulstich, CARE to Compare: a real-world benchmark dataset for
   early fault detection in wind turbine data, \emph{Data} \textbf{9}(12), 138 (2024).
+\bibitem{zhangjfi2017} K.~Zhang, S.~X.~Ding, Y.~A.~W.~Shardt, Z.~Chen and K.~Peng, Assessment of $T^2$- and $Q$-statistics
+  for detecting additive and multiplicative faults in multivariate statistical process monitoring, \emph{J.\ Franklin
+  Inst.} \textbf{354}(2), 668--688 (2017).
+\bibitem{zhangisa2017} K.~Zhang, Y.~A.~W.~Shardt, Z.~Chen and K.~Peng, Using the expected detection delay to assess the
+  performance of different multivariate statistical process monitoring methods for multiplicative and drift faults,
+  \emph{ISA Trans.} \textbf{67}, 56--66 (2017).
+\bibitem{ji2021} H.~Ji, Statistics Mahalanobis distance for incipient sensor fault detection and diagnosis, \emph{Chem.\
+  Eng.\ Sci.} \textbf{230}, 116233 (2021).
+\bibitem{tian2026} H.~Tian, H.~Shi, L.~Wang, B.~Song, Y.~Tao and Y.~Yang, A novel self-supervised orthogonal decoupling
+  autoencoder for industrial process sensor fault detection and diagnosis, \emph{IEEE Trans.\ Ind.\ Informat.}
+  \textbf{22}(6), 4932--4943 (2026).
+\bibitem{delia2024} G.~D'Elia, M.~Ferro, P.~Sommella, S.~Ferlito, S.~De~Vito and G.~Di~Francia, Concept drift mitigation
+  in low-cost air quality monitoring networks, \emph{Sensors} \textbf{24}(9), 2786 (2024).
+\bibitem{ahmad2024} R.~Ahmad, Enhanced drift self-calibration of low-cost sensor networks based on cluster and advanced
+  statistical tools, \emph{Measurement} \textbf{236}, 115158 (2024).
+\bibitem{hayward2024} I.~Hayward, N.~A.~Martin, V.~Ferracci, M.~Kazemimanesh and P.~Kumar, Low-cost air quality sensors:
+  biases, corrections and challenges in their comparability, \emph{Atmosphere} \textbf{15}(12), 1523 (2024).
+\bibitem{zhao2022} C.~Zhao, Perspectives on nonstationary process monitoring in the era of industrial artificial
+  intelligence, \emph{J.\ Process Control} \textbf{116}, 255--272 (2022).
+\bibitem{hinder2024} F.~Hinder, V.~Vaquet and B.~Hammer, One or two things we know about concept drift---a survey on
+  monitoring in evolving environments. Part A: detecting concept drift, \emph{Front.\ Artif.\ Intell.} \textbf{7},
+  1330257 (2024).
+\bibitem{li2000} W.~Li, H.~H.~Yue, S.~Valle-Cervantes and S.~J.~Qin, Recursive PCA for adaptive process monitoring,
+  \emph{J.\ Process Control} \textbf{10}(5), 471--486 (2000).
+\bibitem{lu2019} J.~Lu, A.~Liu, F.~Dong, F.~Gu, J.~Gama and G.~Zhang, Learning under concept drift: a review, \emph{IEEE
+  Trans.\ Knowl.\ Data Eng.} \textbf{31}(12), 2346--2363 (2019).
+\bibitem{page1954} E.~S.~Page, Continuous inspection schemes, \emph{Biometrika} \textbf{41}(1--2), 100--115 (1954).
+\bibitem{xie2021} L.~Xie, S.~Zou, Y.~Xie and V.~V.~Veeravalli, Sequential (quickest) change detection: classical results
+  and new directions, \emph{IEEE J.\ Sel.\ Areas Inf.\ Theory} \textbf{2}(2), 494--514 (2021).
+\bibitem{bates2023} S.~Bates, E.~Cand\`es, L.~Lei, Y.~Romano and M.~Sesia, Testing for outliers with conformal p-values,
+  \emph{Ann.\ Statist.} \textbf{51}(1), 149--178 (2023).
+\bibitem{chesterman2023} X.~Chesterman, T.~Verstraeten, P.-J.~Daems, A.~Now\'e and J.~Helsen, Overview of normal behavior
+  modeling approaches for SCADA-based wind turbine condition monitoring demonstrated on data from operational wind
+  farms, \emph{Wind Energy Sci.} \textbf{8}(6), 893--924 (2023).
 \bibitem{vovk2013} V.~Vovk, Conditional validity of inductive conformal predictors, \emph{Mach.\ Learn.}
   \textbf{92}(2--3), 349--376 (2013).
 \bibitem{davis1970} C.~Davis and W.~M.~Kahan, The rotation of eigenvectors by a perturbation.\ III, \emph{SIAM J.\
