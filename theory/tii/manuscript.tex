@@ -1047,7 +1047,7 @@ sensors certified within the horizon; the other ten are not detected. On the tur
 quantile, interleaved level 0.052) observed over certified time has median 1.03 (10--90\%: 0.89--1.15) for the 389
 signal--dataset pairs certified above three days. The time-ordered level, however, is 0.10
 (range 0.01--0.27; 0.062 for unwhitened PCA-SPE): an unseen season changes the residual relations of temperatures and
-power curves, violating hypotheses (a) and (c). The detection-time certificate survived; the false-alarm guarantee did
+power curves, violating stationary noise and a linear response (last row of Table~\ref{tab:validity}). The detection-time certificate survived; the false-alarm guarantee did
 not, hence the level check on time-ordered data. Inside the calibrated ambient-temperature range a nonlinear residual (gradient boosting) restores the level (0.039
 against 0.077 linear) and still detects 99.6\% of the drifts; outside it alarms on 0.46: curvature is curable,
 extrapolation is not (R8). Refitting the process model
@@ -1200,7 +1200,8 @@ what can be detected, how reliably, and what an alarm means.
 What can be detected is decided before any algorithm is chosen: by redundancy, by the operating envelope and by what
 is assumed about the operating conditions. Degradation that an admissible change of conditions reproduces is invisible
 to every method; this covers uniform gain loss per variable and common-mode drift for any number of sensors.
-Contraction is invisible to every symmetric convex region, and early gain loss lowers alarm rates. Algorithms enter
+Contraction is invisible to every symmetric convex region, and early gain loss lowers the alarm rate of level-set
+detectors. Algorithms enter
 only through the shape of their acceptance region: thin regions, such as residual tests, measure off-manifold drift
 against sensor noise, whereas flexible density estimators, autoscaled residuals and bounded scores lose this advantage.
 
@@ -1209,9 +1210,9 @@ detects every drift with an off-manifold component within a time certified per s
 dimension-dependent factor of the best time any pointwise detector with that guarantee can achieve. Sequential
 tests on the residual keep the guarantee and detect slow drift sooner, with a certified delay. The guarantees are exact
 for noise that is Gaussian given the operating point and approximate otherwise (Table~\ref{tab:validity}); they are
-linear or local, and the nonlinear theory is global only for what cannot be detected. On the process plant and the turbines, certified and observed times agreed within about 10\%, in open and
-closed loop, except for controlled variables seen by a single transmitter, where feedback makes the drift Level~0. The
-guarantee rests on stationary residual noise, which an unseen season broke on the turbines, so the level must be
+linear or local, and the nonlinear theory is global only for what cannot be detected. Observed detection times were 0.90--0.98 of the certified ones on the process plant and
+had a median of 1.03 on the turbines, in open and closed loop, except for controlled variables seen by a single transmitter, where feedback makes the drift Level~0; a CUSUM bank on the plant alarmed within its certified delay for every
+detected sensor. The guarantee rests on stationary residual noise, which an unseen season broke on the turbines, so the level must be
 checked on time-ordered data. Real ageing of the gas sensors was large but common to the devices, and went undetected
 as Level~0 predicts.
 
@@ -1224,7 +1225,10 @@ Attribution is only as good as the modelled equipment space: an unmodelled valve
 of which the signature check flagged and part of which resembled the nearest sensor. These results are from
 simulation; industrial validation of attribution remains open.
 
-The design rules follow from these results and inherit their assumptions (Table~\ref{tab:trace}). Explicit results
+For practice the results reduce to three steps: certify each sensor before deployment, accumulate evidence on the
+residual, and check the realised level on time-ordered data; what the design leaves at Level~0 needs redundancy or a
+reference check, not a better algorithm. The design rules follow from these results and inherit their assumptions
+(Table~\ref{tab:trace}). Explicit results
 assume a linear map and Gaussian noise; the initial dip does not need Gaussian conditions. Open are a tight
 finite-sample bound for operating shifts, optimality among sequential tests under drift, and guarantees for learned
 representations that do not depend on calibration coverage. Where the line between conditions and degradation lies is

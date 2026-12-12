@@ -2154,7 +2154,8 @@ what can be detected, how reliably, and what an alarm means.
 What can be detected is decided before any algorithm is chosen: by redundancy, by the operating envelope and by what
 is assumed about the operating conditions. Degradation that an admissible change of conditions reproduces is invisible
 to every method; this covers uniform gain loss per variable and common-mode drift for any number of sensors.
-Contraction is invisible to every symmetric convex region, and early gain loss lowers alarm rates. Algorithms enter
+Contraction is invisible to every symmetric convex region, and early gain loss lowers the alarm rate of level-set
+detectors. Algorithms enter
 only through the shape of their acceptance region: thin regions, such as residual tests, measure off-manifold drift
 against sensor noise, whereas flexible density estimators, autoscaled residuals and bounded scores lose this advantage.
 
@@ -2163,9 +2164,11 @@ detects every drift with an off-manifold component within a time certified per s
 dimension-dependent factor of the best time any pointwise detector with that guarantee can achieve. Sequential tests
 on the residual keep the guarantee and detect slow drift sooner, with a certified delay. The guarantees are exact for
 noise that is Gaussian given the operating point and approximate otherwise (Table~\ref{tab:validity}); they are linear
-or local, and the nonlinear theory is global only for what cannot be detected. On the process plant and the turbines,
-certified and observed times agreed within about 10\%, in open and closed loop, except for controlled variables seen by
-a single transmitter, where feedback makes the drift Level~0. The guarantee rests on stationary residual noise, which
+or local, and the nonlinear theory is global only for what cannot be detected. Observed detection times
+were 0.90--0.98 of the certified ones on the process plant and had a median of 1.03 on the turbines, in open and
+closed loop, except for controlled variables seen by
+a single transmitter, where feedback makes the drift Level~0; a CUSUM bank on the plant alarmed within its certified
+delay for every detected sensor. The guarantee rests on stationary residual noise, which
 an unseen season broke on the turbines, so the level must be checked on time-ordered data. Real ageing of the gas
 sensors was large but common to the devices, and went undetected as Level~0 predicts.
 
@@ -2177,7 +2180,10 @@ residual test caught, and attributed sensor drift within its certified time, eve
 Attribution is only as good as the modelled equipment space: an unmodelled valve fault raised sensor alarms, part of
 which the signature check flagged and part of which resembled the nearest sensor.
 
-The design rules follow from these results and inherit their assumptions (Table~\ref{tab:trace}); the limitations
+For practice the results reduce to three steps: certify each sensor before deployment, accumulate evidence on the
+residual, and check the realised level on time-ordered data; what the design leaves at Level~0 needs redundancy or a
+reference check, not a better algorithm. The design rules follow from these results and inherit their assumptions
+(Table~\ref{tab:trace}); the limitations
 above say where they stop. Where the line between conditions and degradation lies remains a modelling decision that
 the signals cannot check.
 
