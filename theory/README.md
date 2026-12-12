@@ -68,7 +68,7 @@ learned detectors can differ slightly across library versions.
 
 ## Build only
 
-    pdflatex detectability && pdflatex detectability
+    pdflatex detectability && bibtex detectability && pdflatex detectability && pdflatex detectability
     cd tii && pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 
 The manuscript includes the author photo `tii/photo.jpg`.

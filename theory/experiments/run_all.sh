@@ -33,6 +33,7 @@ if [ -f tep/data/TEP_FaultFree_Training.npz ] && [ -d care/data/datasets ]; then
 fi
 step "Figures"                                    ; python make_figures.py
 step "PDFs"
-(cd .. && pdflatex -interaction=nonstopmode detectability >/dev/null && pdflatex -interaction=nonstopmode detectability | tail -1)
+(cd .. && pdflatex -interaction=nonstopmode detectability >/dev/null && bibtex detectability >/dev/null \
+  && pdflatex -interaction=nonstopmode detectability >/dev/null && pdflatex -interaction=nonstopmode detectability | tail -1)
 (cd ../tii && pdflatex -interaction=nonstopmode manuscript >/dev/null && bibtex manuscript >/dev/null \
   && pdflatex -interaction=nonstopmode manuscript >/dev/null && pdflatex -interaction=nonstopmode manuscript | tail -1)

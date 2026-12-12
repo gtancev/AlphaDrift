@@ -44,7 +44,7 @@ S.~Yin, S.~X. Ding, X.~Xie, and H.~Luo, ``A review on basic data-driven
   Electron.}, vol.~61, no.~11, pp. 6418--6428, 2014.
 
 \bibitem{rousseeuw1999}
-P.~J. Rousseeuw and K.~V. Driessen, ``A fast algorithm for the minimum
+P.~J. Rousseeuw and K.~{Van Driessen}, ``A fast algorithm for the minimum
   covariance determinant estimator,'' \emph{Technometrics}, vol.~41, no.~3, pp.
   212--223, 1999.
 
@@ -101,6 +101,11 @@ J.~Lu, A.~Liu, F.~Dong, F.~Gu, J.~Gama, and G.~Zhang, ``Learning under concept
   drift: A review,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol.~31, no.~12, pp.
   2346--2363, 2019.
 
+\bibitem{tancev2021}
+G.~Tancev, ``Relevance of drift components and unit-to-unit variability in the
+  predictive maintenance of low-cost electrochemical sensor systems in air
+  quality monitoring,'' \emph{Sensors}, vol.~21, no.~9, p. 3298, 2021.
+
 \bibitem{chow1984}
 E.~Y. Chow and A.~S. Willsky, ``Analytical redundancy and the design of robust
   failure detection systems,'' \emph{IEEE Trans. Autom. Control}, vol.~29,
@@ -152,11 +157,6 @@ I.~Hayward, N.~A. Martin, V.~Ferracci, M.~Kazemimanesh, and P.~Kumar,
   ``Low-cost air quality sensors: biases, corrections and challenges in their
   comparability,'' \emph{Atmosphere}, vol.~15, no.~12, p. 1523, 2024.
 
-\bibitem{tancev2021}
-G.~Tancev, ``Relevance of drift components and unit-to-unit variability in the
-  predictive maintenance of low-cost electrochemical sensor systems in air
-  quality monitoring,'' \emph{Sensors}, vol.~21, no.~9, p. 3298, 2021.
-
 \bibitem{zhao2022}
 C.~Zhao, ``Perspectives on nonstationary process monitoring in the era of
   industrial artificial intelligence,'' \emph{J. Process Control}, vol. 116,
@@ -183,8 +183,9 @@ E.~L. Lehmann and J.~P. Romano, \emph{Testing Statistical Hypotheses},
   3rd~ed.\hskip 1em plus 0.5em minus 0.4em\relax New York: Springer, 2005.
 
 \bibitem{hariri2021}
-S.~Hariri, M.~C. Kind, and R.~J. Brunner, ``Extended isolation forest,''
-  \emph{IEEE Trans. Knowl. Data Eng.}, vol.~33, no.~4, pp. 1479--1489, 2021.
+S.~Hariri, M.~{Carrasco Kind}, and R.~J. Brunner, ``Extended isolation
+  forest,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol.~33, no.~4, pp.
+  1479--1489, 2021.
 
 \bibitem{vandenberg2006}
 R.~A. van~den Berg, H.~C.~J. Hoefsloot, J.~A. Westerhuis, A.~K. Smilde, and
