@@ -2041,7 +2041,7 @@ consequences, not recommendations from experience alone: Table~\ref{tab:trace} l
 from, the assumptions of Section~\ref{sec:assumptions} those results use, and the experiments that tested it. A rule
 is only as safe as its assumptions; where an experiment found an assumption violated, the rule carries the exception.
 
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering\small
 \caption{Traceability of the design rules: rule $\leftarrow$ results $\leftarrow$ assumptions, with the experiments
 that tested it.}\label{tab:trace}
@@ -2059,7 +2059,7 @@ R6 & add a distributional test & Thm.~\ref{thm:anderson}, Prop.~\ref{prop:cancel
 R7 & windows to process memory; matched realised levels & Prop.~\ref{prop:floor} & A4 (E1), A5 & P6, case B\\
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline}, Prop.~\ref{prop:box} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
-R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & Tables~\ref{tab:finite}, \ref{tab:robsyn}, Fig.~\ref{fig:certify}, closed-loop TEP\\
+R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:hetero} & A1--A3, A6 & Tables~\ref{tab:finite}, \ref{tab:robsyn}, Fig.~\ref{fig:certify}, closed-loop TEP\\
 R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP: kinetics drift, unmodelled valve faults\\
 R12 & accumulate evidence on the residual & Prop.~\ref{prop:seq} & A1 (linear), A2, A3 & P8, closed-loop TEP\\
 \bottomrule
