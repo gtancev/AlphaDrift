@@ -147,10 +147,26 @@ R.~Ahmad, ``Enhanced drift self-calibration of low-cost sensor networks based
   on cluster and advanced statistical tools,'' \emph{Measurement}, vol. 236, p.
   115158, 2024.
 
+\bibitem{hayward2024}
+I.~Hayward, N.~A. Martin, V.~Ferracci, M.~Kazemimanesh, and P.~Kumar,
+  ``Low-cost air quality sensors: biases, corrections and challenges in their
+  comparability,'' \emph{Atmosphere}, vol.~15, no.~12, p. 1523, 2024.
+
 \bibitem{tancev2021}
 G.~Tancev, ``Relevance of drift components and unit-to-unit variability in the
   predictive maintenance of low-cost electrochemical sensor systems in air
   quality monitoring,'' \emph{Sensors}, vol.~21, no.~9, p. 3298, 2021.
+
+\bibitem{zhao2022}
+C.~Zhao, ``Perspectives on nonstationary process monitoring in the era of
+  industrial artificial intelligence,'' \emph{J. Process Control}, vol. 116,
+  pp. 255--272, 2022.
+
+\bibitem{hinder2024}
+F.~Hinder, V.~Vaquet, and B.~Hammer, ``One or two things we know about concept
+  drift---a survey on monitoring in evolving environments. {P}art {A}:
+  detecting concept drift,'' \emph{Front. Artif. Intell.}, vol.~7, p. 1330257,
+  2024.
 
 \bibitem{li2000}
 W.~Li, H.~H. Yue, S.~Valle-Cervantes, and S.~J. Qin, ``Recursive {PCA} for
@@ -180,9 +196,23 @@ R.~A. van~den Berg, H.~C.~J. Hoefsloot, J.~A. Westerhuis, A.~K. Smilde, and
 D.~Donoho and J.~Jin, ``Higher criticism for detecting sparse heterogeneous
   mixtures,'' \emph{Ann. Statist.}, vol.~32, no.~3, pp. 962--994, 2004.
 
+\bibitem{page1954}
+E.~S. Page, ``Continuous inspection schemes,'' \emph{Biometrika}, vol.~41, no.
+  1--2, pp. 100--115, 1954.
+
+\bibitem{xie2021}
+L.~Xie, S.~Zou, Y.~Xie, and V.~V. Veeravalli, ``Sequential (quickest) change
+  detection: classical results and new directions,'' \emph{IEEE J. Sel. Areas
+  Inf. Theory}, vol.~2, no.~2, pp. 494--514, 2021.
+
 \bibitem{vovk2013}
 V.~Vovk, ``Conditional validity of inductive conformal predictors,''
   \emph{Mach. Learn.}, vol.~92, no. 2--3, pp. 349--376, 2013.
+
+\bibitem{bates2023}
+S.~Bates, E.~Cand{\`e}s, L.~Lei, Y.~Romano, and M.~Sesia, ``Testing for
+  outliers with conformal p-values,'' \emph{Ann. Statist.}, vol.~51, no.~1, pp.
+  149--178, 2023.
 
 \bibitem{davis1970}
 C.~Davis and W.~M. Kahan, ``The rotation of eigenvectors by a perturbation.
@@ -210,6 +240,12 @@ C.~A. Rieth, B.~D. Amsel, R.~Tran, and M.~B. Cook, ``Issues and advances in
 \bibitem{downs1993}
 J.~J. Downs and E.~F. Vogel, ``A plant-wide industrial process control
   problem,'' \emph{Comput. Chem. Eng.}, vol.~17, no.~3, pp. 245--255, 1993.
+
+\bibitem{chesterman2023}
+X.~Chesterman, T.~Verstraeten, P.-J. Daems, A.~Now{\'e}, and J.~Helsen,
+  ``Overview of normal behavior modeling approaches for {SCADA}-based wind
+  turbine condition monitoring demonstrated on data from operational wind
+  farms,'' \emph{Wind Energy Sci.}, vol.~8, no.~6, pp. 893--924, 2023.
 
 \bibitem{guck2024}
 C.~G{\"u}ck, C.~M.~A. Roelofs, and S.~Faulstich, ``{CARE} to compare: A
