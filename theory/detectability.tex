@@ -44,7 +44,7 @@ Industrial monitoring systems train unsupervised anomaly detectors on a referenc
 then watch for deviations. Two kinds of change compete for their attention: slow degradation
 of the monitored equipment or of its sensors, which changes the response of the signals to the operating
 conditions (gain and offset drift, i.e.\ multiplicative and additive faults) and should be detected, and changes in operating conditions (load, feed, ambient), which
-should not. We develop an algorithm-free theory of when detection is possible. A pointwise
+should not. We develop an algorithm-independent theory of when detection is possible, reliable and attributable. A pointwise
 detector is identified with an acceptance region in signal space, and operating conditions are
 treated as a latent process constrained by an operating envelope. The result is a three-level
 hierarchy: (0) degradation that no method can detect, because an admissible change of operating
@@ -60,15 +60,17 @@ gain and offset drift can cancel; and learned detectors can lose the advantage o
 residual (SPE/$Q$) monitoring if their regions are thick off the manifold, while the ellipsoid is
 minimax-optimal against drift of unknown direction. Conversely, the residual test holds its false-alarm
 rate whatever the operating conditions do, detects drift within a time certified from calibration data, and comes
-within a dimension-dependent factor of the best time of any detector with that guarantee. Detecting degradation is
+within a dimension-dependent factor of the best time of any pointwise detector with that guarantee; sequential tests on
+the residual keep the guarantee with certified delays, and noise that depends on the operating point is handled by
+local whitening. Detecting degradation is
 not identifying its source: a two-layer model of equipment and sensors shows that whether an alarm points to the
 sensors, the equipment or the conditions depends on how the redundancy splits into relations that only sensor faults
 can break and directions in which the equipment can move. Simulations and real-data
 case studies on a co-located sensor network, the Tennessee Eastman process in open and closed loop and wind turbines confirm the predictions---including that a device hardly sees its own
 gain loss while the network can, and that at matched false-alarm levels residual detectors respond far more strongly to
 injected drift than flexible learned detectors on raw redundant signals---and expose two detector-specific effects: learned regions erode the boundary of a uniform
-reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift.
-Electrochemical gas-sensor networks serve as a running case study.
+reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift. Certified and
+observed detection times agree within about 10\% on the process plant and the turbines.
 \end{abstract}
 
 \tableofcontents
@@ -106,17 +108,22 @@ In machine-learning language the first is a change of the conditional law of the
 given the conditions (concept drift), the second a change of the law of the conditions
 (covariate shift)~\cite{quionero2009,gama2014}. The monitor sees only the signal.
 
-Simulation studies routinely show detectors' alarm rates rising as drift accumulates.
-Simulations, however, do not say when detection \emph{must}
-fail or why. We ask four structural questions:
+Simulation studies routinely show detectors' alarm rates rising as drift accumulates~\cite{tancev2021}.
+Simulations, however, do not say when detection \emph{must} fail or why, and deployment needs exactly that: which
+degradation a monitor can miss whatever algorithm it uses, and whether an alarm can be trusted to be about the unit.
+We ask five structural questions:
 \begin{enumerate}[label=(\roman*)]
   \item When is degradation detectable \emph{at all}, by any method using the signals alone?
   \item When is it detectable by a \emph{pointwise} detector, one that scores each sample
         separately?
   \item When it is detectable, \emph{how fast}, and what does the speed depend on?
+  \item When can both the false-alarm rate and the detection time be \emph{guaranteed} before deployment
+        (Section~\ref{sec:reliable})?
   \item When an alarm is raised, did the conditions, the equipment or a sensor change
         (Section~\ref{sec:attribution})?
 \end{enumerate}
+Questions (i)--(iii) concern what can be detected, (iv) how reliably and (v) what an alarm means; the conclusion
+answers them in that order.
 
 \paragraph{Approach.} A pointwise detector is just an acceptance region $A$ in signal space
 (Section~\ref{sec:regions}): all algorithms above differ only in the shape of the region they
@@ -165,8 +172,10 @@ detectability analysis of PCA-based monitoring~\cite{dunia1998,qin2003}. What we
 (a) the treatment of \emph{multiplicative} faults as equivalent to admissible changes of
 operating conditions, with the operating envelope as the deciding constraint; (b) a nonlinear,
 law-level formulation that applies to any detector, not only to $T^2$/$Q$; (c) the
-region-level analysis (Levels~1--2) that covers learned detectors; and (d) the interplay with
-operating-condition dynamics.
+region-level analysis (Levels~1--2) that covers learned detectors; (d) the interplay with
+operating-condition dynamics; (e) false-alarm and detection-time guarantees that hold before deployment, for pointwise
+and sequential tests (Section~\ref{sec:reliable}); and (f) conditions under which an alarm can be attributed
+(Section~\ref{sec:attribution}).
 Multiplicative and drift faults have been assessed for the $T^2$ and $Q$ statistics through detection delays and fault
 detection rates~\cite{zhangjfi2017,zhangisa2017}, incipient sensor faults including gain degradation through windowed
 statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}.
