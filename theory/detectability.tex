@@ -973,6 +973,8 @@ conditions can do, so what remains is noise plus the part $c_t$ of degradation a
 (Fig.~\ref{fig:intuition}b). Its healthy law is known whatever the process does, so a threshold set once holds
 everywhere, and its growth under drift can be computed in advance. And no detector can do much better, because the
 part along $\mathcal M$ could always be a change of conditions.
+
+\subsection{The guarantee}\label{sec:guarantee}
 \begin{theorem}[Reliability]\label{thm:reliable}
 Under~\eqref{eq:model}, let $\varepsilon_t$ be independent of $(x_s)_{s\le t}$; this allows feedback through any
 controller that uses past measurements only.
@@ -1029,7 +1031,33 @@ can be detected only through the conditions, by an envelope or a law prior, with
 on the prior. Residual and process-scale statistics thus have separate jobs, the health of the monitored unit and the
 state of its conditions, and an alarm on the latter cannot be attributed to the unit without the former.
 
-\paragraph{Scope of the optimality claim.} Part (iii) covers pointwise detectors only: those that decide on each sample
+\begin{remark}[Certificate]\label{rem:cert}
+For offset drift on sensor $j$, $\kappa_j:=\|\Pperp e_j\|$ and~\eqref{eq:cert} give a certified time $\bar t_j$ per
+sensor from calibration data alone. The ellipsoid of Corollary~\ref{cor:split} works with the smaller margin
+$r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, because it also uses the on-manifold part, but its time holds only
+for the assumed law of the conditions. For gain loss by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,
+\kappa_j$ with $s_j^\top$ the $j$th row of $S$: gain loss is certified only at operating points where the sensor reads
+well above its zero, as Corollary~\ref{cor:separable} requires. With correlated noise of covariance
+$\Sigma_\varepsilon$, all statements hold after whitening by $\Sigma_\varepsilon^{-1/2}$.
+\end{remark}
+
+\begin{remark}[Feedback]
+A controller moves $x_t$, not the offset. If other sensors also see the controlled variable, the loop only moves the
+displacement onto them and~\eqref{eq:cert} holds. If only the drifting transmitter sees it, the loop turns the offset into
+a real change of that variable, so $\delta\in\range(S)$ and the drift becomes Level~0 (Corollary~\ref{cor:baseline}).
+Closed-loop calibration holds that direction still ($\gamma_k\to0$ in Proposition~\ref{prop:estimated}), so a
+certificate fitted on such data wrongly reports it detectable. Under gain loss, a loop that holds the drifting sensor at
+its set point raises $|s_j^\top x|$ and with it $\|c_t\|$. Either way feedback hides degradation from the drifting
+signal itself, which is what per-variable limits watch. The closed-loop simulation in Section~\ref{sec:more} confirms
+both effects.
+\end{remark}
+
+\subsection{Extensions}\label{sec:extensions}
+The theorem assumes a pointwise detector, a known model and Gaussian noise of constant scale. Each assumption can be
+relaxed with the guarantee kept, exactly or approximately: sequential tests, an estimated model with finite
+calibration, and noise that depends on the operating point.
+
+\paragraph{Sequential tests.} Part (iii) of Theorem~\ref{thm:reliable} covers pointwise detectors only: those that decide on each sample
 alone with a fixed region. Detectors with extra information (logged conditions, references) are outside the class, and
 so are sequential tests~\cite{page1954,xie2021}, which accumulate evidence over time and detect slow drift earlier. They inherit the guarantee
 of part~(i), and their delay can be certified as well.
@@ -1067,28 +1095,7 @@ conservative because the CUSUM restarts from zero only when the evidence is agai
 (Section~\ref{sec:validation}) and the closed-loop plant (Section~\ref{sec:more}) check it. Optimality among
 sequential tests under drift of unknown speed is not claimed and remains open.
 
-\begin{remark}[Certificate]\label{rem:cert}
-For offset drift on sensor $j$, $\kappa_j:=\|\Pperp e_j\|$ and~\eqref{eq:cert} give a certified time $\bar t_j$ per
-sensor from calibration data alone. The ellipsoid of Corollary~\ref{cor:split} works with the smaller margin
-$r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, because it also uses the on-manifold part, but its time holds only
-for the assumed law of the conditions. For gain loss by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,
-\kappa_j$ with $s_j^\top$ the $j$th row of $S$: gain loss is certified only at operating points where the sensor reads
-well above its zero, as Corollary~\ref{cor:separable} requires. With correlated noise of covariance
-$\Sigma_\varepsilon$, all statements hold after whitening by $\Sigma_\varepsilon^{-1/2}$.
-\end{remark}
-
-\begin{remark}[Feedback]
-A controller moves $x_t$, not the offset. If other sensors also see the controlled variable, the loop only moves the
-displacement onto them and~\eqref{eq:cert} holds. If only the drifting transmitter sees it, the loop turns the offset into
-a real change of that variable, so $\delta\in\range(S)$ and the drift becomes Level~0 (Corollary~\ref{cor:baseline}).
-Closed-loop calibration holds that direction still ($\gamma_k\to0$ in Proposition~\ref{prop:estimated}), so a
-certificate fitted on such data wrongly reports it detectable. Under gain loss, a loop that holds the drifting sensor at
-its set point raises $|s_j^\top x|$ and with it $\|c_t\|$. Either way feedback hides degradation from the drifting
-signal itself, which is what per-variable limits watch. The closed-loop simulation in Section~\ref{sec:more} confirms
-both effects.
-\end{remark}
-
-In practice $\Pperp$ is estimated. With finite data the estimated manifold is slightly tilted; far from the
+\paragraph{Estimated model.} In practice $\Pperp$ is estimated. With finite data the estimated manifold is slightly tilted; far from the
 calibration mean, the tilt lets process variation leak into the residual, and the leak grows with the square of the
 distance. The next result quantifies this.
 \begin{proposition}[Estimated residual subspace]\label{prop:estimated}
@@ -1206,7 +1213,7 @@ $r$-dimensional range and mean $\Pi(x)^{+1/2}c_t$; for $\delta_t=vtu$ its norm g
 When the operating point is estimated, $\hat x=S^+(y-z_0)$, the level error is of the order of the relative change of
 $\Pi$ over one noise standard deviation of $\hat x$: small when noise varies smoothly with the conditions. In
 Table~\ref{tab:robsyn}, noise growing with one condition raises the level of the plain test to 0.20, and local
-whitening restores 0.050. Table~\ref{tab:validity} collects when the guarantees are exact, approximate or lost.
+whitening restores 0.050.
 
 \begin{table}[!htbp]\centering\footnotesize
 \caption{When the guarantees of Theorem~\ref{thm:reliable} hold.}\label{tab:validity}
@@ -1226,6 +1233,10 @@ operating points outside calibration; unseen season; noise changing for other re
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Scope of the guarantees}\label{sec:scope}
+Table~\ref{tab:validity} collects when the guarantees are exact, approximate or lost. Two cases need more than the
+table, curved responses and learned models; a simulation then tests the cases of the table one by one.
 
 \begin{remark}[Nonlinear response]\label{rem:nonlin}
 A fixed $\Pperp$ is a global linearisation; curvature of $\mathcal M$ then leaks process variation of second order in its
@@ -1249,18 +1260,14 @@ on data. Guarantees for learned representations are therefore conditional on cal
 unconditional remains open.
 \end{remark}
 
-\begin{remark}[Hypotheses and practice]
-The guarantees need (a) stationary noise independent of the conditions, (b) a residual subspace free of process
-directions (Proposition~\ref{prop:estimated}) and (c) a linear or locally linearised response. Heavy tails are handled by
-a threshold on held-out residuals, with $\lambda^\ast$ solved at that threshold; temporally correlated noise keeps the
-per-sample level but correlates alarms, so windows must follow Proposition~\ref{prop:floor}; noise whose scale depends
-on the operating point breaks (i) unless it is whitened locally (Proposition~\ref{prop:hetero}). Hypotheses (a)--(c) are testable: the realised level on
-time-ordered held-out data that span the expected operating changes must stay at $\nu$. The certificate needs no prior
-on the conditions. The envelope priors of Levels~0--1 need only a support, which follows from physics and design
-(non-negativity, rated ranges, balances, actuator limits), not a fitted distribution; stationarity priors need evidence
-and are the first to fail. Sensor replacement, re-mounting or a process modification change $h$ itself; the residual
-test flags them like degradation, and telling them apart needs maintenance records and a new reference after each such
-change.
+\begin{remark}[In practice]
+The realised level on time-ordered held-out data that span the expected operating changes tests the hypotheses of
+Table~\ref{tab:validity} at once (check C5 of Section~\ref{sec:rules}); temporally correlated noise also needs windows
+sized by Proposition~\ref{prop:floor}. The certificate needs no prior on the conditions. The envelope priors of
+Levels~0--1 need only a support, which follows from physics and design (non-negativity, rated ranges, balances,
+actuator limits), not a fitted distribution; stationarity priors need evidence and are the first to fail. Sensor
+replacement, re-mounting or a process modification change $h$ itself; the residual test flags them like degradation,
+and telling them apart needs maintenance records and a new reference after each such change.
 \end{remark}
 
 \paragraph{Beyond the hypotheses of Theorem~\ref{thm:reliable}.} \texttt{experiments/robust\_synthetic.py} varies the
@@ -1752,6 +1759,13 @@ Matched, 28 d & 6/6/6 & 6/6/5 & 6/6/6 & 6/6/6 & 6/6/6 & 0/5/1\\\bottomrule
 outlier factor; IF: isolation forest.
 \end{table}
 
+\paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
+in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
+$13\%$ (offset $+1.1$ residual standard deviations), the OX sensor of device 1 loses $9\%$, and the CO sensor of
+device 16 loses $10\%$. This drift is heterogeneous across devices---the kind that redundancy can see. Part of the
+apparent change may come from temperature-dependent response rather than ageing; the network cannot distinguish
+the two without a reference, which is Theorem~\ref{thm:level0} again.
+
 \paragraph{Real drift against the reference (\texttt{experiments/real\_ageing.py}).} The data include regulatory
 reference monitors (CO, NO$_2$, O$_3$) and each device's temperature and humidity. Each sensor is regressed over the
 whole period on the three reference gases, temperature, humidity, a temperature--concentration term (temperature-dependent
@@ -1788,12 +1802,6 @@ the temperature--concentration term is added and are not interpreted, but CO off
   \label{fig:ageing}
 \end{figure}
 
-\paragraph{C: real drift (Fig.~\ref{fig:caseC}).} Regressing each sensor on the consensus of the other five devices
-in two-week blocks reveals monotone drift relative to the network: over eight weeks the OX sensor of device 8 gains
-$13\%$ (offset $+1.1$ residual standard deviations), the OX sensor of device 1 loses $9\%$, and the CO sensor of
-device 16 loses $10\%$. This drift is heterogeneous across devices---the kind that redundancy can see. Part of the
-apparent change may come from temperature-dependent response rather than ageing; the network cannot distinguish
-the two without a reference, which is Theorem~\ref{thm:level0} again.
 
 %======================================================================
 \section{Process plant and wind turbines}\label{sec:more}
@@ -1870,8 +1878,8 @@ measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $
         data, $1.5$ times the $\chi^2$ quantile). Interleaved level $0.052$; observed over certified time has median
         $1.03$ ($10$--$90\%$: $0.89$--$1.15$) for the 389 pairs certified above three days, the resolution of the smoothed
         daily rate (Fig.~\ref{fig:certify}b). The time-ordered level, however, is $0.10$ (range $0.01$--$0.27$, against 0.062 for unwhitened PCA-SPE, which weights the low-variance residual directions less): with an
-        unseen season the residual relations of temperatures and power curves change, violating hypotheses (a) and (c)
-        of Theorem~\ref{thm:reliable}. The detection-time certificate survived; the false-alarm guarantee did not. A diagnosis (\texttt{experiments/care\_regime.py}) separates two causes. Splitting the test points by whether
+        unseen season the residual relations of temperatures and power curves change, violating stationary noise and a linear response, the last row of
+        Table~\ref{tab:validity}. The detection-time certificate survived; the false-alarm guarantee did not. A diagnosis (\texttt{experiments/care\_regime.py}) separates two causes. Splitting the test points by whether
         ambient temperature, which is not monitored, lies within its calibration range, the linear residual test alarms on
         $0.077$ of the points inside and $0.28$ outside (medians over the normal datasets). Regime-wise linear models (one
         per power quintile) give $0.075$ and $0.17$. A nonlinear residual (each signal predicted from all others by gradient
@@ -2127,6 +2135,42 @@ optimality of Theorem~\ref{thm:reliable}(iii) concerns pointwise detectors; for 
 Proposition~\ref{prop:seq} is proved, and optimality under drift of unknown speed is open. Guarantees for learned
 representations hold only conditional on calibration coverage. Finally, where the line between conditions and
 degradation lies is a modelling decision that the signals cannot check.
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+Monitoring a unit through its sensors raises three questions, which this paper answers from six stated assumptions:
+what can be detected, how reliably, and what an alarm means.
+
+What can be detected is decided before any algorithm is chosen: by redundancy, by the operating envelope and by what
+is assumed about the operating conditions. Degradation that an admissible change of conditions reproduces is invisible
+to every method; this covers uniform gain loss per variable and common-mode drift for any number of sensors.
+Contraction is invisible to every symmetric convex region, and early gain loss lowers alarm rates. Algorithms enter
+only through the shape of their acceptance region: thin regions, such as residual tests, measure off-manifold drift
+against sensor noise, whereas flexible density estimators, autoscaled residuals and bounded scores lose this advantage.
+
+How reliably: the residual test holds a false-alarm rate that does not depend on the law of the conditions, and
+detects every drift with an off-manifold component within a time certified per sensor before deployment, within a
+dimension-dependent factor of the best time any pointwise detector with that guarantee can achieve. Sequential tests
+on the residual keep the guarantee and detect slow drift sooner, with a certified delay. The guarantees are exact for
+noise that is Gaussian given the operating point and approximate otherwise (Table~\ref{tab:validity}); they are linear
+or local, and the nonlinear theory is global only for what cannot be detected. On the process plant and the turbines,
+certified and observed times agreed within about 10\%, in open and closed loop, except for controlled variables seen by
+a single transmitter, where feedback makes the drift Level~0. The guarantee rests on stationary residual noise, which
+an unseen season broke on the turbines, so the level must be checked on time-ordered data. Real ageing of the gas
+sensors was large but common to the devices, and went undetected as Level~0 predicts.
+
+What an alarm means is decided by counting as well: by how the redundancy splits into relations that only sensor
+faults can break and directions in which the equipment can move. With one signal nothing can be attributed; without
+health-invariant relations an alarm says ``equipment or sensor'' but not which; changes of the conditions are seen
+only through priors. In the closed-loop plant, a sensor test built on these relations ignored a kinetics drift that the
+residual test caught, and attributed sensor drift within its certified time, even during the kinetics drift.
+Attribution is only as good as the modelled equipment space: an unmodelled valve fault raised sensor alarms, part of
+which the signature check flagged and part of which resembled the nearest sensor.
+
+The design rules follow from these results and inherit their assumptions (Table~\ref{tab:trace}); the limitations
+above say where they stop. Where the line between conditions and degradation lies remains a modelling decision that
+the signals cannot check.
 
 \begin{thebibliography}{99}
 \bibitem{tancev2021} G.~Tancev, Relevance of drift components and unit-to-unit variability in the predictive
