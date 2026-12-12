@@ -26,6 +26,7 @@
 \newcommand{\Pperp}{P_{\perp}}
 \newcommand{\Pclass}{\mathcal{P}}
 \newcommand{\X}{\mathcal{X}}
+\newcommand{\rowrule}{\specialrule{0.2pt}{1.5pt}{1.5pt}}
 
 \begin{document}
 
@@ -215,18 +216,18 @@ gives the symbols in words.
 \begin{tabular}{@{}>{\raggedright}p{1.55cm}>{\raggedright\arraybackslash}p{6.3cm}@{}}
 \toprule
 Symbol & Meaning\\\midrule
-$x_t$, $\X$ & operating conditions (load, concentrations, weather) and their admissible range\\
-$y_t$, $m$ & the $m$ measured signals\\
-$h$, $S$, $z_0$ & how healthy signals respond to the conditions (gains $S$, offsets $z_0$)\\
-$\mathcal M$ & calibration manifold: all noise-free signals a change of conditions can produce\\
-$\Delta S_t$, $\delta_t$ & gain drift and offset drift (degradation)\\
-$\Pperp$, $r$ & removes what the conditions can explain; $r=m-n$ independent checks among the signals\\
-$c_t$, $\kappa_j$ & the part of degradation across $\mathcal M$, the only part a test can see; $\kappa_j$: share of an offset on sensor $j$ that falls across $\mathcal M$\\
-$\sigma$ & sensor noise level\\
-$A$, $\nu$, $\FAR$ & acceptance region of a detector, its false-alarm rate when healthy, its alarm rate\\
-$w_A^\alpha$, $\lambda^\ast$ & reach: how far data must move before a share $\alpha$ alarms; $\lambda^\ast$: the same for the residual test, in squared noise units\\
-$\Pclass$, E0--E2 & what is assumed about the conditions (any, inside $\X$, stationary) and how they evolve\\
-$r_s$, $r_q$ & checks only a sensor fault can break; directions in which the equipment can show its health\\
+$x_t$, $\X$ & operating conditions (load, concentrations, weather) and their admissible range\\\rowrule
+$y_t$, $m$ & the $m$ measured signals\\\rowrule
+$h$, $S$, $z_0$ & how healthy signals respond to the conditions (gains $S$, offsets $z_0$)\\\rowrule
+$\mathcal M$ & calibration manifold: all noise-free signals a change of conditions can produce\\\rowrule
+$\Delta S_t$, $\delta_t$ & gain drift and offset drift (degradation)\\\rowrule
+$\Pperp$, $r$ & removes what the conditions can explain; $r=m-n$ independent checks among the signals\\\rowrule
+$c_t$, $\kappa_j$ & the part of degradation across $\mathcal M$, the only part a test can see; $\kappa_j$: share of an offset on sensor $j$ that falls across $\mathcal M$\\\rowrule
+$\sigma$ & sensor noise level\\\rowrule
+$A$, $\nu$, $\FAR$ & acceptance region of a detector, its false-alarm rate when healthy, its alarm rate\\\rowrule
+$w_A^\alpha$, $\lambda^\ast$ & reach: how far data must move before a share $\alpha$ alarms; $\lambda^\ast$: the same for the residual test, in squared noise units\\\rowrule
+$\Pclass$, E0--E2 & what is assumed about the conditions (any, inside $\X$, stationary) and how they evolve\\\rowrule
+$r_s$, $r_q$ & checks only a sensor fault can break; directions in which the equipment can show its health\\\rowrule
 $z_q$, $\Phi$, $\chi^2_r$ & standard normal quantile and distribution function; chi-square distribution with $r$ degrees of freedom: textbook quantities with tabulated values\\
 \bottomrule
 \end{tabular}
@@ -553,12 +554,12 @@ Table~\ref{tab:synth} summarises Levels~0--2 by degradation type.
 \begin{tabular}{@{}>{\raggedright}p{3.0cm}>{\raggedright}p{1.95cm}>{\raggedright\arraybackslash}p{2.35cm}@{}}
 \toprule
 Degradation & $m=n$ & $m>n$\\\midrule
-Per-variable gain loss, dead instrument & 0 & 0\\
-Common-mode drift & 0 & 0\\
-Heterogeneous gain drift & 0 if $x'\in\X$ & 2 (noise scale)\\
-Offset drift in $\range(S)$, away from faces & 0 & 0\\
-Offset drift towards a visited face & 2 & 2\\
-Offset drift off $\range(S)$ & --- & 2 (noise scale)\\
+Per-variable gain loss, dead instrument & 0 & 0\\\rowrule
+Common-mode drift & 0 & 0\\\rowrule
+Heterogeneous gain drift & 0 if $x'\in\X$ & 2 (noise scale)\\\rowrule
+Offset drift in $\range(S)$, away from faces & 0 & 0\\\rowrule
+Offset drift towards a visited face & 2 & 2\\\rowrule
+Offset drift off $\range(S)$ & --- & 2 (noise scale)\\\rowrule
 Onset of gain loss; cancellation & 1$^\ast$ & 1$^\ast$ on manifold\\\bottomrule
 \end{tabular}\\[2pt]
 \raggedright\footnotesize Numbers are detectability levels. $^\ast$Level 1 requires $\Pclass_{\rm stat}$; otherwise Level 0.
@@ -710,24 +711,24 @@ over one noise standard deviation of $\hat x$: small when noise varies smoothly 
 noise growing with one condition raised the level of the plain test to 0.20, and local whitening restored 0.050
 (extended version).
 
-\begin{table}[t]\centering\footnotesize
+\begin{table*}[t]\centering\footnotesize
 \caption{When the Guarantees of Theorem~\ref{thm:reliable} Hold}\label{tab:validity}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}@{}}
+\begin{tabular}{@{}>{\raggedright}p{7.6cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
 \toprule
 Situation & Level and certificate\\\midrule
-i.i.d.\ Gaussian noise; known correlation (whitened) & exact\\
-noise varying only along $\mathcal M$ & exact (Prop.~\ref{prop:hetero}(i))\\
-noise varying across $\mathcal M$, operating point logged & exact with local whitening (Prop.~\ref{prop:hetero}(ii))\\
-same, operating point estimated & approximate, error set by how fast $\Pi$ varies\\
-heavy-tailed noise & exact level with held-out threshold (Prop.~\ref{prop:finite}); $\lambda^\ast$ at that threshold\\
-autocorrelated noise & per-sample level exact; alarms correlated; sequential tests need recalibration, median delay bound holds\\
-estimated $\Pperp$, finite calibration & approximate (Prop.~\ref{prop:estimated}); exact stationary level (Prop.~\ref{prop:finite})\\
-curved response within calibrated range & approximate, local linearisation\\
+i.i.d.\ Gaussian noise; known correlation (whitened) & exact\\\rowrule
+noise varying only along $\mathcal M$ & exact (Prop.~\ref{prop:hetero}(i))\\\rowrule
+noise varying across $\mathcal M$, operating point logged & exact with local whitening (Prop.~\ref{prop:hetero}(ii))\\\rowrule
+same, operating point estimated & approximate, error set by how fast $\Pi$ varies\\\rowrule
+heavy-tailed noise & exact level with held-out threshold (Prop.~\ref{prop:finite}); $\lambda^\ast$ at that threshold\\\rowrule
+autocorrelated noise & per-sample level exact; alarms correlated; sequential tests need recalibration, median delay bound holds\\\rowrule
+estimated $\Pperp$, finite calibration & approximate (Prop.~\ref{prop:estimated}); exact stationary level (Prop.~\ref{prop:finite})\\\rowrule
+curved response within calibrated range & approximate, local linearisation\\\rowrule
 operating points outside calibration; unseen season; noise changing for other reasons & lost: detected only by the level check (C5)\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Scope of the Guarantees}\label{sec:scope}
 Table~\ref{tab:validity} collects when the guarantees are exact, approximate or lost. Two cases need more than the
@@ -851,9 +852,9 @@ sensor by any test on the signals; a reference check of the sensor settles it.
 \begin{tabular}{@{}>{\raggedright}p{2.6cm}>{\raggedright}p{3.0cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
 \toprule
 Statistic & Fires on & Requires\\\midrule
-process scale ($T^2$, density, envelope) & conditions, equipment or sensors & prior on the conditions\\
-residual $\Pperp$ & equipment or sensors & $r>0$\\
-sensor residual $P_s$ & sensors only & $r_s>0$\\
+process scale ($T^2$, density, envelope) & conditions, equipment or sensors & prior on the conditions\\\rowrule
+residual $\Pperp$ & equipment or sensors & $r>0$\\\rowrule
+sensor residual $P_s$ & sensors only & $r_s>0$\\\rowrule
 $\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_q>0$, $r_s>0$\\\bottomrule
 \end{tabular}\\[2pt]
 \raggedright\footnotesize $r$: redundancy; $r_s$: sensor redundancy; $r_q$: equipment visibility.
@@ -876,25 +877,25 @@ next two sections test them on real and benchmark data.
   \label{fig:synth}
 \end{figure*}
 
-\begin{table}[!t]\centering\footnotesize
+\begin{table*}[!t]\centering\footnotesize
 \caption{Synthetic Validation: Theory Versus Simulation}\label{tab:valid}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright}p{2.3cm}>{\raggedright}p{2.75cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
+\begin{tabular}{@{}>{\raggedright}p{5.0cm}>{\raggedright}p{6.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \toprule
 Prediction & Theory & Simulation\\\midrule
-P1 dip, Gaussian (Thm.~\ref{thm:dip}) & $\FAR(0.01)=0.0471$ & $0.0474$; all 4 dip\\
-P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\
-P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (isolation forest, IF)\\
-P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\
-P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\
-P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; i.i.d.\ formula $2.6\times$ low\\
-P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\
-P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 ($N=1000$ / 300) & 0.082 / 0.173\\
-P9 noise, fault types (Thm.~\ref{thm:reliable}, Prop.~\ref{prop:hetero}) & first-order autoregressive (AR(1)): $\tau_{\rm int}=2.65$; level with condition-dependent noise 0.196 & 2.63; 0.197, 0.050 whitened; $t_4$: 5\% late\\
-P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% level quantile 0.062 & 0.062\\
+P1 dip, Gaussian (Thm.~\ref{thm:dip}) & $\FAR(0.01)=0.0471$ & $0.0474$; all 4 dip\\\rowrule
+P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\\rowrule
+P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (isolation forest, IF)\\\rowrule
+P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\\rowrule
+P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\\rowrule
+P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; i.i.d.\ formula $2.6\times$ low\\\rowrule
+P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\\rowrule
+P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 ($N=1000$ / 300) & 0.082 / 0.173\\\rowrule
+P9 noise, fault types (Thm.~\ref{thm:reliable}, Prop.~\ref{prop:hetero}) & first-order autoregressive (AR(1)): $\tau_{\rm int}=2.65$; level with condition-dependent noise 0.196 & 2.63; 0.197, 0.050 whitened; $t_4$: 5\% late\\\rowrule
+P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% level quantile 0.062 & 0.062\\\rowrule
 P11 CUSUM delay (Prop.~\ref{prop:seq}) & median $\le$ bound & holds at all 7 speeds; 0.89 of bound at the fastest\\\bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \emph{Protocol:} All studies in Sections~\ref{sec:validation}--\ref{sec:more} follow one protocol. Detectors keep fixed settings that are not tuned on degraded
 data, because an unsupervised monitor has none: isolation forest with 200 trees, RBF one-class SVM with the default
@@ -1118,17 +1119,17 @@ Tested Each Rule}\label{tab:trace}
 \renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
 \toprule
 Rule & Statement (short) & Results & Assumptions & Tested in\\\midrule
-R1 & no self-detection of gain loss & Thm.~\ref{thm:level0nl}, Cor.~\ref{cor:separable} & A1, A2, A3; A4 ($\Pclass_\X$, box $\ni0$) & case B\\
-R2 & monitor the residual space & Cor.~\ref{cor:split}, Thm.~\ref{thm:reliable}(i)--(ii) & A1 (linear), A2, A3 & P5, P9, cases A, B, TEP\\
-R3 & match statistic to drift sparsity & Thm.~\ref{thm:reliable}(iii), \eqref{eq:lamstar}, half-space optimality & A1 (linear), A3, A5 & Table~\ref{tab:caseB}\\
-R4 & no flexible density estimators on raw redundant signals & Thm.~\ref{thm:reach}, Prop.~\ref{prop:saturation} & A4 (E0), A5 & P3, P5, case B, Sec.~\ref{sec:more}\\
-R5 & falling alarm rate may signal degradation & Thm.~\ref{thm:dip} & A1 (linear), A2 (uniform gain), A3, A4 (E0), A5 & P1, P7, case B\\
-R6 & add a distributional test & Thm.~\ref{thm:anderson}, Prop.~\ref{prop:cancel} & A1 (linear), A3, A4 (Gaussian), A5 & P2\\
-R7 & windows to process memory; matched realised levels & noise floor \eqref{eq:floor} & A4 (E1), A5 & P6, case B\\
-R8 & cover the envelope faces & Cor.~\ref{cor:baseline} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
-R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
-R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:hetero} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
-R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP: kinetics drift, unmodelled valve faults\\
+R1 & no self-detection of gain loss & Thm.~\ref{thm:level0nl}, Cor.~\ref{cor:separable} & A1, A2, A3; A4 ($\Pclass_\X$, box $\ni0$) & case B\\\rowrule
+R2 & monitor the residual space & Cor.~\ref{cor:split}, Thm.~\ref{thm:reliable}(i)--(ii) & A1 (linear), A2, A3 & P5, P9, cases A, B, TEP\\\rowrule
+R3 & match statistic to drift sparsity & Thm.~\ref{thm:reliable}(iii), \eqref{eq:lamstar}, half-space optimality & A1 (linear), A3, A5 & Table~\ref{tab:caseB}\\\rowrule
+R4 & no flexible density estimators on raw redundant signals & Thm.~\ref{thm:reach}, Prop.~\ref{prop:saturation} & A4 (E0), A5 & P3, P5, case B, Sec.~\ref{sec:more}\\\rowrule
+R5 & falling alarm rate may signal degradation & Thm.~\ref{thm:dip} & A1 (linear), A2 (uniform gain), A3, A4 (E0), A5 & P1, P7, case B\\\rowrule
+R6 & add a distributional test & Thm.~\ref{thm:anderson}, Prop.~\ref{prop:cancel} & A1 (linear), A3, A4 (Gaussian), A5 & P2\\\rowrule
+R7 & windows to process memory; matched realised levels & noise floor \eqref{eq:floor} & A4 (E1), A5 & P6, case B\\\rowrule
+R8 & cover the envelope faces & Cor.~\ref{cor:baseline} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\\rowrule
+R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\\rowrule
+R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:hetero} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\\rowrule
+R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP: kinetics drift, unmodelled valve faults\\\rowrule
 R12 & accumulate evidence on the residual & Prop.~\ref{prop:seq} & A1 (linear), A2, A3 & P11, closed-loop TEP\\
 \bottomrule
 \end{tabular}
