@@ -36,17 +36,17 @@
 
 \begin{abstract}
 Unsupervised anomaly detectors monitor industrial equipment through its sensors. An alarm should mean that the
-equipment or a sensor degraded, not that the operating conditions changed, and an engineer then needs to know which of
-these it was. We develop an algorithm-independent theory of when detection is possible, reliable and attributable,
-treating a pointwise detector as an acceptance region in signal space and the conditions as a latent process within an
-operating envelope. Degradation falls into three levels: no method can detect it, because an admissible change of
+equipment or a sensor degraded, not that the operating conditions changed, and that should be guaranteed before
+deployment. We develop an algorithm-independent theory of when detection is possible, reliable and attributable,
+treating a pointwise detector as an acceptance region and the conditions as a latent process within an
+operating envelope. One distinction carries it: what a change of conditions can do to the signals and what it cannot.
+Degradation falls into three levels: no method can detect it, because an admissible change of
 conditions reproduces the data; no symmetric convex region can; or it is detected at a time equal to the region's reach
 divided by the drift speed. At the first level lies uniform gain loss per latent variable, for any number of sensors;
-redundancy makes other drift visible on the noise scale. The residual test holds its false-alarm rate whatever the
+redundancy makes other drift visible on the noise scale. The residual test, which keeps only what conditions cannot do, holds its false-alarm rate whatever the
 conditions do and detects drift within a time certified from calibration data, close to the best any pointwise detector
-with that guarantee can achieve; sequential tests on the residual keep the guarantee with certified delays. Whether an alarm points to the
-sensors, the equipment or the conditions depends on how the redundancy splits into relations that only sensor faults
-can break and directions in which the equipment can move. Simulations and three case studies (electrochemical sensors,
+with that guarantee can achieve; sequential tests on the residual keep the guarantee with certified delays. Splitting the residual once more decides whether an alarm
+points to the sensors or the equipment. Simulations and three case studies (electrochemical sensors,
 the Tennessee Eastman process, wind turbines) confirm the predictions, with certified and
 observed detection times within about 10\%, and show where the assumptions fail.
 \end{abstract}
@@ -88,6 +88,13 @@ the conditions, the equipment or a sensor change? Questions (i)--(iii) concern w
 and (v) what an alarm means. The key observation is that a pointwise detector is an acceptance region $A$ in signal space; algorithms differ only in
 the shape of the region they return. Detectability then becomes a geometric question about how degradation,
 operating conditions and $A$ relate.
+
+One distinction carries the whole paper: what a change of operating conditions can do to the signals, namely move
+them along the set of healthy signals, and what it cannot, namely move them across that set. Level~0 is degradation
+that lies entirely along it; Levels~1--2 ask how much of the part across it a region sees, and how fast; the
+reliability theorem keeps only that part, which is why it can certify both the false-alarm rate and the detection
+time; and attribution splits that part once more, into relations that only sensor faults can break and directions
+in which the equipment can move. A running example of two gas sensors follows the distinction through every step.
 
 \emph{Contributions:}
 \begin{enumerate}
@@ -360,7 +367,8 @@ $\Pclass_{\rm stat}$, which are only as reliable as the stationarity of the proc
 %======================================================================
 \section{Level 1: What No Region Can Detect}\label{sec:level1}
 %======================================================================
-A region detector alarms only when data fall outside its region. Degradation that changes the data without
+Between what no method can detect and what a region detects lies a third case: degradation that does change the
+distribution of the data, but their spread rather than their location; only distributional tests see it (R6). A region detector alarms only when data fall outside its region. Degradation that changes the data without
 pushing them out, in particular by pulling them inwards, is never flagged, even though the distribution has changed.
 \begin{assumption}[A4, Gaussian conditions]\label{ass:gauss}
 $x_t\sim\mathcal N(\mu_x,\Sigma_x)$ (E0), so $y\sim\mathcal N(\mu,\Sigma)$ at reference with $\mu=S\mu_x+z_0$,
@@ -785,6 +793,10 @@ Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system a
 lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
 told apart from one only by its signature.
 
+In the running example nothing lies between the air and the sensors, so $r_q=0$, $r_s=1$ and every residual alarm is
+a sensor fault; but with $r=1$ the two signatures are parallel (an upward offset of sensor 1 looks like a downward one of
+sensor 2), so (iv) cannot name the sensor. A third sensor on the same concentration can.
+
 \emph{Where $\mathcal E$ comes from:} The proposition needs the space $\mathcal E$, not the failure mechanisms. It can
 be set in three ways. (a) From physics: the health-invariant relations (balances, duplicate sensors, kinematic
 constraints) define $\mathcal E$ as everything they allow, so failure modes need not be listed. (b) From data:
@@ -1195,7 +1207,8 @@ unit rather than about its operating conditions.
 \section{Conclusion}
 %======================================================================
 Monitoring a unit through its sensors raises three questions, which this paper answers from six stated assumptions:
-what can be detected, how reliably, and what an alarm means.
+what can be detected, how reliably, and what an alarm means. All three answers come from one distinction: what a
+change of conditions can do to the signals and what it cannot.
 
 What can be detected is decided before any algorithm is chosen: by redundancy, by the operating envelope and by what
 is assumed about the operating conditions. Degradation that an admissible change of conditions reproduces is invisible
@@ -1224,6 +1237,9 @@ that the residual test caught, and attributed sensor drift within its certified 
 Attribution is only as good as the modelled equipment space: an unmodelled valve fault raised sensor alarms, part
 of which the signature check flagged and part of which resembled the nearest sensor. These results are from
 simulation; industrial validation of attribution remains open.
+
+In the running example, a common loss of sensitivity looks like cleaner air and is invisible; an offset on either
+sensor is detected within a certified time, whatever the air does; and the alarm names a sensor fault, but not which.
 
 For practice the results reduce to three steps: certify each sensor before deployment, accumulate evidence on the
 residual, and check the realised level on time-ordered data; what the design leaves at Level~0 needs redundancy or a

@@ -131,6 +131,13 @@ return. Operating conditions are a latent process restricted by prior knowledge 
 envelope, stationarity). Detectability is then a geometric question about how degradation,
 operating conditions and the region relate.
 
+One distinction carries the whole paper: what a change of operating conditions can do to the signals, namely move
+them along the set of healthy signals (the calibration manifold), and what it cannot, namely move them across that set. Level~0 is degradation
+that lies entirely along it; Levels~1--2 ask how much of the part across it a region sees, and how fast; the
+reliability theorem keeps only that part, which is why it can certify both the false-alarm rate and the detection
+time; and attribution splits that part once more, into relations that only sensor faults can break and directions
+in which the equipment can move. A running example of two gas sensors follows the distinction through every step.
+
 \paragraph{Contributions.}
 \begin{itemize}
   \item A characterisation of degradation that is indistinguishable from a change of operating
@@ -527,7 +534,8 @@ reliable as the stationarity of the process itself (Section~\ref{sec:env}).
 \section{Level 1: what no region can detect}\label{sec:level1}
 %======================================================================
 
-Even when $Q_t$ changes, a pointwise detector sees only the mass outside $A$. Degradation that changes the data
+Between what no method can detect and what a region detects lies a third case: degradation that does change the
+distribution of the data, but their spread rather than their location; only distributional tests see it (R6). Even when $Q_t$ changes, a pointwise detector sees only the mass outside $A$. Degradation that changes the data
 without pushing them out, in particular by pulling them inwards, is never flagged, although the distribution has
 changed. In the running example, a cloud that shrinks along the line about its centre stays inside every ellipse
 centred there. In this section:
@@ -1370,6 +1378,11 @@ Level~0 case of Section~\ref{sec:more}. An alarm can also mean that the system a
 lacks, such as a new species in a spectrometer's sample stream: it leaves $\mathcal V_q$ like a sensor fault and is
 told apart from one only by its signature.
 
+In the running example the two sensors read the concentration at the same point, with no equipment in between, so
+$r_q=0$ and $r_s=1$: every residual alarm is a sensor fault. Part (iv) cannot name the sensor, however. The residual
+space is one-dimensional, so the two signatures are parallel, and an upward offset of sensor 1 moves the parity relation
+like a downward offset of sensor 2. A third sensor on the same concentration makes the signatures distinct.
+
 \paragraph{Where $\mathcal E$ comes from.} The proposition needs the space $\mathcal E$, not the failure mechanisms.
 It can be set in three ways. (a) From physics: the health-invariant relations (balances, duplicate sensors, kinematic
 constraints) define $\mathcal E$ as everything they allow, so failure modes need not be listed. (b) From data:
@@ -2149,7 +2162,8 @@ degradation lies is a modelling decision that the signals cannot check.
 \section{Conclusion}
 %======================================================================
 Monitoring a unit through its sensors raises three questions, which this paper answers from six stated assumptions:
-what can be detected, how reliably, and what an alarm means.
+what can be detected, how reliably, and what an alarm means. All three answers come from one distinction: what a
+change of conditions can do to the signals and what it cannot.
 
 What can be detected is decided before any algorithm is chosen: by redundancy, by the operating envelope and by what
 is assumed about the operating conditions. Degradation that an admissible change of conditions reproduces is invisible
@@ -2179,6 +2193,11 @@ only through priors. In the closed-loop plant, a sensor test built on these rela
 residual test caught, and attributed sensor drift within its certified time, even during the kinetics drift.
 Attribution is only as good as the modelled equipment space: an unmodelled valve fault raised sensor alarms, part of
 which the signature check flagged and part of which resembled the nearest sensor.
+
+For the two gas sensors of the running example the story fits in three sentences. A common loss of sensitivity
+looks like cleaner air and is invisible to every method. An offset on either sensor breaks their parity relation and is
+detected within a time certified before deployment, whatever the air does. The alarm says that a sensor drifted, but
+not which; a third sensor would say which.
 
 For practice the results reduce to three steps: certify each sensor before deployment, accumulate evidence on the
 residual, and check the realised level on time-ordered data; what the design leaves at Level~0 needs redundancy or a
