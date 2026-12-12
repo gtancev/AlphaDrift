@@ -158,14 +158,18 @@ which an alarm can be attributed.
 \section{Problem Formulation}\label{sec:model}
 %======================================================================
 This section fixes the objects of the theory (signals, degradation, operating conditions, detectors) and collects
-in Section~\ref{sec:assumptions} the assumptions from which all results are derived.
+in Section~\ref{sec:assumptions} the assumptions from which all results are derived. \emph{How to read the theory:}
+Each result is preceded by the question it answers and followed by a statement in words and, where it matters, its
+implication for practice. A reader interested in the implications can skip the formal statements and proofs; the
+design rules of Section~\ref{sec:rules} collect them.
 \subsection{Measurement Model}
 Latent operating conditions $x_t\in\X\subseteq\R^n$ generate signals $y_t\in\R^m$ through a health-dependent map,
 \begin{equation}\label{eq:modelnl}
   y_t=h_{\theta_t}(x_t)+\varepsilon_t,\qquad \varepsilon_t\overset{\text{iid}}{\sim}\mathcal N(0,\sigma^2I_m),
 \end{equation}
 with health state $\theta_t$ of the monitored unit (the equipment, its sensors or both), reference map
-$h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. For equipment monitoring, $x_t$ are the exogenous conditions (load, wind,
+$h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. In words: the signals are what the operating conditions produce through the
+response of the unit, plus random noise; degradation changes the response, not the conditions. For equipment monitoring, $x_t$ are the exogenous conditions (load, wind,
 feed, ambient), $y_t$ include sensors of these conditions and of the equipment response, and redundancy comes from
 the physical relations among them (balances, power curves, thermal models); a gain or offset change of $h$ in a
 response channel is then a change in efficiency or an added loss of the equipment.
@@ -177,7 +181,8 @@ The set $\X$ is the
   y_t=S_tx_t+z_t+\varepsilon_t,
 \end{equation}
 with gain matrix $S_t$ and offset $z_t$; $S:=S_0$ has full column rank. Degradation consists of gain drift
-$\Delta S_t:=S_t-S$ and offset drift $\delta_t:=z_t-z_0$. Where a drift law is needed we use
+$\Delta S_t:=S_t-S$ (a signal responding more or less strongly) and offset drift $\delta_t:=z_t-z_0$ (a signal
+reading a constant amount too high or too low). Where a drift law is needed we use
 $S_t=S\odot D^{t/T}$, $z_t=z_0+d\,t/T$ with entrywise gain factors $D$ and offset rates $d$ per period $T$. Let
 $\Pperp:=I-SS^+$ project onto $\range(S)^\perp$, of dimension $r:=m-n$ (the \emph{redundancy}). Operating changes
 move the noise-free signal \emph{within} $\mathcal M=S\X+z_0$; offset drift translates $\mathcal M$; gain drift
@@ -221,6 +226,7 @@ $A$, $\nu$, $\FAR$ & acceptance region of a detector, its false-alarm rate when 
 $w_A^\alpha$, $\lambda^\ast$ & reach: how far data must move before a share $\alpha$ alarms; $\lambda^\ast$: the same for the residual test, in squared noise units\\
 $\Pclass$, E0--E2 & what is assumed about the conditions (any, inside $\X$, stationary) and how they evolve\\
 $r_s$, $r_q$ & checks only a sensor fault can break; directions in which the equipment can show its health\\
+$z_q$, $\Phi$, $\chi^2_r$ & standard normal quantile and distribution function; chi-square distribution with $r$ degrees of freedom: textbook quantities with tabulated values\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -240,7 +246,9 @@ applied first.
 The conditions form a process with marginals $P_t$: \emph{E0}, independent and stationary; \emph{E1}, stationary
 but temporally dependent (batches, shifts, weather), so a finite window visits only part of the distribution;
 \emph{E2}, distribution shift (new grade, season, site). Prior knowledge is a class $\Pclass$ of admissible laws:
-$\Pclass_{\rm all}$, $\Pclass_\X$ (supported in $\X$) or $\Pclass_{\rm stat}\subset\Pclass_\X$ (stationary).
+$\Pclass_{\rm all}$, $\Pclass_\X$ (supported in $\X$) or $\Pclass_{\rm stat}\subset\Pclass_\X$ (stationary). In words: we
+assume that the conditions can be anything, anything within physical limits, or something whose statistics do not
+change.
 
 \subsection{Detectors as Regions}
 \begin{definition}
@@ -339,7 +347,8 @@ $S^{-1}(S_sx_s+\delta_s)\in\X$ a.s.: a non-redundant instrument detects degradat
 the operating conditions.
 \end{corollary}
 With as many signals as conditions, every signal lies on $\mathcal M$, so every change can be read as a change of
-conditions.
+conditions. \emph{Implication:} an instrument with one sensor per measured variable cannot check itself; any claim to
+detect its drift rests on what is assumed about the process.
 
 \begin{corollary}[Per-variable gain loss]\label{cor:separable}
 If $S_s=S\Lambda_s$ with $\Lambda_s$ positive diagonal (all sensors responding to variable $j$ lose gain on it by
@@ -349,7 +358,9 @@ indistinguishable from the process sitting at $x=0$. If instead $\X$ excludes $0
 loss is detectable once $\lambda_{j,s}x_{j,s}$ leaves $\X$.
 \end{corollary}
 If every sensor of a variable loses the same share of its gain, the data equal those of a smaller value of that
-variable; adding sensors does not help, because they all agree (Fig.~\ref{fig:intuition}a).
+variable; adding sensors does not help, because they all agree (Fig.~\ref{fig:intuition}a). \emph{Implication:} gain
+loss is found by visiting known operating points (a reference gas, a test load, a known physical limit), not by adding
+sensors of the same kind.
 
 \begin{corollary}[Offset and common-mode drift]\label{cor:baseline}
 Pure offset drift gives $x'_s=x_s+S^+\delta_s$. For a box envelope it is Level~0 iff $\delta_s\in\range(S)$ and the
@@ -358,7 +369,8 @@ actually visits. If $\Delta S_s=(g_s-1)S$ for a scalar $g_s$ and $\delta_s\in\ra
 for every $m$: redundancy does not help against common-mode drift.
 \end{corollary}
 An offset along $\mathcal M$ is a shifted operating point; it shows only if that point is impossible, for instance a
-negative concentration.
+negative concentration. \emph{Implication:} the zero of a sensor is checked where the true value is known, such as in
+clean air or during a shutdown.
 
 Exactly three things break Level~0: redundancy with \emph{heterogeneous} degradation, so that signals leave
 $\mathcal M$; envelope constraints that the induced conditions violate; and dynamic priors such as
@@ -383,6 +395,8 @@ covariance contracts, $\Sigma_t:=S_t\Sigma_xS_t^\top+\sigma^2I\preceq\Sigma$, th
 Anderson's theorem~\cite{anderson1955} applied to $A-\mu$.
 \end{proof}
 Shrinking a bell-shaped cloud about its centre can only move probability into any convex region centred there.
+\emph{Implication:} a sensor that becomes less responsive produces data that look, if anything, more normal, and no
+detector that checks whether a sample lies inside a region of normal data flags it.
 
 \begin{proposition}[Cancellation]\label{prop:cancel}
 The mean is preserved iff $\delta_t=-\Delta S_t\mu_x$. For a single-variable sensor $i$ under the drift law this
@@ -416,6 +430,8 @@ Level~0.
 %======================================================================
 \section{Level 2: How Fast a Region Detects}\label{sec:level2}
 %======================================================================
+At Level~2 degradation does push data out of the region, and the question becomes a practical one: how long after the
+onset does the detector notice? The answer depends on a single geometric property of the region, its reach.
 \begin{definition}
 The \emph{reach} of $A$ in unit direction $u$ at $\alpha\in(\nu,1)$ is
 $w_A^\alpha(u):=\inf\{s\ge0:Q_0((A-su)^c)\ge\alpha\}$.
@@ -448,13 +464,16 @@ Here $\lambda^\ast$ is the squared shift, in units of the cloud's width, at whic
 $\mathcal M$ the healthy cloud is only as wide as the noise, along it as wide as the process variation, and a shift is
 measured against the width in its own direction. Drift leaving the manifold is thus measured against sensor noise, drift along it against process variability; the
 speed-up is $\sqrt{\gamma_k+\sigma^2}/\sigma$, about 60 for a CO sensor with 120\,nA process spread and 2\,nA noise.
-This is why SPE is the sensitive statistic for sensor faults~\cite{dunia1998,qin2003}.
+This is why SPE is the sensitive statistic for sensor faults~\cite{dunia1998,qin2003}. \emph{Implication:} the
+detection time is decided less by the sophistication of the algorithm than by whether it measures drift against sensor
+noise or against process variability.
 
 \emph{Optimal shape:} Among all regions of level $\nu$ under $Q_0=\mathcal N(\mu,\Sigma)$, the ellipsoid maximises the
 worst-case and the direction-averaged alarm rate against additive drift of fixed Mahalanobis size. This is the
 maximin property of the $\chi^2$ test, which is also uniformly most powerful invariant~\cite{lehmann2005}. When the
 drift direction $u$ is known, the half-space $\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal (Neyman--Pearson), which
-motivates per-sensor directional tests.
+motivates per-sensor directional tests. In words: for normally distributed data no region beats the ellipsoid of the
+classical tests, unless the direction of the drift is known in advance.
 
 \emph{What sets the reach:} (i) \emph{Thickness off the manifold.} The speed-up of~\eqref{eq:split} requires a region
 thin in the normal directions of $\mathcal M$, as an ellipsoid or a $Q$ limit is. Kernel and nearest-neighbour level
@@ -482,16 +501,20 @@ each signal by its total standard deviation $s_i$ (autoscaling) before fitting P
 channel $i$ then enters the residual as $\delta/s_i$, whereas the threshold is set by the scaled noise $\sigma/s_j$ of the
 low-variance channels; the speed-up shrinks by a factor of the order of $s_i/\min_js_j$, and a sensor with large
 process variation is again monitored on the process scale. Weighting each residual by its own calibration standard
-deviation, as a maximum per-sensor residual does, restores the noise metric. The effect of scaling on PCA models is
+deviation, as a maximum per-sensor residual does, restores the noise metric. \emph{Implication:} scale residuals by the
+noise of each signal, not by its total spread. The effect of scaling on PCA models is
 known in chemometrics~\cite{vandenberg2006}; here it decides whether redundancy helps at all.
 
 \emph{Box calibration:} If reference conditions are uniform on a box $B\ni0$, $m=n$ and $A$ maps exactly onto $B$,
-per-variable gain loss is never flagged ($\Lambda B\subseteq B$). Learned regions of level $\nu>0$ erode the corners of
+per-variable gain loss is never flagged ($\Lambda B\subseteq B$): a weaker sensor still reads values inside the envelope. Learned regions of level $\nu>0$ erode the corners of
 $B$; they then flag gain loss near $0$, at the price of nuisance alarms when a healthy process operates there.
 
 %======================================================================
 \section{Operating Dynamics and Dimension}\label{sec:env}
 %======================================================================
+Real operating conditions are not independent draws: they follow shifts, batches, weather and seasons, and plants have
+many signals. This section asks how both affect detection.
+
 \emph{Noise floor (E1):} Without degradation the alarm indicators form a stationary sequence with mean $\nu$ and
 autocorrelation $\rho_k$, so the windowed rate $\widehat\FAR_W$ satisfies
 \begin{equation}\label{eq:floor}
@@ -500,7 +523,8 @@ autocorrelation $\rho_k$, so the windowed rate $\widehat\FAR_W$ satisfies
 for $W\gg\tau_{\rm int}$: correlated conditions make a window behave as if it held $2\tau_{\rm int}$ times
 fewer independent samples. Degradation is distinguishable once $\FAR(t)-\nu$ exceeds a multiple of this floor. For
 residual-based detection the residual $\Pperp(y_t-z_0)$ is $\mathcal N(0,\sigma^2\Pperp)$ whatever the process
-does~\cite{chow1984,gertler1998}, so $\rho_k=0$.
+does~\cite{chow1984,gertler1998}, so $\rho_k=0$. \emph{Implication:} an alarm rate over a window fluctuates more than
+the window length suggests, so it must be judged on time-ordered data; the residual test is exempt.
 
 \emph{Regime changes (E2):} In the Gaussian case the mean shift splits into $\delta_t+\Delta S_t\mu_{x,t}$
 (degradation) and $S(\mu_{x,t}-\mu_{x,0})\in\range(S)$ (operating regime). With $m=n$ the two are inseparable; separation
@@ -600,7 +624,9 @@ smaller margin $r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, because it al
 time holds only for the assumed law of the conditions. For gain loss by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,\kappa_j$ with $s_j^\top$ the
 $j$th row of $S$: gain loss is certified only at operating points where the sensor reads well above its zero, as
 Corollary~\ref{cor:separable} requires. With correlated noise of covariance $\Sigma_\varepsilon$, all statements hold
-after whitening by $\Sigma_\varepsilon^{-1/2}$.
+after whitening by $\Sigma_\varepsilon^{-1/2}$. \emph{In practice,} the certificate is one number per sensor, computed
+before deployment from calibration data: an offset drift of a given speed on that sensor is flagged within $\bar t_j$,
+whatever the process does.
 
 \emph{Feedback:} A controller moves $x_t$, not the offset. If other sensors also see the controlled variable, the loop
 only moves the displacement onto them and~\eqref{eq:cert} holds. If only the drifting transmitter sees it, the loop
@@ -634,7 +660,8 @@ Under the hypotheses of Theorem~\ref{thm:reliable}:
 The idea of (ii) is that the CUSUM is never below the running sum of $g_s-k$ since the onset, whose mean grows like
 $a\,t^2/2$ (Appendix). For slow drift the bound is about $2k/a+H/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best
 pointwise test: with $k=0.5$ the constant falls from 1.64 to 1, at an in-control run length of thousands of samples
-instead of $1/\nu=20$.
+instead of $1/\nu=20$. \emph{Implication:} accumulating the residual over time detects slow drift earlier and with far
+fewer false alarms, and the guarantee of the residual test carries over unchanged.
 
 \emph{Estimated model:} In practice $\Pperp$ comes from finite calibration data. With finite data the estimated
 manifold is slightly tilted; far from the calibration mean, the tilt lets process variation leak into the residual,
@@ -672,7 +699,9 @@ statistic $T(y;x):=(y-z_0)^\top\Pperp\Pi(x)^+\Pperp(y-z_0)$ is $\chi^2_r(c_t^\to
 $T\le\chi^2_{r,1-\nu}$ has guaranteed level when the operating point is known (logged) and certified time
 $\sqrt{\lambda^\ast}/(v\,\|\Pi(x)^{+1/2}\Pperp u\|)$ at $x$, uniformly over the envelope with the minimum over $x\in\X$.
 \end{proposition}
-Both parts follow from $\Pperp\varepsilon_t\mid x_t\sim\mathcal N(0,\Pi(x_t))$, whose range is that of $\Pperp$. When
+In words: noise may grow with load as long as it grows equally in every check across $\mathcal M$; if it does not, the
+test must be scaled by the noise at the current operating point, which then has to be known. Both parts follow from
+$\Pperp\varepsilon_t\mid x_t\sim\mathcal N(0,\Pi(x_t))$, whose range is that of $\Pperp$. When
 the operating point is estimated, $\hat x=S^+(y-z_0)$, the level error is of the order of the relative change of $\Pi$
 over one noise standard deviation of $\hat x$: small when noise varies smoothly with the conditions. In simulation,
 noise growing with one condition raised the level of the plain test to 0.20, and local whitening restored 0.050
@@ -777,6 +806,9 @@ $GBx_t\in\mathcal V_x\subseteq\mathcal V_q$ and $Ge_t\in\mathcal V_q$, so $P_s(y
 Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,\Xi]$ for (iii), and with the induced conditions of
 Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
 \end{proof}
+In words: (i) a change of conditions never moves the residuals; (ii) equipment degradation can move the residual but
+never the sensor residual; (iii) so an alarm of the sensor residual points to a sensor, with a guaranteed false-alarm
+rate; (iv) the direction of a residual alarm can point to one sensor, or away from every sensor and so to the equipment.
 
 The proposition answers the question by counting (Table~\ref{tab:attrib}). With \emph{one sensor}, or $m\le n$, none of the three causes is
 detectable without priors, and an alarm can be any of them: a single-signal detector watches the distribution of its
