@@ -70,7 +70,7 @@ case studies on a co-located sensor network, the Tennessee Eastman process in op
 gain loss while the network can, and that at matched false-alarm levels residual detectors respond far more strongly to
 injected drift than flexible learned detectors on raw redundant signals---and expose two detector-specific effects: learned regions erode the boundary of a uniform
 reference set, and isolation-forest scores saturate, so their alarm rate stops growing with the drift. Observed detection
-times are 0.9--1.2 times the certified ones on the process plant and the turbines.
+times are typically 0.9--1.2 times the certified ones on the process plant and the turbines.
 \end{abstract}
 
 \tableofcontents
@@ -1235,8 +1235,8 @@ temperature, so A3 fails in its simplest form.
 Let $\varepsilon_t\mid x_t\sim\mathcal N(0,\Sigma(x_t))$ with $\Sigma(x)\succ0$, independent of the past, and
 $\Pi(x):=\Pperp\Sigma(x)\Pperp$.
 \begin{enumerate}
-  \item[(i)] $A_{\rm res}$ keeps the guaranteed level at every $\nu$ iff $\Pi(x)=\sigma^2\Pperp$ for every reachable $x$: noise may
-        vary freely along $\mathcal M$, but not across it.
+  \item[(i)] $A_{\rm res}$ has false-alarm rate exactly $\nu$, for every $\nu$ and every law of the conditions, iff $\Pi(x)=\sigma^2\Pperp$ for every reachable $x$: noise may
+        vary freely along $\mathcal M$, but not across it; if $\Pi(x)\preceq\sigma^2\Pperp$ for every reachable $x$, the level still holds, conservatively.
   \item[(ii)] Given $x_t=x$, the locally whitened statistic $T(y;x):=(y-z_0)^\top\Pperp\Pi(x)^+\Pperp(y-z_0)$ is
         $\chi^2_r(c_t^\top\Pi(x)^+c_t)$, so the test $T\le\chi^2_{r,1-\nu}$ has guaranteed level when the operating point
         is known (logged), and certified time $\sqrt{\lambda^\ast}/(v\,\|\Pi(x)^{+1/2}\Pperp u\|)$ at $x$; uniformly over
@@ -1249,7 +1249,7 @@ $\Pperp\varepsilon_t\sim\mathcal N(0,\Pi(x))$, and the range of $\Pi(x)$ is that
 (i) If $\Pi(x)=\sigma^2\Pperp$ for all $x$, the proof of Theorem~\ref{thm:reliable}(i) applies unchanged. Conversely, if
 $\Pi(x_1)\ne\sigma^2\Pperp$, the law of $\|\Pperp\varepsilon\|^2/\sigma^2$ at $x_1$ is a weighted sum of $\chi^2_1$ variables
 other than $\chi^2_r$; its tail at $\chi^2_{r,1-\nu}$ differs from $\nu$ for some $\nu$, and the point mass at $x_1$
-belongs to $\Pclass_{\rm all}$. (ii) $\Pi(x)^{+1/2}\Pperp(y_t-z_0)$ is Gaussian with identity covariance on the
+belongs to $\Pclass_{\rm all}$. If $\Pi(x)\preceq\sigma^2\Pperp$, the weights of that sum are at most one, so it is stochastically smaller than $\chi^2_r$. (ii) $\Pi(x)^{+1/2}\Pperp(y_t-z_0)$ is Gaussian with identity covariance on the
 $r$-dimensional range and mean $\Pi(x)^{+1/2}c_t$; for $\delta_t=vtu$ its norm grows as $vt\|\Pi(x)^{+1/2}\Pperp u\|$.
 \end{proof}
 In words: noise may grow with load as long as it grows equally in every check across $\mathcal M$; if it does not, the
@@ -2217,7 +2217,7 @@ noise that is Gaussian given the operating point and approximate otherwise (Tabl
 a linear or locally linear model, and only the statement of what cannot be detected holds for any nonlinear model. Observed detection times
 were 0.90--0.98 of the certified ones on the process plant in open loop and 0.93--1.16 in closed loop, and had a
 median of 1.03 on the turbines, except for controlled variables seen by
-a single transmitter, where feedback makes the drift Level~0; a CUSUM bank on the plant alarmed within its certified
+a single transmitter, where feedback makes the drift Level~0; the median first alarm of a CUSUM bank on the plant came within its certified
 delay for every detected sensor. The guarantee rests on stationary residual noise, which
 an unseen season broke on the turbines, so the level must be checked on time-ordered data. Real ageing of the gas
 sensors was large but common to the devices, and went undetected as Level~0 predicts.
