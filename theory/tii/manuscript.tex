@@ -127,10 +127,6 @@ in which the equipment can move. A running example of two gas sensors follows th
         turbines) and on the Tennessee Eastman benchmark in open and closed loop, including a comparison of certified and observed
         detection times, and design rules for monitoring under drift (Section~\ref{sec:rules}).
 \end{enumerate}
-The paper is built deductively: Section~\ref{sec:model} states six assumptions A1--A6, Sections~\ref{sec:level0}--\ref{sec:more}
-derive results from named subsets of them and test the results, and every design rule of Section~\ref{sec:rules}
-is traced to the results and assumptions it rests on (Table~\ref{tab:trace}).
-
 \emph{Relation to existing work:} For additive faults in linear models, detectability of faults in the residual
 subspace irrespective of the process state is classical; it underlies parity-space
 methods~\cite{chow1984,gertler1998} and the detectability analysis of principal component analysis (PCA) monitoring~\cite{dunia1998,qin2003}.
@@ -154,6 +150,10 @@ envelope as the deciding constraint; (b) a statement for nonlinear models, about
 region-level analysis that covers learned detectors; (d) the interplay with operating-condition dynamics; (e) false-alarm
 and detection-time guarantees that hold before deployment, for pointwise and sequential tests; and (f) conditions under
 which an alarm can be attributed.
+
+The paper is built deductively: Section~\ref{sec:model} states six assumptions A1--A6, Sections~\ref{sec:level0}--\ref{sec:more}
+derive results from named subsets of them and test the results, and every design rule of Section~\ref{sec:rules}
+is traced to the results and assumptions it rests on (Table~\ref{tab:trace}).
 
 %======================================================================
 \section{Problem Formulation}\label{sec:model}
@@ -545,7 +545,7 @@ The required shift grows with the number of signals because the noise in every e
 coordinates drift, $t^\ast\propto m^{-1/4}$ (accumulation). Global quadratic scores suit fleet-wide ageing; max-type
 or higher-criticism statistics~\cite{donoho2004} suit sparse drift.
 
-Table~\ref{tab:synth} summarises detectability by degradation type.
+Table~\ref{tab:synth} summarises Levels~0--2 by degradation type.
 
 \begin{table}[t]\centering\footnotesize
 \caption{Detectability by Degradation Type (Envelope Prior $\Pclass_\X$)}\label{tab:synth}
@@ -862,6 +862,9 @@ $\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_q>0$, $r
 %======================================================================
 \section{Synthetic Validation}\label{sec:validation}
 %======================================================================
+The theory makes quantitative predictions. This section tests them in simulation, where the truth is known; the
+next two sections test them on real and benchmark data.
+
 \begin{figure*}[t]\centering
   \includegraphics{fig_synthetic.pdf}\\[2pt]
   \includegraphics{fig_p5_redundancy.pdf}
@@ -917,7 +920,8 @@ calibration standard deviations along the weakest direction (200 repetitions); P
 with the threshold of Proposition~\ref{prop:finite} (500 repetitions). P11 runs
 the CUSUM of Proposition~\ref{prop:seq} ($k=0.5$, in-control run length $10^4$) on the directional residual under
 offset ramps of $10^{-4}$ to $0.1$ noise standard deviations per sample (2000 runs each). Table~\ref{tab:valid} and
-Fig.~\ref{fig:synth} report the results.
+Fig.~\ref{fig:synth} report the results: wherever their hypotheses hold, the predictions match the simulations within simulation error;
+three results need comment.
 
 
 
@@ -946,6 +950,10 @@ Theorem~\ref{thm:reliable}(ii) within ensemble error.
 %======================================================================
 \section{Case Study: A Co-Located Sensor Network}\label{sec:case}
 %======================================================================
+Identical devices operated side by side are the simplest redundant system: every device sees the same air, so any
+disagreement between them is degradation. The network tests the Level~0--2 results on real signals, first with injected
+and then with real drift.
+
 \emph{Data:} We use raw signals from the low-cost air-quality network of~\cite{zimmerman2018}. Six devices each carry
 electrochemical CO, NO$_2$ and oxidising-gas (OX) sensors and were operated side by side from 30 Oct.\ 2016 to 8 Jan.\
 2017 (15-min samples, 5279 complete samples). Median correlation between devices is 0.97 for CO and OX and 0.91 for
@@ -1010,10 +1018,12 @@ widely between signals, and here it does not.
 \emph{Threshold transfer:} with held-out thresholds the realised levels fall to 0.005--0.028, lowest for the flexible
 detectors, and this alone makes network one-class SVM, LOF and the autoencoders miss every fault.
 
-\emph{C. Real drift (Fig.~\ref{fig:case}e--g):} Regressing each sensor on the consensus of the other five devices in
-two-week blocks reveals monotone relative drift over eight weeks: the OX sensor of device 8 gains 13\%, the OX sensor of
-device 1 loses 9\%, and the CO sensor of device 16 loses 10\%. This drift is heterogeneous, the kind redundancy can
-see; without a reference it cannot be told apart from temperature-dependent response (Theorem~\ref{thm:level0}).
+\emph{C. Robustness:} Rerunning part B, we varied the calibration window, $\nu$, the detection criterion (first day
+with alarm rate $\ge k\nu$ while the baseline stays below) and the seed, with and without matched levels. In every setting single-device robust covariance shows the dip on
+all six devices and never detects gain loss, network isolation forest detects at most one gain-loss target, and no network detector detects more targets than the
+better of the two residual detectors. Network one-class SVM, LOF and the autoencoders hinge on threshold transfer: they
+detect nearly all faults with 28 calibration days or at matched levels, and none in the base setting. At $\nu=0.01$ no network detector meets the criterion: its
+threshold lies in the tail of 350 held-out residuals.
 
 \begin{figure*}[t]\centering
   \includegraphics{fig_reach.pdf}
@@ -1025,12 +1035,10 @@ see; without a reference it cannot be told apart from temperature-dependent resp
   \label{fig:reach}
 \end{figure*}
 
-\emph{D. Robustness:} We varied the calibration window, $\nu$, the detection criterion (first day
-with alarm rate $\ge k\nu$ while the baseline stays below) and the seed, with and without matched levels. In every setting single-device robust covariance shows the dip on
-all six devices and never detects gain loss, network isolation forest detects at most one gain-loss target, and no network detector detects more targets than the
-better of the two residual detectors. Network one-class SVM, LOF and the autoencoders hinge on threshold transfer: they
-detect nearly all faults with 28 calibration days or at matched levels, and none in the base setting. At $\nu=0.01$ no network detector meets the criterion: its
-threshold lies in the tail of 350 held-out residuals.
+\emph{D. Real drift between devices (Fig.~\ref{fig:case}e--g):} Regressing each sensor on the consensus of the other five devices in
+two-week blocks reveals monotone relative drift over eight weeks: the OX sensor of device 8 gains 13\%, the OX sensor of
+device 1 loses 9\%, and the CO sensor of device 16 loses 10\%. This drift is heterogeneous, the kind redundancy can
+see; without a reference it cannot be told apart from temperature-dependent response (Theorem~\ref{thm:level0}).
 
 \emph{E. Real drift against the reference:} Regressed on the reference monitors, temperature, humidity and
 offset and gain trends, 17 of 18 sensors drift ($|t|>3$); NO$_2$ and OX sensors lose 5--15\% gain per month, largely in
@@ -1126,7 +1134,8 @@ R12 & accumulate evidence on the residual & Prop.~\ref{prop:seq} & A1 (linear), 
 \end{tabular}
 \end{table*}
 
-\emph{Closed loop:} We simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under decentralised
+\emph{Closed loop:} So far the drift was injected outside the control loops. To test feedback, attribution and
+sequential tests we simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under decentralised
 control~\cite{ricker1996} and ramped an offset of 0.2 calibration standard deviations per hour into each sensor, seen by
 the controllers (inside the loop) or only by the monitor (outside), 20 runs each. Outside, observed over certified time
 is 0.93--1.16 for all 20 sensors certified within 44~h; inside, 0.67--1.17 for uncontrolled sensors and for controlled
