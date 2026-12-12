@@ -851,8 +851,8 @@ P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\
 P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\
 P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; iid formula $2.6\times$ low\\
 P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\
-P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 & 0.082 / 0.173\\
-P9 noise, fault types (Thm.~\ref{thm:reliable}) & see text & within ensemble error; $t_4$: 5\% late\\
+P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 ($N=1000$ / 300) & 0.082 / 0.173\\
+P9 noise, fault types (Thm.~\ref{thm:reliable}, Prop.~\ref{prop:hetero}) & AR(1): $\tau_{\rm int}=2.65$; level with condition-dependent noise 0.196 & 2.63; 0.197, 0.050 whitened; $t_4$: 5\% late\\
 P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% level quantile 0.062 & 0.062\\
 P11 CUSUM delay (Prop.~\ref{prop:seq}) & median $\le$ bound & holds at all 7 speeds; 0.89 of bound at the fastest\\\bottomrule
 \end{tabular}
@@ -1079,10 +1079,10 @@ R3 & match statistic to drift sparsity & Thm.~\ref{thm:reliable}(iii), \eqref{eq
 R4 & no flexible density estimators on raw redundant signals & Thm.~\ref{thm:reach}, Prop.~\ref{prop:saturation} & A4 (E0), A5 & P3, P5, case B, Sec.~\ref{sec:more}\\
 R5 & falling alarm rate may signal degradation & Thm.~\ref{thm:dip} & A1 (linear), A2 (uniform gain), A3, A4 (E0), A5 & P1, P7, case B\\
 R6 & add a distributional test & Thm.~\ref{thm:anderson}, Prop.~\ref{prop:cancel} & A1 (linear), A3, A4 (Gaussian), A5 & P2\\
-R7 & windows to process memory; matched realised levels & \eqref{eq:floor} & A4 (E1), A5 & P6, case B\\
+R7 & windows to process memory; matched realised levels & noise floor \eqref{eq:floor} & A4 (E1), A5 & P6, case B\\
 R8 & cover the envelope faces & Cor.~\ref{cor:baseline} & A1, A2, A4 ($\Pclass_\X$), A6 & P4, turbines, Sec.~\ref{sec:more}\\
 R9 & scale residuals by noise & Cor.~\ref{cor:split}, residual metric & A1 (linear), A3 & P5, TEP\\
-R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:finite} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
+R10 & certify before deploying & Thm.~\ref{thm:reliable}, Props.~\ref{prop:estimated}--\ref{prop:hetero} & A1--A3, A6 & P8--P10, Fig.~\ref{fig:certify}, closed-loop TEP\\
 R11 & decide what an alarm is to mean & Prop.~\ref{prop:attrib} & A1 (two-layer, linear), A2, A3 & closed-loop TEP: kinetics drift, unmodelled valve faults\\
 R12 & accumulate evidence on the residual & Prop.~\ref{prop:seq} & A1 (linear), A2, A3 & P11, closed-loop TEP\\
 \bottomrule
