@@ -18,7 +18,7 @@ INK, INK2, GRID, REFLINE = "#191919", "#666666", "#e6e6e6", "#9c9c9c"
 # One set of mark sizes for every figure: data and theory lines, reference lines (nominal level, "not detected"),
 # markers on lines and in scatter plots (s = MS**2 is the same area), and dense point clouds. A star has less ink than
 # the other markers and is drawn at 1.6 MS so that it looks the same size.
-LW, LW_REF, MS, MEW = 1.0, 0.6, 3.5, 0.8
+LW, LW_REF, MS, MEW = 1.0, 0.6, 6.0, 0.8
 S, S_CLOUD = MS ** 2, 4.0
 
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
