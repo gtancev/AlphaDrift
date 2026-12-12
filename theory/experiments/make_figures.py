@@ -45,9 +45,9 @@ def fig_synthetic():
     e = np.array(P["eps"])
     for n, f in P["far"].items():
         if n == "Ideal ellipsoid":
-            a.plot(e, f, color=fs.INK2, lw=1.6, zorder=3)
+            a.plot(e, f, color=fs.INK2, lw=fs.LW, zorder=3)
         else:
-            a.plot(e, f, **fs.det_style(n), lw=1.0)
+            a.plot(e, f, **fs.det_style(n), lw=fs.LW)
     ee = np.linspace(0, 0.15, 10)
     fs.theory(a, ee, NU + P["slope"] * ee)
     fs.nominal(a, NU)
@@ -59,7 +59,7 @@ def fig_synthetic():
     for n in ["Robust covariance", "Isolation forest"]:
         v = np.array([np.nan if x is None else x for x in P["emp"][n]])
         st = fs.det_style(n)
-        b.scatter(pred, v, s=9, marker=st["marker"], color=st["color"], lw=0.3, edgecolor="white", zorder=3)
+        b.scatter(pred, v, s=fs.S, marker=st["marker"], color=st["color"], lw=0, edgecolor="white", zorder=3)
     lim = [pred.min() * 0.7, pred.max() * 1.4]
     fs.theory(b, lim, lim)
     b.set(xscale="log", yscale="log", xlim=lim, ylim=lim,
@@ -72,7 +72,7 @@ def fig_synthetic():
     fs.panel(b, "b")
     # (c) P7: dip under log-normal operating conditions
     e = np.array(N["eps"])
-    c.plot(e, N["far"], color=fs.INK2, lw=1.6, zorder=3)
+    c.plot(e, N["far"], color=fs.INK2, lw=fs.LW, zorder=3)
     ee = np.linspace(0, 0.06, 10)
     fs.theory(c, ee, NU + N["slope_theory"] * ee)
     fs.nominal(c, NU)
@@ -82,9 +82,9 @@ def fig_synthetic():
            transform=c.transAxes, ha="left", va="bottom", fontsize=6.5, color=fs.INK2)
     c.set(xlabel=r"uniform gain loss $\varepsilon$", ylabel="alarm rate")
     fs.panel(c, "c")
-    hs = [Line2D([], [], color=fs.INK2, lw=1.6, label="ideal level set"), h("Robust covariance"),
+    hs = [Line2D([], [], color=fs.INK2, lw=fs.LW, label="ideal level set"), h("Robust covariance"),
           h("Isolation forest"), h("One-class SVM"), h("LOF"),
-          Line2D([], [], color=fs.INK, ls="--", lw=0.9, label="theory")]
+          Line2D([], [], color=fs.INK, ls="--", lw=fs.LW, label="theory")]
     fig.legend(handles=hs, loc="outside upper center", ncol=6)
     fs.save(fig, FIG / "fig_synthetic")
 
@@ -112,23 +112,23 @@ def fig_p5():
             st = fs.det_style(det, var)
             v = vals[key]
             if v is not None and np.isfinite(v):
-                ax.plot([v], [yy], ls="none", marker=st["marker"], color=st["color"], mfc=st["mfc"], ms=5)
+                ax.plot([v], [yy], ls="none", marker=st["marker"], color=st["color"], mfc=st["mfc"], ms=fs.MS)
             else:
                 sat = P["saturation_far"][cname][key]
-                ax.plot([hi / 1.25], [yy], ls="none", marker=">", color=st["color"], ms=5)
+                ax.plot([hi / 1.25], [yy], ls="none", marker=">", color=st["color"], ms=fs.MS)
                 ax.text(hi / 1.45, yy, f"never (saturates at {sat:.0%})", va="center", ha="right", fontsize=6.5,
                         color=fs.INK2)
         pr = P["predicted_ellipsoid"][cname]
-        ax.axvline(pr["single"], color=fs.INK, ls=":", lw=0.9)
-        ax.axvline(pr["joint"], color=fs.INK, ls="--", lw=0.9)
+        ax.axvline(pr["single"], color=fs.INK, ls=":", lw=fs.LW)
+        ax.axvline(pr["joint"], color=fs.INK, ls="--", lw=fs.LW)
         ax.set(xscale="log", xlim=(lo, hi), xlabel="time to 50% alarms [periods]")
         fmt_log(ax)
         ax.set_yticks(yv)
         ax.set_yticklabels([r[3] for r in P5_ROWS])
         ax.grid(axis="y", visible=False)
         ax.set_title(f"({letter}) {cname}", loc="left", fontsize=7.5, fontweight="bold", pad=3)
-    hs = [Line2D([], [], color=fs.INK, ls=":", lw=0.9, label="theory, ellipsoid on one device"),
-          Line2D([], [], color=fs.INK, ls="--", lw=0.9, label="theory, ellipsoid on both devices")]
+    hs = [Line2D([], [], color=fs.INK, ls=":", lw=fs.LW, label="theory, ellipsoid on one device"),
+          Line2D([], [], color=fs.INK, ls="--", lw=fs.LW, label="theory, ellipsoid on both devices")]
     fig.legend(handles=hs, loc="outside upper center", ncol=2)
     fs.save(fig, FIG / "fig_p5_redundancy")
 
@@ -140,15 +140,15 @@ def fig_p2():
     fig, axs = plt.subplots(1, 2, figsize=(fs.DOUBLE, 2.3), sharey=True)
     for ax, F, t, letter in zip(axs, [P["F_ell"], P["F_if"]], ["ideal interval", "isolation forest"], "ab"):
         im = ax.pcolormesh(d, D, np.array(F), cmap="Blues", vmin=0, vmax=1, shading="nearest", rasterized=True)
-        ax.plot(P["s"] * P["mu"] * (1 - D), D, color=fs.INK, lw=1.2)
-        ax.plot(-P["s"] * P["mu"] * np.log(D), D, color=fs.INK, ls="--", lw=0.9)
+        ax.plot(P["s"] * P["mu"] * (1 - D), D, color=fs.INK, lw=fs.LW)
+        ax.plot(-P["s"] * P["mu"] * np.log(D), D, color=fs.INK, ls="--", lw=fs.LW)
         ax.set(xlabel="offset drift $d$ over one period", xlim=(d[0], d[-1]))
         ax.grid(False)
         ax.set_title(f"({letter}) {t}", loc="left", fontsize=7.5, fontweight="bold", pad=3)
     axs[0].set_ylabel("gain factor $D$ over one period")
     fig.colorbar(im, ax=axs, shrink=0.9, pad=0.02).set_label("alarm rate")
-    hs = [Line2D([], [], color=fs.INK, lw=1.2, label=r"exact cancellation: $d=s\mu(1-D)$"),
-          Line2D([], [], color=fs.INK, ls="--", lw=0.9, label=r"first order: $d=-s\mu\ln D$")]
+    hs = [Line2D([], [], color=fs.INK, lw=fs.LW, label=r"exact cancellation: $d=s\mu(1-D)$"),
+          Line2D([], [], color=fs.INK, ls="--", lw=fs.LW, label=r"first order: $d=-s\mu\ln D$")]
     fig.legend(handles=hs, loc="outside upper center", ncol=2)
     fs.save(fig, FIG / "fig_p2_cancel")
 
@@ -170,8 +170,8 @@ def fig_p4():
 def fig_p6():
     P = load("results.json")["P6"]
     fig, ax = plt.subplots(figsize=(fs.SINGLE, 2.4))
-    ax.plot(P["W"], P["empirical"], ls="none", marker="o", color=fs.BLUE, ms=4, label="simulated (ideal ellipsoid)")
-    ax.plot(P["W"], P["theory"], color=fs.BLUE, lw=1.2, label="noise floor (proposition)")
+    ax.plot(P["W"], P["empirical"], ls="none", marker="o", color=fs.BLUE, ms=fs.MS, label="simulated (ideal ellipsoid)")
+    ax.plot(P["W"], P["theory"], color=fs.BLUE, lw=fs.LW, label="noise floor (proposition)")
     fs.theory(ax, P["W"], P["iid"], label="independent samples")
     ax.set(xscale="log", yscale="log", xlabel="window length $W$ [samples]", ylabel="sd of windowed alarm rate")
     fmt_log(ax), fmt_log(ax, "y")
@@ -192,7 +192,7 @@ def fig_case():
     gs = fig.add_gridspec(4, 3, height_ratios=[0.55, 1.15, 1.35, 1.15])
     # (a) nuisance alarms
     a0 = fig.add_subplot(gs[0, :])
-    a0.plot(days, R["A"]["co_ref"], color=fs.INK2, lw=1.0)
+    a0.plot(days, R["A"]["co_ref"], color=fs.INK2, lw=fs.LW)
     a0.set_ylabel("ref. CO\n[ppb]")
     a0.tick_params(labelbottom=False)
     fs.panel(a0, "a")
@@ -200,9 +200,9 @@ def fig_case():
     D = R["A"]["daily"]
     devs = [k for k in D if k.startswith("device")]
     for n in ["Robust covariance", "Isolation forest"]:
-        a1.plot(days, np.median([D[k][n] for k in devs], axis=0), **fs.det_style(n, True), ms=2.8, lw=1.0)
+        a1.plot(days, np.median([D[k][n] for k in devs], axis=0), **fs.det_style(n, True), ms=fs.MS, lw=fs.LW)
     for n in ["PCA-SPE", "max sensor residual"]:
-        a1.plot(days, D["network"][n], **fs.det_style(n), ms=2.8, lw=1.0)
+        a1.plot(days, D["network"][n], **fs.det_style(n), ms=fs.MS, lw=fs.LW)
     fs.nominal(a1, NU)
     a1.set(ylabel="daily alarm rate", xlabel="days since end of calibration")
     a1.legend(handles=[h("Robust covariance", True, label="single device: robust covariance (median)"),
@@ -217,7 +217,7 @@ def fig_case():
         for n, single in CASE_SHOW:
             key = ("Single device: " if single else "Network: ") + n
             mean = np.mean(np.array(R["B_curves"][kd][key], float), axis=0)
-            ax.plot(np.arange(len(mean)), mean, **fs.det_style(n, single), ms=2.2, lw=0.9, markevery=3)
+            ax.plot(np.arange(len(mean)), mean, **fs.det_style(n, single), ms=fs.MS, lw=fs.LW, markevery=3)
         fs.nominal(ax, NU)
         ax.set(ylim=(-0.02, 1.02), xlabel="days since drift onset")
         ax.set_title(f"({letter}) {kd.replace('NO2', 'NO$_2$')}",
@@ -225,7 +225,7 @@ def fig_case():
         if ax is not ax_b[0]:
             ax.tick_params(labelleft=False)
     ax_b[0].set_ylabel("daily alarm rate\n(mean of 6 targets)")
-    hs = [h(n, single, label=("single device: " if single else "network: ") + fs.label(n), ms=2.8)
+    hs = [h(n, single, label=("single device: " if single else "network: ") + fs.label(n), ms=fs.MS)
           for n, single in CASE_SHOW]
     ax_b[-1].legend(handles=hs, loc="center left", bbox_to_anchor=(1.03, 0.5))
     # (e) real drift
@@ -235,7 +235,7 @@ def fig_case():
         key = {"NO$_2$": "NO2"}.get(g, g)
         for k, col, mk in zip(R["devices"], fs.PALETTE, ["o", "^", "D", "v", "s", "P"]):
             tr = R["C"].get(f"{key} #{k}") or R["C"].get(f"{g} #{k}")
-            ax.plot(range(len(tr)), [100 * (x[1] - 1) for x in tr], color=col, marker=mk, ms=3, lw=0.9,
+            ax.plot(range(len(tr)), [100 * (x[1] - 1) for x in tr], color=col, marker=mk, ms=fs.MS, lw=fs.LW,
                     label=f"device {k}")
         fs.nominal(ax, 0)
         ax.set(xlabel="two-week block")
@@ -269,28 +269,28 @@ def fig_reach():
     # (a) TEP: theory vs observed
     diag(a, (0.15, 45), "h")
     po, pg = np.sqrt(lam) * r / v, np.sqrt(lam) * r / (g * ms)
-    a.scatter(po, get("offset", "Robust covariance"), s=11, marker="o", color=fs.BLUE, zorder=3, lw=0)
+    a.scatter(po, get("offset", "Robust covariance"), s=fs.S, marker="o", color=fs.BLUE, zorder=3, lw=0)
     mk = pg < 40
-    a.scatter(pg[mk], get("gain", "Robust covariance")[mk], s=12, marker="o", facecolor="white", edgecolor=fs.BLUE,
-              lw=0.8, zorder=3)
-    a.scatter([T["pred"]["c_per_variable"] / v] * len(r), get("offset", "Per-variable limits"), s=11, marker="h",
+    a.scatter(pg[mk], get("gain", "Robust covariance")[mk], s=fs.S, marker="o", facecolor="white", edgecolor=fs.BLUE,
+              lw=fs.MEW, zorder=3)
+    a.scatter([T["pred"]["c_per_variable"] / v] * len(r), get("offset", "Per-variable limits"), s=fs.S, marker="h",
               color=fs.GREEN, zorder=2, lw=0)
-    a.scatter([np.sqrt(lam) / (v * T["common_mahal_speed"])], [T["common"]["Robust covariance"]], s=30, marker="*",
+    a.scatter([np.sqrt(lam) / (v * T["common_mahal_speed"])], [T["common"]["Robust covariance"]], s=(1.6 * fs.MS) ** 2, marker="*",
               color=fs.INK, zorder=4, lw=0)
     a.legend(handles=[Line2D([], [], ls="none", marker="o", color=fs.BLUE, label="offset"),
                       Line2D([], [], ls="none", marker="o", mfc="white", mec=fs.BLUE, label="gain loss"),
-                      Line2D([], [], ls="none", marker="*", color=fs.INK, ms=6, label="common mode")],
+                      Line2D([], [], ls="none", marker="*", color=fs.INK, ms=1.6 * fs.MS, label="common mode")],
              loc="upper left", fontsize=6.3, handletextpad=0.1, borderaxespad=0.1, labelspacing=0.3)
     fs.panel(a, "a")
     # (b) TEP: t50 vs redundancy
     o = np.argsort(r)
     NOT = 43
     rr = np.geomspace(0.04, 1.05, 60)
-    b.plot(rr, np.sqrt(lam) * rr / v, color=fs.INK, ls="--", lw=0.9)
+    b.plot(rr, np.sqrt(lam) * rr / v, color=fs.INK, ls="--", lw=fs.LW)
     for n in REACH_SHOW:
         y = get("offset", n)
-        b.plot(r[o], np.where(np.isnan(y), NOT, y)[o], **fs.det_style(n), ms=2.4, lw=0.7)
-    b.axhline(NOT, color=fs.REFLINE, lw=0.6)
+        b.plot(r[o], np.where(np.isnan(y), NOT, y)[o], **fs.det_style(n), ms=fs.MS, lw=fs.LW)
+    b.axhline(NOT, color=fs.REFLINE, lw=fs.LW_REF)
     b.text(0.6, NOT + 1, "not detected", fontsize=6.3, color=fs.INK2, ha="right")
     b.set(xscale="log", ylim=(0, 47), xlabel="residual sd $r_j$", ylabel="$t^\\ast_{0.5}$ [h]")
     fmt_log(b)
@@ -306,7 +306,7 @@ def fig_reach():
     diag(c, (0.7, 150), "days")
     pt = np.array([x[1] for x in rows])
     ot = np.array([np.nan if x[2]["Robust covariance"] is None else x[2]["Robust covariance"] for x in rows])
-    c.scatter(np.maximum(pt, 0.7), np.maximum(ot, 0.7), s=6, color=fs.BLUE, alpha=0.55, lw=0, zorder=3)
+    c.scatter(np.maximum(pt, 0.7), np.maximum(ot, 0.7), s=fs.S_CLOUD, color=fs.BLUE, alpha=0.55, lw=0, zorder=3)
     fs.panel(c, "c")
     # (d) turbines: binned medians vs redundancy
     rc = np.array([x[0] for x in rows])
@@ -317,13 +317,13 @@ def fig_reach():
         tv = np.array([NOTc if x[2][n] is None else x[2][n] for x in rows], float)
         y = [np.median(np.minimum(tv[(rc >= lo) & (rc < hi)], NOTc)) if ((rc >= lo) & (rc < hi)).any() else np.nan
              for lo, hi in zip(edges[:-1], edges[1:])]
-        d.plot(mid, y, **fs.det_style(n), ms=2.8, lw=0.8)
-    d.axhline(NOTc, color=fs.REFLINE, lw=0.6)
+        d.plot(mid, y, **fs.det_style(n), ms=fs.MS, lw=fs.LW)
+    d.axhline(NOTc, color=fs.REFLINE, lw=fs.LW_REF)
     d.text(0.6, NOTc + 2.5, "not detected", fontsize=6.3, color=fs.INK2, ha="right")
     d.set(xscale="log", ylim=(0, NOTc + 12), xlabel="residual sd $r_j$", ylabel="median $t^\\ast_{0.5}$ [test days]")
     fmt_log(d)
     fs.panel(d, "d")
-    hs = [h(n, ms=3) for n in REACH_SHOW] + [Line2D([], [], color=fs.INK, ls="--", lw=0.9, label="theory")]
+    hs = [h(n, ms=fs.MS) for n in REACH_SHOW] + [Line2D([], [], color=fs.INK, ls="--", lw=fs.LW, label="theory")]
     fig.legend(handles=hs, loc="outside upper center", ncol=5)
     fs.save(fig, FIG / "fig_reach")
 
@@ -331,7 +331,7 @@ def fig_reach():
 def fig_certify():
     R = load("certify.json")
     fig, (a, b) = plt.subplots(1, 2, figsize=(fs.SINGLE, 1.78))
-    st = dict(s=9, marker="s", color=fs.MAGENTA, lw=0, zorder=3)
+    st = dict(s=fs.S, marker="s", color=fs.MAGENTA, lw=0, zorder=3)
 
     def diag(ax, lim, unit):
         fs.theory(ax, lim, lim, label=None)
@@ -350,7 +350,7 @@ def fig_certify():
     diag(b, (0.4, 150), "days")
     b.axvspan(0.4, 3, color=fs.GRID, lw=0, zorder=0)
     b.text(0.5, 90, "below\nresolution", fontsize=6.3, color=fs.INK2, va="top")
-    b.scatter(c, np.maximum(o, 0.45), **(st | dict(s=5, alpha=0.5)))
+    b.scatter(c, np.maximum(o, 0.45), **(st | dict(s=fs.S_CLOUD, alpha=0.5)))
     fs.panel(b, "b")
     fs.save(fig, FIG / "fig_certify")
 
@@ -366,18 +366,18 @@ def fig_ageing():
         v = [R["drift"][f"Alphasense_{g}#{k}"]["gain_pct_per_month"] for k in devs]
         xs = x0 + np.arange(len(devs))
         a.bar(xs, v, color=col, width=0.75, label=lab)
-        a.hlines(np.mean(v), xs[0] - 0.4, xs[-1] + 0.4, color=fs.INK, lw=0.9, ls="--")
+        a.hlines(np.mean(v), xs[0] - 0.4, xs[-1] + 0.4, color=fs.INK, lw=fs.LW, ls="--")
         ticks += list(xs); labs += [str(k) for k in devs]
         x0 += len(devs) + 1.5
-    a.axhline(0, color=fs.REFLINE, lw=0.6)
+    a.axhline(0, color=fs.REFLINE, lw=fs.LW_REF)
     a.set_xticks(ticks, labs, fontsize=6.3)
     a.set(xlabel="device", ylabel="gain trend [%/month]")
     a.grid(axis="x", visible=False)
     a.legend(loc="lower left", ncol=3, fontsize=6.5)
     fs.panel(a, "a")
     dd = R["daily"]
-    b.plot(dd["day"], dd["obs"], color=fs.MAGENTA, marker="s", ms=2.4, lw=0.9, label="observed")
-    b.plot(dd["day"], dd["emp"], color=fs.INK, ls="--", lw=0.9, label="predicted from reference drift")
+    b.plot(dd["day"], dd["obs"], color=fs.MAGENTA, marker="s", ms=fs.MS, lw=fs.LW, label="observed")
+    b.plot(dd["day"], dd["emp"], color=fs.INK, ls="--", lw=fs.LW, label="predicted from reference drift")
     fs.nominal(b, 0.05)
     b.set(xlabel="day", ylabel="daily alarm rate", ylim=(0, 0.3))
     b.legend(loc="upper left", fontsize=6.5)
@@ -398,12 +398,12 @@ def fig_intuition():
     nrm = np.array([u[1], -u[0]])                  # off-manifold direction, pointing down-right
     seg = np.outer([0, 1], s)
     fig, axs = plt.subplots(1, 3, figsize=(fs.DOUBLE, 2.25))
-    grey = dict(s=2.5, color="#c4c4c4", lw=0, label="healthy", zorder=1)
-    arrow = lambda a, p, q, c, lw=1.2, ls="-": a.annotate(
+    grey = dict(s=fs.S_CLOUD, color="#c4c4c4", lw=0, label="healthy", zorder=1)
+    arrow = lambda a, p, q, c, lw=fs.LW, ls="-": a.annotate(
         "", xy=q, xytext=p, zorder=5,
         arrowprops=dict(arrowstyle="-|>", color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0, mutation_scale=7))
     for a in axs:
-        a.plot(*seg.T, color=fs.INK, lw=0.8, zorder=3)
+        a.plot(*seg.T, color=fs.INK, lw=fs.LW, zorder=3)
         a.set(xlabel="sensor 1", ylabel="sensor 2", xlim=(-0.1, 1.35), ylim=(-0.1, 1.2), aspect="equal")
         a.set_xticks([0, 0.5, 1]); a.set_yticks([0, 0.5, 1])
         a.grid(False)
@@ -412,44 +412,44 @@ def fig_intuition():
     a = axs[0]
     a.scatter(*Y0.T, **grey)
     Y1 = 0.6 * np.outer(x, s) + noise()
-    a.scatter(*Y1.T, s=2.5, color=fs.BLUE, lw=0, label="both gains $\\times0.6$", zorder=2)
+    a.scatter(*Y1.T, s=fs.S_CLOUD, color=fs.BLUE, lw=0, label="both gains $\\times0.6$", zorder=2)
     arrow(a, s + 0.06 * nrm, 0.6 * s + 0.06 * nrm, fs.BLUE)
     a.text(-0.05, 0.60, "manifold $\\mathcal{M}$:\nwhat changes of the\nconditions can do", color=fs.INK, **txt)
     a.text(0.55, 0.02, "degraded data = healthy\ndata at a lower\nconcentration: Level 0", color=fs.BLUE, **txt)
-    a.legend(loc="upper left", fontsize=6.3, markerscale=2.5, handletextpad=0.2)
+    a.legend(loc="upper left", fontsize=6.3, markerscale=fs.MS / np.sqrt(fs.S_CLOUD), handletextpad=0.2)
     fs.panel(a, "a")
     # (b) offset on sensor 1: on- and off-manifold parts
     a = axs[1]
     a.scatter(*Y0.T, **grey)
     dlt = np.array([0.3, 0.0])
-    a.scatter(*(Y0 + dlt).T, s=2.5, color=fs.ORANGE, lw=0, label="offset $\\delta$ on sensor 1", zorder=2)
+    a.scatter(*(Y0 + dlt).T, s=fs.S_CLOUD, color=fs.ORANGE, lw=0, label="offset $\\delta$ on sensor 1", zorder=2)
     p0 = 0.5 * s
     on = (dlt @ u) * u
     arrow(a, p0, p0 + dlt, fs.INK)
-    arrow(a, p0, p0 + on, fs.INK2, lw=1.0)
-    arrow(a, p0 + on, p0 + dlt, fs.RED, lw=1.4)
+    arrow(a, p0, p0 + on, fs.INK2, lw=fs.LW)
+    arrow(a, p0 + on, p0 + dlt, fs.RED, lw=fs.LW)
     a.text(-0.05, 0.62, "along $\\mathcal{M}$: looks like\na change of\nconditions", color=fs.INK2, **txt)
     a.text(0.70, 0.08, "off $\\mathcal{M}$: $c=P_\\perp\\delta$,\nthe only part a\nmethod can see", color=fs.RED, **txt)
-    a.legend(loc="upper left", fontsize=6.3, markerscale=2.5, handletextpad=0.2)
+    a.legend(loc="upper left", fontsize=6.3, markerscale=fs.MS / np.sqrt(fs.S_CLOUD), handletextpad=0.2)
     fs.panel(a, "b")
     # (c) thin and thick regions, and their reach
     a = axs[2]
     a.scatter(*Y0.T, **grey)
     w_thin = 2 * sig
     for sgn in (1, -1):
-        a.plot(*(seg + sgn * w_thin * nrm).T, color=fs.MAGENTA, lw=1.0, zorder=4)
-    a.plot([], [], color=fs.MAGENTA, lw=1.0, label="residual test: thin")
+        a.plot(*(seg + sgn * w_thin * nrm).T, color=fs.MAGENTA, lw=fs.LW, zorder=4)
+    a.plot([], [], color=fs.MAGENTA, lw=fs.LW, label="residual test: thin")
     cen, half, w_thick = 0.5 * s, 0.5 * np.linalg.norm(s) + 0.1, 0.17
     t = np.linspace(0, 2 * np.pi, 200)
     ell = cen + np.outer(half * np.cos(t), u) + np.outer(w_thick * np.sin(t), nrm)
-    a.plot(*ell.T, color=fs.AQUA, lw=1.0, ls="--", label="learned region: thick", zorder=4)
+    a.plot(*ell.T, color=fs.AQUA, lw=fs.LW, ls="--", label="learned region: thick", zorder=4)
     q = 0.75 * s
-    arrow(a, q, q + w_thin * nrm, fs.MAGENTA, lw=1.4)
+    arrow(a, q, q + w_thin * nrm, fs.MAGENTA, lw=fs.LW)
     q2 = 0.3 * s
-    arrow(a, q2, q2 + w_thick * nrm, fs.AQUA, lw=1.4)
+    arrow(a, q2, q2 + w_thick * nrm, fs.AQUA, lw=fs.LW)
     a.text(0.62, -0.04, "reach: how far data must\nmove off $\\mathcal{M}$ before\nalarms; time = reach/speed",
            color=fs.INK, **txt)
-    a.legend(loc="upper left", fontsize=6.3, handletextpad=0.4)
+    a.legend(loc="upper left", fontsize=6.3, markerscale=fs.MS / np.sqrt(fs.S_CLOUD), handletextpad=0.4)
     fs.panel(a, "c")
     fs.save(fig, FIG / "fig_intuition")
 

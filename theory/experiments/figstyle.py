@@ -15,6 +15,12 @@ import matplotlib.pyplot as plt
 SINGLE, DOUBLE = 3.45, 7.10
 INK, INK2, GRID, REFLINE = "#191919", "#666666", "#e6e6e6", "#9c9c9c"
 
+# One set of mark sizes for every figure: data and theory lines, reference lines (nominal level, "not detected"),
+# markers on lines and in scatter plots (s = MS**2 is the same area), and dense point clouds. A star has less ink than
+# the other markers and is drawn at 1.6 MS so that it looks the same size.
+LW, LW_REF, MS, MEW = 1.0, 0.6, 3.5, 0.8
+S, S_CLOUD = MS ** 2, 4.0
+
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = PALETTE
 
@@ -61,7 +67,7 @@ plt.rcParams.update({
     "ytick.major.size": 2.5, "xtick.minor.size": 1.5, "ytick.minor.size": 1.5,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5, "axes.axisbelow": True,
     "axes.spines.top": False, "axes.spines.right": False,
-    "lines.linewidth": 1.2, "lines.markersize": 3.6, "lines.markeredgewidth": 0.8,
+    "lines.linewidth": LW, "lines.markersize": MS, "lines.markeredgewidth": MEW,
     "legend.frameon": False, "legend.handlelength": 2.2, "legend.borderaxespad": 0.2, "legend.columnspacing": 1.2,
     "figure.dpi": 150, "savefig.dpi": 300, "pdf.fonttype": 42, "ps.fonttype": 42,
     "figure.constrained_layout.use": True,
@@ -70,11 +76,11 @@ plt.rcParams.update({
 
 
 def theory(ax, x, y, label="theory", **kw):
-    return ax.plot(x, y, ls="--", color=INK, lw=0.9, label=label, **kw)
+    return ax.plot(x, y, ls="--", color=INK, lw=LW, label=label, **kw)
 
 
 def nominal(ax, nu, axis="y"):
-    (ax.axhline if axis == "y" else ax.axvline)(nu, color=REFLINE, lw=0.7, zorder=0)
+    (ax.axhline if axis == "y" else ax.axvline)(nu, color=REFLINE, lw=LW_REF, zorder=0)
 
 
 def panel(ax, letter):
