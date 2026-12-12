@@ -159,7 +159,7 @@ in which the equipment can move. A running example of two gas sensors follows th
         law and dynamics of the operating conditions, detects drift within a certified time computable from
         calibration data, and comes within a factor of order $r^{1/4}$ of the best time of every pointwise detector
         with that guarantee; it extends to strictly causal feedback, to estimated models, to noise that depends on the
-        operating point (Proposition~\ref{prop:hetero}) and to sequential tests, with a certified delay for CUSUM
+        operating point (Proposition~\ref{prop:hetero}) and to sequential tests, with a certified delay for cumulative sum (CUSUM)
         (Proposition~\ref{prop:seq}).
   \item An attribution result (Proposition~\ref{prop:attrib}): the split of the redundancy into sensor redundancy
         $r_s$ and equipment visibility $r_q$ decides whether an alarm can be attributed to the sensors, the equipment
@@ -175,7 +175,7 @@ in which the equipment can move. A running example of two gas sensors follows th
 \paragraph{Relation to existing work.} For \emph{additive} faults in linear models, the
 statement that faults in the residual subspace are detectable irrespective of the process
 state is classical: it underlies parity-space methods~\cite{chow1984,gertler1998} and the
-detectability analysis of PCA-based monitoring~\cite{dunia1998,qin2003}. What we add is
+detectability analysis of monitoring based on principal component analysis (PCA)~\cite{dunia1998,qin2003}. What we add is
 (a) the treatment of \emph{multiplicative} faults as equivalent to admissible changes of
 operating conditions, with the operating envelope as the deciding constraint; (b) a nonlinear,
 law-level formulation that applies to any detector, not only to $T^2$/$Q$; (c) the
@@ -331,13 +331,13 @@ $\widehat\FAR_W(t):=W^{-1}\sum_{s=t-W+1}^{t}\mathbf 1\{y_s\notin A\}$.
 
 \begin{definition}[General detector]
 A \emph{general detector} is any measurable function of the observed history
-$(y_1,\dots,y_t)$: windowed two-sample tests, CUSUM/EWMA charts, sequence models, or a
+$(y_1,\dots,y_t)$: windowed two-sample tests, CUSUM or exponentially weighted moving average (EWMA) charts, sequence models, or a
 pointwise detector.
 \end{definition}
 
 In words, a pointwise detector looks at one sample at a time and asks whether it falls inside the region of normal
 data; its level is the share of healthy data outside, its alarm rate the share outside at time $t$. A general detector
-may also look at the past, for example at how the spread of the data changes. Robust covariance returns an ellipsoid; the RBF one-class SVM a kernel level set; LOF a
+may also look at the past, for example at how the spread of the data changes. Robust covariance returns an ellipsoid; the radial basis function (RBF) one-class SVM a kernel level set; LOF a
 nearest-neighbour density level set; isolation forest a union of axis-aligned boxes; an
 autoencoder with a reconstruction-error threshold a tube around its learned manifold; PCA with
 $T^2$ and $Q$ limits the intersection of a slab around $\range(S)$ with an ellipsoidal cylinder.
@@ -1294,7 +1294,7 @@ correlation affects only the alarm autocorrelation, heavy tails only the thresho
 faults follow part (ii) conditional on the operating point. Operating-point-dependent noise breaks part (i), as stated,
 and local whitening repairs it.
 \begin{table}[!htbp]\centering\footnotesize
-\caption{Robustness of the residual test beyond the hypotheses of Theorem~\ref{thm:reliable} (synthetic).}\label{tab:robsyn}
+\caption{Robustness of the residual test beyond the hypotheses of Theorem~\ref{thm:reliable} (synthetic). AR(1): first-order autoregressive.}\label{tab:robsyn}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lll@{}}\toprule
 Case & Quantity & Simulation (theory)\\\midrule
@@ -1432,7 +1432,7 @@ Setting & Latent conditions $x$ & Signals $y$, map $h$ & Degradation (gain / off
 Gas-sensor networks & gas concentrations, $\X=\R^n_{\ge0}$ & sensor currents; linear cross-sensitivities & sensitivity decay / baseline drift\\
 Process plants (MSPM) & latent process variables (feed, throughput), set-point ranges & redundant measurements; PCA loading $S$ & transmitter span / zero drift, fouling\\
 Rotating machinery & speed, load & vibration or temperature features; locally linearised & sensor gain loss, mounting changes / bias\\
-Energy and buildings & weather, occupancy, load & meter and HVAC readings & meter calibration drift, sensor bias\\
+Energy and buildings & weather, occupancy, load & meter and heating, ventilation and air-conditioning readings & meter calibration drift, sensor bias\\
 Optical spectroscopy & concentrations, path length & absorbances at $m$ wavelengths; Beer--Lambert, $S$ = pure spectra & detector responsivity, window fouling / lamp decay, dark signal, wavelength shift\\
 Machine vision & product variation, pose, illumination & pixels or learned features; nonlinear & lens soiling, illumination decay / dark signal, defocus\\\bottomrule
 \end{tabular}
@@ -1462,7 +1462,7 @@ healthy map does not produce, an off-manifold component. One assumption needs ca
 noise and other signal-dependent noise violate A3, because the noise then depends on the conditions; a
 variance-stabilising transform (square root or Anscombe for counts) or whitening per operating point restores it.
 
-\paragraph{Regulated manufacturing.} In GMP manufacturing an instrument that measures a critical process parameter is
+\paragraph{Regulated manufacturing.} Under good manufacturing practice, an instrument that measures a critical process parameter is
 qualified and calibrated on a schedule, and any monitoring added to it must be justified. The theory changes the question
 such a justification answers: not how well a model performed on historical anomalies, but whether the instrumentation
 can detect the degradation modes that matter, and within what time. Levels~0--1 say which drifts no monitor can see
@@ -1560,7 +1560,7 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
   \item[P3 Failure-time law (Fig.~\ref{fig:p3}).] For 150 units with offset rates drawn uniformly from
         $\pm(50,12,10)$ per period, robust covariance reaches 50\% alarms at
         $0.996\times$ the predicted $t^\ast$ (interquartile range $0.981$--$1.004$; rank correlation
-        $0.999$). Isolation forest is $1.21\times$ slower (IQR $1.06$--$1.33$; rank correlation $0.96$):
+        $0.999$). Isolation forest is $1.21\times$ slower (interquartile range $1.06$--$1.33$; rank correlation $0.96$):
         its region has larger reach.
   \item[P4 Box calibration (Fig.~\ref{fig:p4}).] With reference conditions uniform on
         $[0,1000]\times[0,100]^2$ and log-normal operating data near the zero face, offset drift into the
@@ -1762,7 +1762,8 @@ detector meets the criterion within 47 days, because the threshold lies in the h
 
 \begin{table}[!htbp]\centering\small
 \caption{Robustness of case study B: network targets detected (of 6) for offset CO / offset NO$_2$ / gain loss. Base:
-21 calibration days, $\nu=0.05$, criterion $5\nu$.}\label{tab:robust}
+21 calibration days, $\nu=0.05$, criterion $5\nu$. Max res.: maximum residual; SPE: PCA residual; AE: autoencoder;
+SVM: one-class SVM; IF: isolation forest.}\label{tab:robust}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}\toprule
 Setting & max res. & SPE & AE & SVM & LOF & IF\\\midrule
@@ -1870,7 +1871,7 @@ the realised levels are $0.044$--$0.052$, so thresholds transfer well in simulat
         most redundant sensors against 18\,h for the plain one.
 \end{itemize}
 
-\paragraph{Wind turbines.} Normal-behaviour models of SCADA signals are the usual tool here~\cite{chesterman2023}. Wind Farm A of the CARE benchmark~\cite{guck2024} holds 22 datasets of about one year of 10-min
+\paragraph{Wind turbines.} The usual tool here is a normal-behaviour model of supervisory control and data acquisition (SCADA) signals~\cite{chesterman2023}. Wind Farm A of the CARE benchmark~\cite{guck2024} holds 22 datasets of about one year of 10-min
 SCADA averages from five onshore turbines (EDP open data); 11 end in a labelled component failure. We monitor 42 averaged
 signals in normal production (status 0), leaving out wind and nacelle direction and grid frequency. Redundancy is
 physical: three-phase currents and voltages, winding, inverter and transformer temperatures, generator and rotor speed,
@@ -1893,7 +1894,7 @@ measured and estimated wind speed; $r_j$ ranges from $0.002$ to $0.65$ (median $
         but 0.09--0.13 for per-variable limits, isolation forest, one-class SVM, LOF and the autoencoders: the residual space
         is largely immune to the seasonal change of operating conditions (Corollary~\ref{cor:split}).
   \item \emph{Component failures.} In the event windows of the 11 anomaly datasets every detector raises more alarms than
-        in those of the normal datasets (AUC 0.74--0.92; robust covariance 0.92, maximum residual 0.74). These are component
+        in those of the normal datasets (area under the receiver operating characteristic curve, AUC, 0.74--0.92; robust covariance 0.92, maximum residual 0.74). These are component
         faults, not sensor faults, and the theory does not rank detectors for them.
   \item \emph{Certificates.} Before injecting drift we computed the certified time $\bar t_j$ of~\eqref{eq:cert} for the
         whitened residual test on the residual subspace of the 90\%-variance PCA model ($r=37$--$38$; threshold on held-out
@@ -1929,7 +1930,7 @@ a threshold estimated from $N$ held-out samples.
 \paragraph{Closed loop.} The case studies above inject drift after simulation, outside the control loops. To test the
 feedback remark we simulated the revised Tennessee Eastman plant~\cite{bathelt2015} under the decentralised Mode~1
 control of Ricker~\cite{ricker1996}, ported from his Simulink model to Python (\texttt{experiments/tep\_closed}; override
-loops omitted; feed-composition random walk IDV8 on, as in his model). Calibration: 24 runs of 48~h after a 12~h
+loops omitted; as in his model, the feed-composition random walk, benchmark disturbance IDV8, is on). Calibration: 24 runs of 48~h after a 12~h
 burn-in, 0.05~h sampling, xmeas 1--22; the residual test of Fig.~\ref{fig:certify} ($r=13$, threshold $1.04$ times the
 $\chi^2$ quantile) fitted on 16 runs, threshold on 8. An offset ramp of $0.2$ calibration standard deviations per hour
 starts 4~h after the burn-in on one sensor at a time, 20 runs per case with common seeds, seen either by the

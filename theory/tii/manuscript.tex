@@ -115,7 +115,7 @@ in which the equipment can move. A running example of two gas sensors follows th
         drift without an off-manifold component is invisible to all of them. The guarantees extend to strictly causal
         feedback, except for controlled variables seen by one transmitter only, to estimated models
         (Propositions~\ref{prop:estimated}--\ref{prop:finite}), to noise that depends on the operating point
-        (Proposition~\ref{prop:hetero}), and to sequential tests, with a certified delay for CUSUM
+        (Proposition~\ref{prop:hetero}), and to sequential tests, with a certified delay for cumulative sum (CUSUM)
         (Proposition~\ref{prop:seq}).
   \item An attribution result (Proposition~\ref{prop:attrib}): splitting the redundancy into sensor redundancy $r_s$
         and equipment visibility $r_q$ decides whether an alarm can be attributed to the sensors, the equipment or
@@ -132,7 +132,7 @@ is traced to the results and assumptions it rests on (Table~\ref{tab:trace}).
 
 \emph{Relation to existing work:} For additive faults in linear models, detectability of faults in the residual
 subspace irrespective of the process state is classical; it underlies parity-space
-methods~\cite{chow1984,gertler1998} and the detectability analysis of PCA monitoring~\cite{dunia1998,qin2003}.
+methods~\cite{chow1984,gertler1998} and the detectability analysis of principal component analysis (PCA) monitoring~\cite{dunia1998,qin2003}.
 Multiplicative and drift faults have been assessed for the $T^2$ and $Q$ statistics through detection delays and fault
 detection rates~\cite{zhangjfi2017,zhangisa2017}, incipient sensor faults including gain degradation through windowed
 statistics~\cite{ji2021}, and sensor bias, drift and noise faults with self-supervised autoencoders~\cite{tian2026}. Low-cost
@@ -249,7 +249,7 @@ $y_t\notin A$. With $Q_t:=\Law(y_t)$, its level is $\nu=Q_0(A^c)$ and its alarm 
 \emph{general detector} is any function of the history $(y_1,\dots,y_t)$.
 \end{definition}
 A pointwise detector looks at one sample at a time and asks whether it falls inside the region of normal data;
-the level is the share of healthy data outside, the alarm rate the share at time $t$. Robust covariance returns an ellipsoid; the RBF one-class SVM a kernel level set; LOF a nearest-neighbour density
+the level is the share of healthy data outside, the alarm rate the share at time $t$. Robust covariance returns an ellipsoid; the radial basis function (RBF) one-class SVM a kernel level set; LOF a nearest-neighbour density
 level set; isolation forest a union of axis-aligned boxes; an autoencoder a tube around its learned manifold; PCA
 with $T^2$ and $Q$ limits the intersection of a slab around $\range(S)$ with an ellipsoidal cylinder.
 
@@ -620,7 +620,7 @@ They inherit the guarantee of part~(i), and their delay can be certified as well
 Under the hypotheses of Theorem~\ref{thm:reliable}:
 \begin{enumerate}
   \item[(i)] In the healthy state the residuals $\Pperp(y_t-z_0)$ are i.i.d.\ $\mathcal N(0,\sigma^2\Pperp)$ for every law
-        and dynamics of the conditions, so every sequential statistic of the residuals (CUSUM, EWMA, generalised
+        and dynamics of the conditions, so every sequential statistic of the residuals (CUSUM, exponentially weighted moving average (EWMA), generalised
         likelihood ratio, windowed tests) has the same in-control run-length distribution as for pure noise, which can
         be computed once.
   \item[(ii)] Let $g_t:=u_\perp^\top\Pperp(y_t-z_0)/\sigma$ with $u_\perp:=\Pperp u/\kappa(u)$, and let the CUSUM
@@ -846,13 +846,13 @@ $\Pperp$ without $P_s$ & equipment (or sensor $j$ with $P_se_j=0$) & $r_q>0$, $r
 Prediction & Theory & Simulation\\\midrule
 P1 dip, Gaussian (Thm.~\ref{thm:dip}) & $\FAR(0.01)=0.0471$ & $0.0474$; all 4 dip\\
 P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\
-P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (IF)\\
+P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (isolation forest, IF)\\
 P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\
 P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\
 P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; i.i.d.\ formula $2.6\times$ low\\
 P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\
 P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & level 0.080 / 0.170 ($N=1000$ / 300) & 0.082 / 0.173\\
-P9 noise, fault types (Thm.~\ref{thm:reliable}, Prop.~\ref{prop:hetero}) & AR(1): $\tau_{\rm int}=2.65$; level with condition-dependent noise 0.196 & 2.63; 0.197, 0.050 whitened; $t_4$: 5\% late\\
+P9 noise, fault types (Thm.~\ref{thm:reliable}, Prop.~\ref{prop:hetero}) & first-order autoregressive (AR(1)): $\tau_{\rm int}=2.65$; level with condition-dependent noise 0.196 & 2.63; 0.197, 0.050 whitened; $t_4$: 5\% late\\
 P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% level quantile 0.062 & 0.062\\
 P11 CUSUM delay (Prop.~\ref{prop:seq}) & median $\le$ bound & holds at all 7 speeds; 0.89 of bound at the fastest\\\bottomrule
 \end{tabular}
@@ -950,7 +950,7 @@ Network: AE, weighted & .011 & .07 / .01 / .01 & .05 & 1.00 / .95 / .38\\
 Network: PCA-SPE & .019 & .82 / .47 / .11 & .05 & 1.00 / .98 / .48\\
 Network: max residual & .028 & 1.00 / .97 / .35 & .05 & 1.00 / 1.00 / .63\\\bottomrule
 \end{tabular}\\[2pt]
-\raggedright\footnotesize ``Level'': realised mean alarm rate on undegraded test data (nominal $\nu=0.05$).
+\raggedright\footnotesize ``Level'': realised mean alarm rate on undegraded test data (nominal $\nu=0.05$). AE: autoencoder.
 \end{table}
 
 \emph{B. Injected degradation (Fig.~\ref{fig:case}b--d, Table~\ref{tab:caseB}):} Each device in turn is degraded by an
@@ -1029,7 +1029,7 @@ The same offset on three correlated pressures takes 13.3\,h (predicted 14.2\,h) 
 one-class SVM and LOF need 27--34\,h whatever $r_j$. The residual metric matters here, unlike in
 Section~\ref{sec:case}: on the most redundant sensors the weighted autoencoder needs 10\,h, the plain one 18\,h.
 
-\emph{Wind turbines.} Normal-behaviour models of SCADA signals are the usual tool here~\cite{chesterman2023}. Wind Farm A of the CARE benchmark~\cite{guck2024} contains 22 datasets of about one year of
+\emph{Wind turbines.} The usual tool here is a normal-behaviour model of supervisory control and data acquisition (SCADA) signals~\cite{chesterman2023}. Wind Farm A of the CARE benchmark~\cite{guck2024} contains 22 datasets of about one year of
 10-min SCADA averages from five onshore turbines. We monitor 42 signals in normal production; redundancy is physical
 (three-phase currents, voltages and winding, inverter and transformer temperatures; generator and rotor speed) and
 ranges from $r_j=0.002$ to $0.65$. On the 11 normal datasets, models are fitted on three of every six weeks, thresholds
@@ -1041,7 +1041,7 @@ with that threshold the closed form predicts the observed time with median ratio
 on the least redundant ones the 42-dimensional ellipsoid misses the drift within the test period, as dilution
 predicts~\eqref{eq:lamstar}. Isolation forest detects 9\% of the cases. Calibrated on the first half of a year, the
 levels of one-class SVM, LOF and the autoencoders rise to 0.10--0.13, those of robust covariance and the residual
-detectors to 0.06 (Corollary~\ref{cor:split}, R8). All detectors respond to the 11 labelled component failures (AUC 0.74--0.92).
+detectors to 0.06 (Corollary~\ref{cor:split}, R8). All detectors respond to the 11 labelled component failures (area under the receiver operating characteristic curve, AUC, 0.74--0.92).
 
 \begin{figure}[t]\centering
   \includegraphics{fig_certify.pdf}
@@ -1102,7 +1102,7 @@ model-predictive or cascaded control may move the displacement differently, and 
 numbers, is what transfers.
 
 \emph{Attribution:} To test Proposition~\ref{prop:attrib} we used the same closed loop with equipment degradation, the slow drift of the
-reaction kinetics (IDV13), switched on 4~h into each run. The condition space is fitted on normal runs ($k=9$, $r=13$);
+reaction kinetics (benchmark disturbance IDV13), switched on 4~h into each run. The condition space is fitted on normal runs ($k=9$, $r=13$);
 the equipment directions on runs in which the kinetics vary, as reference data spanning health states of the
 equipment would: two directions carry 95\% of their residual variance above noise, leaving $r_s=11$. Under kinetics
 drift the residual test alarms on 64\% of samples (50\% after 2.8~h), whereas the sensor test stays at 2.3\%, below its
