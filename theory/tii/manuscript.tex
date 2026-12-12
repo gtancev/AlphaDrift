@@ -35,18 +35,18 @@
 \maketitle
 
 \begin{abstract}
-Unsupervised anomaly detectors monitor industrial equipment through its sensors. An alarm should mean that the
+Unsupervised anomaly detectors monitor industrial equipment through its sensors. An alarm should mean that
 equipment or a sensor degraded, not that the operating conditions changed, and that should be guaranteed before
 deployment. We develop a theory, independent of the algorithm, of when detection is possible, reliable and
 attributable: every pointwise detector is a region of normal data, and algorithms differ only in its shape. One
 distinction carries the theory: what a change of operating conditions can do to the signals and what it cannot.
 Degradation falls into three levels. No method can detect it when a plausible change of conditions produces the same
-data, as when all sensors of a quantity lose the same share of sensitivity. No symmetric region detects it when it only
+data, as when all sensors of a quantity lose the same share of sensitivity. No symmetric convex region detects it when it only
 shrinks the spread of the data. Otherwise the detection time is the distance the data must move to leave the region,
 divided by the drift speed; redundant sensors measure drift against sensor noise, not process variation. The residual
 test, which keeps only what conditions cannot explain, holds its false-alarm rate whatever the conditions do and
 detects drift within a time certified from calibration data, nearly as fast as possible; sequential tests on the
-residual keep both guarantees. Splitting the residual once more tells whether an alarm points to a sensor or to the
+residual keep both guarantees. Splitting the residual once more tells whether an alarm points to a sensor or the
 equipment. Simulations and three case studies (electrochemical sensors, the Tennessee Eastman process, wind turbines)
 confirm the predictions, with observed detection times 0.9--1.2 times the certified ones, and show where the
 assumptions fail.
@@ -169,7 +169,7 @@ Latent operating conditions $x_t\in\X\subseteq\R^n$ generate signals $y_t\in\R^m
   y_t=h_{\theta_t}(x_t)+\varepsilon_t,\qquad \varepsilon_t\overset{\text{iid}}{\sim}\mathcal N(0,\sigma^2I_m),
 \end{equation}
 with health state $\theta_t$ of the monitored unit (the equipment, its sensors or both), reference map
-$h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. In words: the signals are what the operating conditions produce through the
+$h:=h_{\theta_0}$ and $h_t:=h_{\theta_t}$. \emph{In words:} the signals are what the operating conditions produce through the
 response of the unit, plus random noise; degradation changes the response, not the conditions. For equipment monitoring, $x_t$ are the exogenous conditions (load, wind,
 feed, ambient), $y_t$ include sensors of these conditions and of the equipment response, and redundancy comes from
 the physical relations among them (balances, power curves, thermal models); a gain or offset change of $h$ in a
@@ -247,7 +247,7 @@ applied first.
 The conditions form a process with marginals $P_t$: \emph{E0}, independent and stationary; \emph{E1}, stationary
 but temporally dependent (batches, shifts, weather), so a finite window visits only part of the distribution;
 \emph{E2}, distribution shift (new grade, season, site). Prior knowledge is a class $\Pclass$ of admissible laws:
-$\Pclass_{\rm all}$, $\Pclass_\X$ (supported in $\X$) or $\Pclass_{\rm stat}\subset\Pclass_\X$ (stationary). In words: we
+$\Pclass_{\rm all}$, $\Pclass_\X$ (supported in $\X$) or $\Pclass_{\rm stat}\subset\Pclass_\X$ (stationary). \emph{In words:} we
 assume that the conditions can be anything, anything within physical limits, or something whose statistics do not
 change.
 
@@ -267,7 +267,7 @@ For a class $\Pclass$ and a degradation path: \emph{Level~0}, some healthy scena
 produces the same law of $(y_s)_{s\le t}$; \emph{Level~1}, not Level~0, but $\FAR(s)\le\nu$ for all $s\le t$;
 \emph{Level~2}, $\FAR$ exceeds $\nu$, and the quantity of interest is the time at which it exceeds $\alpha>\nu$.
 \end{definition}
-In words: at Level~0 healthy equipment under other plausible conditions produces exactly the same data, so no method
+\emph{In words:} at Level~0 healthy equipment under other plausible conditions produces exactly the same data, so no method
 can tell; at Level~1 the data change but never leave the detector's region; at Level~2 they leave it, and the question
 is how soon.
 
@@ -339,7 +339,7 @@ a.s.\ (\emph{range condition}) and (b) the law of $(x'_s)$ is in $\Pclass$.
 \begin{proof}
 $h(\R^n)=z_0+\range(S)$ and $h^{-1}(y)=S^+(y-z_0)$; apply Theorem~\ref{thm:level0nl}.
 \end{proof}
-In words: degradation is invisible exactly when it moves the noise-free signal only along $\mathcal M$ and the
+\emph{In words:} degradation is invisible exactly when it moves the noise-free signal only along $\mathcal M$ and the
 operating point it seems to imply is plausible.
 
 \begin{corollary}\label{cor:square}
@@ -419,7 +419,7 @@ b+o(\varepsilon)$,
 \end{equation}
 unless $\eta$ is a.s.\ constant. Offset drift has no first-order effect.
 \end{theorem}
-In words: uniform gain loss pulls the noise-free signal towards the sensors' zero, and a small pull of this kind moves
+\emph{In words:} uniform gain loss pulls the noise-free signal towards the sensors' zero, and a small pull of this kind moves
 probability into the region of normal data, never out of it, whatever the distribution; a shift moves as much in as
 out. The proof (Appendix) makes this exact with the divergence theorem and Tweedie's formula. For Gaussian conditions and the ellipsoid
 $A=\{\|y-\mu\|^2_{\Sigma^{-1}}\le q\}$, $q=\chi^2_{m,1-\nu}$, the slope is $-2qf_m(q)\tr(K)/m$, with $f_m$ the
@@ -473,7 +473,7 @@ noise or against process variability.
 worst-case and the direction-averaged alarm rate against additive drift of fixed Mahalanobis size. This is the
 maximin property of the $\chi^2$ test, which is also uniformly most powerful invariant~\cite{lehmann2005}. When the
 drift direction $u$ is known, the half-space $\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal (Neyman--Pearson), which
-motivates per-sensor directional tests. In words: for normally distributed data no region beats the ellipsoid of the
+motivates per-sensor directional tests. \emph{In words:} for normally distributed data no region beats the ellipsoid of the
 classical tests, unless the direction of the drift is known in advance.
 
 \emph{What sets the reach:} (i) \emph{Thickness off the manifold.} The speed-up of~\eqref{eq:split} requires a region
@@ -602,7 +602,7 @@ controller that uses past measurements only.
         $\delta_t=vtu$ its time to failure is at least $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
 \end{enumerate}
 \end{theorem}
-In words: (i) the residual test raises false alarms at the nominal rate whatever the conditions do; (ii) the time it
+\emph{In words:} (i) the residual test raises false alarms at the nominal rate whatever the conditions do; (ii) the time it
 takes to detect a drift is noise level times a constant, divided by the speed of the part of the drift across
 $\mathcal M$; (iii) no detector with the same guarantee can be much faster, because the part along $\mathcal M$ could
 always be a change of conditions. The proof (Appendix) rests on one identity: degraded data at $x$ equal healthy data at the induced operating point
@@ -627,7 +627,7 @@ smaller margin $r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, because it al
 time holds only for the assumed law of the conditions. For gain loss by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,\kappa_j$ with $s_j^\top$ the
 $j$th row of $S$: gain loss is certified only at operating points where the sensor reads well above its zero, as
 Corollary~\ref{cor:separable} requires. With correlated noise of covariance $\Sigma_\varepsilon$, all statements hold
-after whitening by $\Sigma_\varepsilon^{-1/2}$. \emph{In practice,} the certificate is one number per sensor, computed
+after whitening by $\Sigma_\varepsilon^{-1/2}$. \emph{Implication:} the certificate is one number per sensor, computed
 before deployment from calibration data: an offset drift of a given speed on that sensor is flagged within $\bar t_j$,
 whatever the process does.
 
@@ -702,7 +702,7 @@ statistic $T(y;x):=(y-z_0)^\top\Pperp\Pi(x)^+\Pperp(y-z_0)$ is $\chi^2_r(c_t^\to
 $T\le\chi^2_{r,1-\nu}$ has guaranteed level when the operating point is known (logged) and certified time
 $\sqrt{\lambda^\ast}/(v\,\|\Pi(x)^{+1/2}\Pperp u\|)$ at $x$, uniformly over the envelope with the minimum over $x\in\X$.
 \end{proposition}
-In words: noise may grow with load as long as it grows equally in every check across $\mathcal M$; if it does not, the
+\emph{In words:} noise may grow with load as long as it grows equally in every check across $\mathcal M$; if it does not, the
 test must be scaled by the noise at the current operating point, which then has to be known. Both parts follow from
 $\Pperp\varepsilon_t\mid x_t\sim\mathcal N(0,\Pi(x_t))$, whose range is that of $\Pperp$. When
 the operating point is estimated, $\hat x=S^+(y-z_0)$, the level error is of the order of the relative change of $\Pi$
@@ -809,7 +809,7 @@ $GBx_t\in\mathcal V_x\subseteq\mathcal V_q$ and $Ge_t\in\mathcal V_q$, so $P_s(y
 Theorem~\ref{thm:reliable} with $S$ replaced by $G[B,\Xi]$ for (iii), and with the induced conditions of
 Theorem~\ref{thm:level0} for (ii). For (iv), a single offset on sensor $j$ gives the residual $\Pperp e_j$ times a scalar.
 \end{proof}
-In words: (i) a change of conditions never moves the residuals; (ii) equipment degradation can move the residual but
+\emph{In words:} (i) a change of conditions never moves the residuals; (ii) equipment degradation can move the residual but
 never the sensor residual; (iii) so an alarm of the sensor residual points to a sensor, with a guaranteed false-alarm
 rate; (iv) the direction of a residual alarm can point to one sensor, or away from every sensor and so to the equipment.
 
@@ -921,7 +921,7 @@ with the threshold of Proposition~\ref{prop:finite} (500 repetitions). P11 runs
 the CUSUM of Proposition~\ref{prop:seq} ($k=0.5$, in-control run length $10^4$) on the directional residual under
 offset ramps of $10^{-4}$ to $0.1$ noise standard deviations per sample (2000 runs each). Table~\ref{tab:valid} and
 Fig.~\ref{fig:synth} report the results: wherever their hypotheses hold, the predictions match the simulations within simulation error;
-three results need comment.
+four results need comment.
 
 
 
@@ -1018,7 +1018,7 @@ widely between signals, and here it does not.
 \emph{Threshold transfer:} with held-out thresholds the realised levels fall to 0.005--0.028, lowest for the flexible
 detectors, and this alone makes network one-class SVM, LOF and the autoencoders miss every fault.
 
-\emph{C. Robustness:} Rerunning part B, we varied the calibration window, $\nu$, the detection criterion (first day
+\emph{C. Robustness:} Rerunning case B, we varied the calibration window, $\nu$, the detection criterion (first day
 with alarm rate $\ge k\nu$ while the baseline stays below) and the seed, with and without matched levels. In every setting single-device robust covariance shows the dip on
 all six devices and never detects gain loss, network isolation forest detects at most one gain-loss target, and no network detector detects more targets than the
 better of the two residual detectors. Network one-class SVM, LOF and the autoencoders hinge on threshold transfer: they
