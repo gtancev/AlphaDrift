@@ -1146,10 +1146,10 @@ distance. The next result quantifies this.
 \begin{proposition}[Estimated residual subspace]\label{prop:estimated}
 Let $\widehat\Pperp$ project onto the $r$ trailing eigenvectors of the sample covariance of $N$ i.i.d.\ healthy Gaussian
 calibration samples, with process variances $\gamma_k$ along the principal directions of $\range(S)$. At an operating
-point displaced from the calibration mean by $D_k$ calibration standard deviations along direction $k$, the healthy
+point displaced from the calibration mean by $\omega_k$ calibration standard deviations along direction $k$, the healthy
 statistic $\|\widehat\Pperp(y-\bar y)\|^2/\sigma^2$ is, to first order in $N^{-1/2}$, noncentral $\chi^2_r$ with
 \begin{equation}\label{eq:leak}
-  \E\lambda_{\rm leak}=\frac rN\sum_k D_k^2\Big(1+\frac{\sigma^2}{\gamma_k}\Big)^2.
+  \E\lambda_{\rm leak}=\frac rN\sum_k \omega_k^2\Big(1+\frac{\sigma^2}{\gamma_k}\Big)^2.
 \end{equation}
 \end{proposition}
 \begin{proof}
@@ -1158,7 +1158,7 @@ $N^{-1/2}$, and a process displacement along the tilted direction leaks into the
 as this plus $E$. For an orthonormal basis $\{w\}$ of $\range(S)^\perp$, first-order perturbation gives
 $\widehat\Pperp u_k=-\sum_w\beta_{wk}w$ with $\beta_{wk}=w^\top Eu_k/\gamma_k$. For Gaussian data $w^\top y$ and $u_k^\top y$
 are independent with variances $\sigma^2$ and $\lambda_k$, so $\sqrt N\,w^\top Eu_k$ is asymptotically
-$\mathcal N(0,\sigma^2\lambda_k)$, independently over $(w,k)$. With $S(x-\bar x)=\sum_ka_ku_k$, $a_k=D_k\sqrt{\lambda_k}$, the leak
+$\mathcal N(0,\sigma^2\lambda_k)$, independently over $(w,k)$. With $S(x-\bar x)=\sum_ka_ku_k$, $a_k=\omega_k\sqrt{\lambda_k}$, the leak
 $\widehat\Pperp S(x-\bar x)$ has $\E\|\cdot\|^2/\sigma^2=\sum_w\sum_ka_k^2\lambda_k/(N\gamma_k^2)$, which is~\eqref{eq:leak}; the noise
 part $\widehat\Pperp\varepsilon$ is independent of the calibration data.
 \end{proof}
@@ -1177,23 +1177,23 @@ healthy future data are exchangeable with the held-out data, a new statistic is 
 them, whatever the model and the noise law; and the leak under an
 operating shift admits a non-asymptotic bound.
 \begin{proposition}[Finite-sample calibration]\label{prop:finite}
-Let the threshold be the $k$-th smallest of $N_h$ held-out healthy statistics, $k=\lceil(N_h+1)(1-\nu)\rceil$.
+Let the threshold be the $i$-th smallest of $N_h$ held-out healthy statistics, $i=\lceil(N_h+1)(1-\nu)\rceil$.
 \begin{enumerate}
-  \item[(i)] Under stationary operation the level, given the calibration data, is $\mathrm{Beta}(N_h{+}1{-}k,k)$
+  \item[(i)] Under stationary operation the level, given the calibration data, is $\mathrm{Beta}(N_h{+}1{-}i,i)$
         distributed for any fitted model and any noise law with continuous statistic; its mean is at most $\nu$.
   \item[(ii)] Let the calibration data be $N$ i.i.d.\ Gaussian samples with covariance $\Sigma$, $\widehat\Sigma$ their sample
         covariance, $f=\|\Sigma^{-1/2}\widehat\Sigma\Sigma^{-1/2}-I\|<1$ and $f\sigma^2<\gamma_k$ for all $k$. At the operating
         point of Proposition~\ref{prop:estimated}, the noncentrality of the whitened statistic satisfies
         \begin{equation}\label{eq:dk}
-          \lambda_{\rm leak}\le\frac{f^2(1+f)}{(1-f)^2}\Big(\sum_k\frac{|D_k|(1+\sigma^2/\gamma_k)}{1-f\sigma^2/\gamma_k}\Big)^2,
+          \lambda_{\rm leak}\le\frac{f^2(1+f)}{(1-f)^2}\Big(\sum_k\frac{|\omega_k|(1+\sigma^2/\gamma_k)}{1-f\sigma^2/\gamma_k}\Big)^2,
         \end{equation}
         and $f\le2\epsilon+\epsilon^2$, $\epsilon=(\sqrt m+t)/\sqrt{N-1}$, with probability at least $1-2e^{-t^2/2}$.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
 (i) Given the calibration data, held-out and test statistics are i.i.d.\ with continuous distribution function $G$;
-$G$ at the $k$-th order statistic is the $k$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(k,N_h{+}1{-}k)$, and the
-level is one minus it, with mean $(N_h{+}1{-}k)/(N_h{+}1)\le\nu$ \cite{vovk2013,bates2023}.
+$G$ at the $i$-th order statistic is the $i$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(i,N_h{+}1{-}i)$, and the
+level is one minus it, with mean $(N_h{+}1{-}i)/(N_h{+}1)\le\nu$ \cite{vovk2013,bates2023}.
 (ii) Write $\widehat\Sigma=\Sigma^{1/2}(I+F)\Sigma^{1/2}$, $\|F\|=f$, so $(1-f)\Sigma\preceq\widehat\Sigma\preceq(1+f)\Sigma$ and, by
 min--max, the estimated residual eigenvalues lie in $[(1-f)\sigma^2,(1+f)\sigma^2]$; the whitening has norm at most
 $((1-f)\sigma^2)^{-1/2}$. With $\lambda_k=\gamma_k+\sigma^2$, $a_k=\widehat\Pperp u_k$ and $\widehat\Sigma_\perp$ the restriction of
@@ -1203,7 +1203,7 @@ $a_k^\top(\lambda_kI-\widehat\Sigma_\perp)=-\sqrt{\lambda_k}\,u_k^\top F\Sigma^{
 Davis--Kahan argument \cite{davis1970}). The operator $\lambda_kI-\widehat\Sigma_\perp$ has singular values at least
 $\gamma_k-f\sigma^2$, and $\|\Sigma^{1/2}w\|^2\le w^\top\widehat\Sigma w/(1-f)\le\sigma^2(1+f)/(1-f)$ for unit
 $w\in\range(\widehat\Pperp)$, so $\|a_k\|\le f\sigma\sqrt{(1+f)/(1-f)}\sqrt{\lambda_k}/(\gamma_k-f\sigma^2)$. The leak is
-$\sum_kD_k\sqrt{\lambda_k}\,a_k$; the triangle inequality and the whitening norm give~\eqref{eq:dk}. For Gaussian data
+$\sum_k\omega_k\sqrt{\lambda_k}\,a_k$; the triangle inequality and the whitening norm give~\eqref{eq:dk}. For Gaussian data
 $\Sigma^{-1/2}\widehat\Sigma\Sigma^{-1/2}=G^\top G/(N-1)$ with $G$ an $(N{-}1)\times m$ standard Gaussian matrix, whose singular
 values lie within $\sqrt m+t$ of $\sqrt{N-1}$ with probability at least $1-2e^{-t^2/2}$ \cite{vershynin2012}.
 \end{proof}

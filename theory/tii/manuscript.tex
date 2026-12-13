@@ -573,7 +573,7 @@ Offset drift towards a visited face & 2 & 2\\\rowrule
 Offset drift off $\range(S)$ & --- & 2 (noise scale)\\\rowrule
 Onset of gain loss; cancellation & 1$^\ast$ & 1$^\ast$ on manifold\\\bottomrule
 \end{tabular}\\[2pt]
-\raggedright\footnotesize Numbers are detectability levels. $^\ast$Level 1 requires $\Pclass_{\rm stat}$; otherwise Level 0.
+\raggedright\footnotesize Numbers are detectability levels. $^\ast$Level~1 requires $\Pclass_{\rm stat}$; otherwise Level~0.
 \end{table}
 
 %======================================================================
@@ -691,10 +691,10 @@ leak grows with the square of the distance.
 \begin{proposition}[Estimated residual subspace]\label{prop:estimated}
 Let $\widehat\Pperp$ project onto the $r$ trailing eigenvectors of the sample covariance of $N$ i.i.d.\ healthy
 Gaussian calibration samples, with process variances $\gamma_k$ along the principal directions of $\range(S)$. At an operating
-point displaced from the calibration mean by $D_k$ calibration standard deviations along direction $k$, the healthy
+point displaced from the calibration mean by $\omega_k$ calibration standard deviations along direction $k$, the healthy
 statistic $\|\widehat\Pperp(y-\bar y)\|^2/\sigma^2$ is, to first order in $N^{-1/2}$, noncentral $\chi^2_r$ with
 \begin{equation}\label{eq:leak}
-  \E\lambda_{\rm leak}=\frac rN\sum_k D_k^2\Big(1+\frac{\sigma^2}{\gamma_k}\Big)^2.
+  \E\lambda_{\rm leak}=\frac rN\sum_k \omega_k^2\Big(1+\frac{\sigma^2}{\gamma_k}\Big)^2.
 \end{equation}
 \end{proposition}
 The false-alarm rate survives operating changes of up to about $\sqrt{N/r}$ calibration standard deviations. For
@@ -704,8 +704,8 @@ If it is computed with the same estimated projection and whitening as the test, 
 $\hat\kappa vt$. Estimation enters only the distribution of the statistic in the healthy state, through a leak that
 makes alarms come earlier, not later.
 \begin{proposition}[Finite-sample calibration]\label{prop:finite}
-With the threshold at the $k$-th smallest of $N_h$ held-out healthy statistics, $k=\lceil(N_h+1)(1-\nu)\rceil$, the
-false-alarm rate under stationary operation, given the calibration data, is $\mathrm{Beta}(N_h{+}1{-}k,k)$
+With the threshold at the $i$-th smallest of $N_h$ held-out healthy statistics, $i=\lceil(N_h+1)(1-\nu)\rceil$, the
+false-alarm rate under stationary operation, given the calibration data, is $\mathrm{Beta}(N_h{+}1{-}i,i)$
 distributed. This holds for any fitted model and any noise law with a continuous statistic, and its mean is at most
 $\nu$.
 \end{proposition}
@@ -1068,7 +1068,7 @@ the flexible detectors. This alone makes network one-class SVM, LOF and the auto
 
 \emph{C. Robustness:} We reran case B with a different calibration window, $\nu$, detection criterion and seed, each
 with and without matched false-alarm rates. The detection criterion is the first day with an alarm rate of at least
-$k\nu$ while the baseline stays below. In every setting, single-device robust covariance shows the dip on all six
+$3\nu$, $5\nu$ or $10\nu$ while the baseline stays below. In every setting, single-device robust covariance shows the dip on all six
 devices and never detects gain loss. Network isolation forest detects at most one gain-loss target, and no network
 detector detects more targets than the better of the two residual detectors. Network one-class SVM, LOF and the
 autoencoders depend on how well the threshold transfers. They detect nearly all faults with 28 calibration days or at
@@ -1437,14 +1437,14 @@ $N^{-1/2}$, and a process displacement along the tilted direction leaks into the
 as this plus $E$. For an orthonormal basis $\{w\}$ of $\range(S)^\perp$, first-order perturbation gives
 $\widehat\Pperp u_k=-\sum_w\beta_{wk}w$ with $\beta_{wk}=w^\top Eu_k/\gamma_k$. For Gaussian data $w^\top y$ and $u_k^\top y$
 are independent with variances $\sigma^2$ and $\lambda_k$, so $\sqrt N\,w^\top Eu_k$ is asymptotically
-$\mathcal N(0,\sigma^2\lambda_k)$, independently over $(w,k)$. With $S(x-\bar x)=\sum_ka_ku_k$, $a_k=D_k\sqrt{\lambda_k}$, the leak
+$\mathcal N(0,\sigma^2\lambda_k)$, independently over $(w,k)$. With $S(x-\bar x)=\sum_ka_ku_k$, $a_k=\omega_k\sqrt{\lambda_k}$, the leak
 $\widehat\Pperp S(x-\bar x)$ has $\E\|\cdot\|^2/\sigma^2=\sum_w\sum_ka_k^2\lambda_k/(N\gamma_k^2)$, which is~\eqref{eq:leak}; the noise
 part $\widehat\Pperp\varepsilon$ is independent of the calibration data.
 \end{proof}
 \begin{proof}[Proof of Proposition~\ref{prop:finite}]
 \emph{Idea:} a new healthy statistic is equally likely to take any rank among the held-out ones. Given the calibration data, held-out and test statistics are i.i.d.\ with continuous distribution function $G$;
-$G$ at the $k$-th order statistic is the $k$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(k,N_h{+}1{-}k)$, and the false-alarm rate is
-one minus it, with mean $(N_h{+}1{-}k)/(N_h{+}1)\le\nu$.
+$G$ at the $i$-th order statistic is the $i$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(i,N_h{+}1{-}i)$, and the false-alarm rate is
+one minus it, with mean $(N_h{+}1{-}i)/(N_h{+}1)\le\nu$.
 \end{proof}
 \begin{proof}[Proof of the optimal shape]
 \emph{Idea:} against a shift of unknown direction, the best test asks only how far a sample is from the centre, which
