@@ -966,7 +966,10 @@ match the simulations within simulation error. Fig.~\ref{fig:synth}a shows the i
 uniform gain loss, every detector raises fewer alarms than at reference, with the slope the theory predicts.
 Fig.~\ref{fig:synth}b shows that simulated detection times follow the reach formula for robust covariance, while
 isolation forest lies above the line, and Fig.~\ref{fig:synth}c repeats the dip for log-normal conditions. The bottom
-panels show what redundancy buys, and which detectors lose it. Four results need comment.
+panels show what redundancy buys, and which detectors lose it. Two rows of Table~\ref{tab:valid} are warnings: windowed alarm rates
+fluctuate 2.6 times more than independent samples suggest (P6, R7), and a shift of ten calibration standard
+deviations, near or beyond the trusted range $\sqrt{N/r}$ (12 and 6.5), raises the false-alarm rate to 0.08 with $N=1000$ and 0.17 with $N=300$ (P8).
+Four results need comment.
 
 First, the dip persists. At 60\% uniform gain loss ($\varepsilon=0.6$) the alarm rates lie between $0.003$ and
 $0.015$, because the point of a dead sensor array lies inside the ellipsoid (squared Mahalanobis distance
@@ -1066,7 +1069,9 @@ false-alarm rate (Proposition~\ref{prop:saturation}). The residual detectors can
 (gain loss: maximum residual $[0.26,0.80]$, autoencoder $[0.24,0.53]$). Scaling by noise rather than by spread (P5)
 matters only when the ratio of process variation to noise differs widely between signals, and here it does not.
 \emph{Threshold transfer:} with held-out thresholds, the realised false-alarm rates fall to 0.005--0.028, lowest for
-the flexible detectors. This alone makes network one-class SVM, LOF and the autoencoders miss every fault.
+the flexible detectors. This alone makes network one-class SVM, LOF and the autoencoders miss every fault. Single-device one-class SVM and LOF do catch the CO offset
+(0.81, 0.94), but only as an unusual concentration ($m=n$), through the law of the conditions; genuinely unusual air
+would alarm them too (case A).
 
 \emph{C. Robustness:} We reran case B with a different calibration window, $\nu$, detection criterion and seed, each
 with and without matched false-alarm rates. The detection criterion is the first day with an alarm rate of at least

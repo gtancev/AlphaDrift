@@ -1784,7 +1784,10 @@ The results line up with the theory:
         loss: maximum residual $[0.26,0.80]$, PCA-SPE $[0.31,0.67]$, autoencoder $[0.24,0.53]$), and plain and weighted
         autoencoders coincide; the metric effect of P5 needs channels with very different process-to-noise ratios.
   \item \emph{Threshold transfer}: with held-out thresholds the lowest realised levels belong to the flexible detectors, and
-        this alone makes network one-class SVM, LOF and the autoencoders miss every fault in Table~\ref{tab:caseB}.
+        this alone makes network one-class SVM, LOF and the autoencoders miss every fault in Table~\ref{tab:caseB}. With these thresholds, single-device one-class SVM and LOF do catch the CO offset ($0.81$ and
+        $0.94$). With $m=n$ the offset lies along $\mathcal M$, so they can only see it as an unusual concentration;
+        they detect it through the law of the conditions, and would alarm on genuinely unusual air in the same way
+        (part A).
 \end{itemize}
 
 \paragraph{Robustness.} Rerunning part B (\texttt{experiments/robustness.py}) with 14 or 28 calibration days, $\nu=0.01$ or
