@@ -36,20 +36,20 @@
 \maketitle
 
 \begin{abstract}
-Unsupervised anomaly detectors monitor industrial equipment through its sensors. An alarm should mean that the
-equipment or a sensor has degraded, not that the operating conditions have changed, and this should be guaranteed
-before deployment. We develop a theory of when detection is possible, reliable and attributable. It does not depend on
-the algorithm: every pointwise detector is a region of normal data, and algorithms differ only in the region's shape.
-One distinction carries the theory: what a change of operating conditions can do to the signals, and what it cannot.
-Degradation falls into three levels. No method can detect it if a plausible change of conditions produces the same
-data, as when all sensors of a quantity lose the same share of sensitivity. No symmetric convex region detects it if
-it only shrinks the spread of the data. Otherwise, the detection time is the distance the data must move to leave the
-region, divided by the drift speed. The residual test keeps only what a change of conditions cannot explain. Its
-false-alarm rate holds whatever the conditions do, and it detects drift within a time certified from calibration data,
-close to the shortest possible. Sequential tests on the residual keep both guarantees. Splitting the residual once
-more tells whether an alarm points to a sensor or the equipment. Simulations and three case studies (electrochemical
-sensors, the Tennessee Eastman process, wind turbines) confirm the predictions, with observed detection times
-typically 0.9--1.2 times the certified ones, and show where the assumptions fail.
+Unsupervised anomaly detectors monitor industrial equipment and its sensors. Their alarms are useful only if they mean
+that something has degraded, not that the operating conditions have changed. We ask, independently of the algorithm,
+which degradation can be detected, how reliably, and what an alarm means. The answers rest on one distinction: a
+change of operating conditions moves the signals only in ways that the healthy system allows, whereas degradation can
+also move them in ways it does not. Three results follow. First, some degradation cannot be detected by any method,
+because a plausible change of conditions would produce the same data; an example is all sensors of a quantity losing
+the same share of sensitivity. Other degradation only narrows the spread of the data, and escapes every detector that
+checks whether a sample falls inside a region of normal data. Second, where detection is possible, a test on the part
+of the signals that the conditions cannot explain, the residual, keeps its false-alarm rate whatever the process does.
+Its detection time can be computed per sensor before deployment and is close to the shortest possible; sequential
+versions detect slow drift even earlier. Third, splitting the residual further shows whether an alarm points to a
+sensor or to the equipment, and when this cannot be decided. Simulations and case studies on electrochemical sensors,
+the Tennessee Eastman process and wind turbines confirm the predictions, with observed detection times typically 0.9--
+1.2 times the computed ones, and show where the assumptions fail.
 \end{abstract}
 
 \begin{IEEEkeywords}
