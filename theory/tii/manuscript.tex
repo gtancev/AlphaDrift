@@ -36,20 +36,20 @@
 \maketitle
 
 \begin{abstract}
-Unsupervised anomaly detectors monitor industrial equipment and its sensors. Their alarms are useful only if they mean
-that something has degraded, not that the operating conditions have changed. We ask, independently of the algorithm,
-which degradation can be detected, how reliably, and what an alarm means. The answers rest on one distinction: a
-change of operating conditions moves the signals only in ways that the healthy system allows, whereas degradation can
-also move them in ways it does not. First (detectability), some degradation cannot be detected by any method,
-because a plausible change of conditions would produce the same data; an example is all sensors of a quantity losing
-the same share of sensitivity. Other degradation only narrows the spread of the data, and escapes every detector that
-checks whether a sample falls inside a region of normal data. Second (reliability), where detection is possible, a test on the part
-of the signals that the conditions cannot explain, the residual, keeps its false-alarm rate whatever the process does.
-Its detection time can be computed per sensor before deployment and is close to the shortest possible; sequential
-versions detect slow drift even earlier. Third (attribution), splitting the residual further shows whether an alarm points to a
-sensor or to the equipment, and when this cannot be decided. Simulations and case studies on electrochemical sensors,
-the Tennessee Eastman process and wind turbines confirm the predictions, with observed detection times typically 0.9--
-1.2 times the computed ones, and show where the assumptions fail.
+Alarms of unsupervised anomaly detectors on industrial equipment are useful only if they mean that something has
+degraded, not that operating conditions changed. We ask, independently of the algorithm, which degradation can be
+detected, how reliably, and what an alarm means. The answers rest on one distinction: a change of operating conditions
+moves the signals only in ways that the healthy system allows, whereas degradation can also move them in ways it does
+not. First (detectability), some degradation cannot be detected by any method, because a plausible change of
+conditions would produce the same data, as when all sensors of a quantity lose the same share of sensitivity.
+Degradation that only narrows the spread of the data escapes every detector that checks whether a sample lies inside a
+region of normal data; the rest is detected once the data move far enough to leave it. Second (reliability), where
+detection is possible, a test on the part of the signals that the conditions cannot explain, the residual, keeps its
+false-alarm rate whatever the process does. Its detection time is computed per sensor before deployment and is nearly
+the shortest possible; sequential versions detect slow drift earlier. Third (attribution), splitting the residual
+further shows whether an alarm points to a sensor or the equipment, and when this cannot be decided. Simulations and
+case studies (electrochemical sensors, the Tennessee Eastman process, wind turbines) confirm the predictions, with
+observed detection times typically 0.9-- 1.2 times the computed ones, and show where the assumptions fail.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -100,7 +100,7 @@ Attribution splits this part once more: into relations among the signals that on
 directions in which the equipment can move. A running example of two gas sensors follows the distinction through
 every step.
 
-\emph{Contributions:}
+\emph{Contributions:} Together, the results lead from fundamental limits of detectability, through reliable detection, to the attribution of alarms.
 \begin{enumerate}
   \item \emph{What no method can detect:} a characterisation of degradation that is indistinguishable from a change
         of operating conditions, for nonlinear and linear models (Theorems~\ref{thm:level0nl}--\ref{thm:level0}).
