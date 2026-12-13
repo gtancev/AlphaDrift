@@ -656,8 +656,8 @@ loss, the loop raises $|s_j^\top x|$ and with it $\|c_t\|$. Feedback hides degra
 itself (Section~\ref{sec:more}).
 
 \subsection{Extensions}\label{sec:extensions}
-The theorem assumes a known model, Gaussian noise of constant scale and a pointwise detector. Each assumption can be
-relaxed with the guarantee kept, exactly or approximately.
+The theorem assumes a pointwise detector, a known model and Gaussian noise of constant scale. The following paragraphs
+relax each in turn and keep the guarantee, exactly or approximately.
 
 \emph{Sequential tests:} Part (iii) of Theorem~\ref{thm:reliable} covers pointwise detectors only. Detectors with
 extra information, such as logged conditions or references, are outside this class. So are sequential
@@ -961,6 +961,7 @@ and an operating shift of ten calibration standard deviations along the weakest 
 repeats P8 for $N=N_h$ up to $10^4$, with the threshold of Proposition~\ref{prop:finite} (500 repetitions). P11 runs
 the CUSUM of Proposition~\ref{prop:seq} ($k=0.5$, on average $10^4$ samples between false alarms) on the directional
 residual, under offset ramps of $10^{-4}$ to $0.1$ noise standard deviations per sample (2000 runs each).
+
 Table~\ref{tab:valid} and Fig.~\ref{fig:synth} report the results. Wherever their hypotheses hold, the predictions
 match the simulations within simulation error. Fig.~\ref{fig:synth}a shows the initial dip: in the first stage of
 uniform gain loss, every detector raises fewer alarms than at reference, with the slope the theory predicts.
@@ -1120,9 +1121,6 @@ alarm rate reaches $0.5$. The prediction for the ellipsoid is~\eqref{eq:split}, 
 Here $v$ is the drift speed in signal standard deviations, and $r_j=(\Lambda_{jj})^{-1/2}$, computed from the fitted
 precision matrix $\Lambda$, is the standardised residual spread of signal $j$ given all others. It measures how much of
 signal $j$ the other signals cannot predict, so a small $r_j$ means a highly redundant signal.
-Panels (a) and (c) of Fig.~\ref{fig:reach} compare predicted with observed times. Panels (b) and (d) carry the main
-message: for robust covariance and the residual detectors, the more redundant the signal, the earlier the detection;
-one-class SVM, LOF and per-variable limits barely depend on $r_j$.
 
 \emph{Tennessee Eastman process (TEP).} We use the fault-free runs of~\cite{rieth2018} for the benchmark
 plant~\cite{downs1993}: the 22 continuously measured variables at 3-min sampling. Models are fitted on 150 training
@@ -1153,6 +1151,10 @@ predicts~\eqref{eq:lamstar}. Isolation forest detects 9\% of the cases. When cal
 instead, the false-alarm rates of one-class SVM, LOF and the autoencoders rise to 0.10--0.13, and those of robust
 covariance and the residual detectors to 0.06 (Corollary~\ref{cor:split}, R8). All detectors respond to the 11
 labelled component failures (area under the receiver operating characteristic curve, AUC, 0.74--0.92).
+
+Fig.~\ref{fig:reach} summarises both datasets. Panels (a) and (c) confirm the predicted times. Panels (b) and (d)
+carry the main message: for robust covariance and the residual detectors, the more redundant the signal, the earlier
+the detection; one-class SVM, LOF and per-variable limits barely depend on $r_j$.
 
 \begin{figure}[t]\centering
   \includegraphics{fig_certify.pdf}
