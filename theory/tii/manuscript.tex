@@ -1212,7 +1212,7 @@ turn, 20 runs each. The drifting reading was seen either by the controllers (ins
 (outside the loop). Outside the loop, the ratio of observed to certified time is 0.93--1.16 for all 20 sensors
 certified within 44~h. Inside the loop, it is 0.67--1.17 for uncontrolled sensors and for controlled variables that
 other sensors also measure (the pressure loop, for example, moves the displacement onto two other pressures). The four
-controlled variables measured only by their own transmitter (three levels and the reactor temperature) are never
+controlled variables measured only by their own transmitter (three liquid levels and the reactor temperature) are never
 detected, because no measurement shifts by more than 0.8 standard deviations. Limits on the drifting signal itself
 are blind for six of the 13 controlled transmitters inside the loop. The false-alarm rate varies between runs (mean
 0.09), because slow excursions of the feed composition leave the calibrated envelope. These are simulations of one
@@ -1315,7 +1315,7 @@ states the exception.
         expected in operation. Shifts beyond about $\sqrt{N/r}$ calibration standard deviations are extrapolation
         (Proposition~\ref{prop:estimated}).
   \item[C3] \emph{Threshold:} set it on held-out, time-ordered healthy data. With $N_h\ge1000$ held-out samples, the
-        false-alarm rate stays below 0.062 with probability 95\% (Proposition~\ref{prop:finite}).
+        false-alarm rate of a $\nu=0.05$ threshold stays below 0.062 with probability 95\% (Proposition~\ref{prop:finite}).
   \item[C4] \emph{Subspace:} estimate how much the estimated $\widehat\Pperp$ leaks under the expected operating
         shifts, from~\eqref{eq:leak} or by refitting on resampled calibration data.
   \item[C5] \emph{After deployment:} compare the realised alarm rate with the Beta interval of
@@ -1353,8 +1353,8 @@ with the same guarantee can achieve. Sequential tests on the residual keep the g
 and have a certified delay as well. The guarantees are exact for noise that is Gaussian given the operating point, and
 approximate otherwise (Table~\ref{tab:validity}). They rest on a linear or locally linear model; only the statement of
 what cannot be detected holds for any nonlinear model. Observed detection times were 0.90--0.98 of the certified ones
-on the process plant in open loop, 0.93--1.16 in closed loop, and a median of 1.03 on the turbines. The exception
-were controlled variables measured by a single transmitter, where feedback makes the drift Level~0. The median first
+on the process plant in open loop, 0.93--1.16 in closed loop with the drift outside the loops, and a median of 1.03
+on the turbines. With the drift inside the loops, they were 0.67--1.17; the exceptions were controlled variables measured by a single transmitter, where feedback makes the drift Level~0. The median first
 alarm of a CUSUM bank on the plant came within its certified delay for every detected sensor. The false-alarm
 guarantee rests on stationary residual noise. An unseen season broke it on the turbines, so the false-alarm rate must
 be checked on time-ordered data. Real ageing of the gas sensors was large, but common to all devices, and went
