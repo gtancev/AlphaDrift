@@ -79,8 +79,11 @@ times are typically 0.9--1.2 times the certified ones on the process plant and t
 \section{Introduction}
 %======================================================================
 
-Unsupervised anomaly detection is the default tool for monitoring industrial assets and
-instruments when labelled faults are rare: fit a model of ``normal'' on a reference period,
+Industrial equipment, such as pumps, heat exchangers, reactors and wind turbines, is monitored through sensors
+that measure its operating conditions and its response. Both can degrade: the equipment wears, fouls or loses
+efficiency, and the sensors themselves drift, losing sensitivity or shifting their zero. Sometimes the sensors are
+the object of monitoring themselves, as in networks of gas or air-quality sensors. When faults are rare and
+unlabelled, the default tool is unsupervised anomaly detection: fit a model of ``normal'' on a reference period,
 then flag samples that look unusual. Classical multivariate statistical process monitoring
 (MSPM) uses principal component models with Hotelling's $T^2$ and the squared prediction error
 ($Q$/SPE)~\cite{jackson1979,macgregor1995,qin2003}; machine-learning practice uses robust

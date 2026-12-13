@@ -59,17 +59,19 @@ Anomaly detection, concept drift, fault detection, industrial monitoring, sensor
 %======================================================================
 \section{Introduction}
 %======================================================================
-\IEEEPARstart{U}{nsupervised} anomaly detection is the standard way to monitor industrial equipment and instruments
-when labelled faults are rare. A model of normal behaviour is fitted on a reference period, and unusual samples are
-flagged. Multivariate statistical process monitoring (MSPM) uses principal component models with Hotelling's
+\IEEEPARstart{I}{ndustrial} equipment, such as pumps, heat exchangers, reactors and wind turbines, is monitored
+through sensors that measure its operating conditions and its response. Both can degrade: the equipment wears, fouls
+or loses efficiency, and the sensors themselves drift, losing sensitivity or shifting their zero. Sometimes the
+sensors are the object of monitoring themselves, as in networks of gas or air-quality sensors. When faults are rare
+and unlabelled, the standard tool is unsupervised anomaly detection: a model of normal behaviour is fitted on a
+reference period, and unusual samples are flagged. Multivariate statistical process monitoring (MSPM) uses principal component models with Hotelling's
 $T^2$ and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003,qin2012,yin2014}.
 Machine-learning practice uses robust covariance~\cite{rousseeuw1999}, one-class support vector machines
 (SVMs)~\cite{scholkopf2001}, the local outlier factor (LOF)~\cite{breunig2000}, isolation forests~\cite{liu2008} and
 autoencoders~\cite{chandola2009,pang2021,ruff2021}.
 
-In deployment, two kinds of change occur at once. First, the monitored system degrades. This can be the equipment
-that the sensors observe (wear, fouling, catalyst decay, efficiency loss) or the sensors themselves (decaying
-sensitivities, wandering offsets). In both cases the relation between operating conditions and signals changes,
+In deployment, two kinds of change occur at once. First, the monitored system degrades, whether the equipment or
+its sensors. In both cases the relation between operating conditions and signals changes,
 through \emph{multiplicative} and \emph{additive} faults~\cite{isermann2006,vergara2012}. A worn bearing runs hotter
 at the same load, a fouled exchanger transfers less heat at the same flow, and a turbine with degraded blades
 delivers less power at the same wind speed. The same holds for any sensing principle, whether electrochemical,
