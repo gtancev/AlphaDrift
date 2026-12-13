@@ -53,7 +53,7 @@ def fig_synthetic():
     fs.nominal(a, NU)
     a.set(xlabel=r"uniform gain loss $\varepsilon$", ylabel="alarm rate", ylim=(0, 0.062))
     fs.panel(a, "a")
-    # (b) P3: failure-time law
+    # (b) P3: detection-time law
     P = R["P3"]
     pred = np.array(P["pred"])
     for n in ["Robust covariance", "Isolation forest"]:

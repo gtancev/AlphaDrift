@@ -149,7 +149,7 @@ in which the equipment can move. A running example of two gas sensors follows th
         detector for \emph{any} distribution of operating conditions, with an explicit slope
         (Theorem~\ref{thm:dip}); gain and offset drift cancel along an explicit
         line (Proposition~\ref{prop:cancel}).
-  \item An exact time-to-failure identity $t^\ast=w_A^\alpha(u)/v$ in terms of the region's reach
+  \item An exact time-to-detection identity $t^\ast=w_A^\alpha(u)/v$ in terms of the region's reach
         (Theorem~\ref{thm:reach}), which for ellipsoids splits into a noise-scale and a
         process-scale part (Corollary~\ref{cor:split})---the $Q$ and $T^2$ parts of MSPM; and minimax
         optimality of the ellipsoid against drift of unknown direction (Theorem~\ref{thm:minimax}).
@@ -702,7 +702,7 @@ distribution along $u$ at which a fraction $\alpha$ of samples is flagged.
 The reach is a distance: how far the whole healthy cloud must be pushed in direction $u$ before a share $\alpha$ of it
 falls outside the region (Fig.~\ref{fig:intuition}c).
 
-\begin{theorem}[Time to failure]\label{thm:reach}
+\begin{theorem}[Time to detection]\label{thm:reach}
 Under E0, for any measurement model and any law of conditions, let the degradation be a linear
 additive drift $\delta_t=v\,t\,u$. Then $Q_t=Q_0(\cdot-vtu)$ and the first time at which
 $\FAR(t)\ge\alpha$ is $t^\ast_\alpha=w_A^\alpha(u)/v$.
@@ -712,7 +712,7 @@ $y_t=y'_0+vtu$ with $y'_0\sim Q_0$, so $\FAR(t)=Q_0((A-vtu)^c)$.
 \end{proof}
 
 An offset ramp moves the cloud rigidly at speed $v$, so alarms reach $\alpha$ when the distance travelled equals the
-reach: time equals distance over speed. The algorithm enters time-to-failure \emph{only} through its reach function $u\mapsto w_A^\alpha(u)$.
+reach: time equals distance over speed. The algorithm enters the time to detection \emph{only} through its reach function $u\mapsto w_A^\alpha(u)$.
 
 \begin{corollary}[Ellipsoids: noise-scale and process-scale parts]\label{cor:split}
 Under Assumption~\ref{ass:gauss} with the ellipsoid of Corollary~\ref{cor:dipgauss} and $\delta_t=d\,t/T$,
@@ -1029,7 +1029,7 @@ controller that uses past measurements only.
         \end{equation}
   \item \emph{Optimality among pointwise detectors.} Every pointwise detector with guaranteed level $\nu$ alarms at $x_t=x$ with probability at
         most $\Phi(\|c_t(x)\|/\sigma-z_{1-\nu})$. Hence if $c_t(x_t)=0$ a.s.\ its alarm rate never exceeds $\nu$, and for
-        $\delta_t=vtu$ its time to failure is at least $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
+        $\delta_t=vtu$ its time to detection is at least $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -1588,7 +1588,7 @@ RBF one-class SVM and LOF ($k=50$), all with default settings otherwise.
   \caption{P2: alarm rate after one period as a function of gain factor $D$ and offset drift $d$.}
   \label{fig:p2}
 \end{figure}
-  \item[P3 Failure-time law (Fig.~\ref{fig:p3}).] For 150 units with offset rates drawn uniformly from
+  \item[P3 Detection-time law (Fig.~\ref{fig:p3}).] For 150 units with offset rates drawn uniformly from
         $\pm(50,12,10)$ per period, robust covariance reaches 50\% alarms at
         $0.996\times$ the predicted $t^\ast$ (interquartile range $0.981$--$1.004$; rank correlation
         $0.999$). Isolation forest is $1.21\times$ slower (interquartile range $1.06$--$1.33$; rank correlation $0.96$):

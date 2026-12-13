@@ -40,13 +40,13 @@ Unsupervised anomaly detectors monitor industrial equipment and its sensors. The
 that something has degraded, not that the operating conditions have changed. We ask, independently of the algorithm,
 which degradation can be detected, how reliably, and what an alarm means. The answers rest on one distinction: a
 change of operating conditions moves the signals only in ways that the healthy system allows, whereas degradation can
-also move them in ways it does not. Three results follow. First, some degradation cannot be detected by any method,
+also move them in ways it does not. First (detectability), some degradation cannot be detected by any method,
 because a plausible change of conditions would produce the same data; an example is all sensors of a quantity losing
 the same share of sensitivity. Other degradation only narrows the spread of the data, and escapes every detector that
-checks whether a sample falls inside a region of normal data. Second, where detection is possible, a test on the part
+checks whether a sample falls inside a region of normal data. Second (reliability), where detection is possible, a test on the part
 of the signals that the conditions cannot explain, the residual, keeps its false-alarm rate whatever the process does.
 Its detection time can be computed per sensor before deployment and is close to the shortest possible; sequential
-versions detect slow drift even earlier. Third, splitting the residual further shows whether an alarm points to a
+versions detect slow drift even earlier. Third (attribution), splitting the residual further shows whether an alarm points to a
 sensor or to the equipment, and when this cannot be decided. Simulations and case studies on electrochemical sensors,
 the Tennessee Eastman process and wind turbines confirm the predictions, with observed detection times typically 0.9--
 1.2 times the computed ones, and show where the assumptions fail.
@@ -102,35 +102,23 @@ every step.
 
 \emph{Contributions:}
 \begin{enumerate}
-  \item A characterisation of degradation that is indistinguishable from a change of operating conditions, for
-        nonlinear and linear measurement models (Theorems~\ref{thm:level0nl}--\ref{thm:level0}), with corollaries
-        for non-redundant instruments, per-variable gain loss and offset drift.
-  \item Region blindness: contraction is invisible to every symmetric convex region (Theorem~\ref{thm:anderson});
-        gain and offset drift cancel along an explicit line (Proposition~\ref{prop:cancel}); and the onset of
-        gain loss \emph{lowers} the alarm rate of the ideal detector for every distribution of operating
-        conditions (Theorem~\ref{thm:dip}).
-  \item A time-to-failure identity $t^\ast=w_A^\alpha(u)/v$ in terms of the region's reach
-        (Theorem~\ref{thm:reach}), which for ellipsoids splits into the noise-scale ($Q$) and process-scale ($T^2$)
-        parts of MSPM; score saturation of isolation forests (Proposition~\ref{prop:saturation}); and a rule for the
-        residual metric: residuals must be measured in units of sensor noise, because autoscaling them gives up the
-        speed-up that redundancy provides.
-  \item A reliability theorem (Theorem~\ref{thm:reliable}). The residual test holds its false-alarm rate however the
-        operating conditions behave, and it detects drift within a time that can be computed from calibration data.
-        No pointwise detector with the same guarantee is faster by more than a factor of order $r^{1/4}$, and drift
-        that a change of conditions can fully explain is invisible to all of them. The guarantees extend to feedback
-        control that uses past measurements only (except for controlled variables measured by a single transmitter),
-        to estimated models (Propositions~\ref{prop:estimated}--\ref{prop:finite}), to noise that depends on the
-        operating point (Proposition~\ref{prop:hetero}), and to sequential tests, with a certified delay for the
-        cumulative sum (CUSUM) test (Proposition~\ref{prop:seq}).
-  \item An attribution result (Proposition~\ref{prop:attrib}). The redundancy splits into sensor redundancy $r_s$
-        and equipment visibility $r_q$, and these two numbers decide whether an alarm can be attributed to the
-        sensors, the equipment or the operating conditions. The result gives a test for sensor faults whose
-        false-alarm rate holds under any change of conditions and any modelled equipment degradation, and a signature
-        check for degradation that the model does not contain. Both are tested in a closed-loop plant with drifting
-        reaction kinetics and with faults absent from the reference data.
-  \item Validation by simulation, on two real datasets (a co-located network of electrochemical gas sensors and wind
-        turbines) and on the Tennessee Eastman benchmark in open and closed loop, including a comparison of certified and observed
-        detection times, and design rules for monitoring under drift (Section~\ref{sec:rules}).
+  \item \emph{What no method can detect:} a characterisation of degradation that is indistinguishable from a change
+        of operating conditions, for nonlinear and linear models (Theorems~\ref{thm:level0nl}--\ref{thm:level0}).
+  \item \emph{What no region can detect:} contraction of the data, and drift whose gain and offset parts cancel
+        (Theorem~\ref{thm:anderson}, Proposition~\ref{prop:cancel}); early gain loss even \emph{lowers} the alarm
+        rate (Theorem~\ref{thm:dip}).
+  \item \emph{How fast a region detects:} a time-to-detection identity in terms of the region's reach
+        (Theorem~\ref{thm:reach}), which explains why redundancy helps and why some detectors lose that advantage.
+  \item \emph{Reliability:} a residual test with a false-alarm rate that holds whatever the conditions do, a detection
+        time certified per sensor before deployment, and near-optimality among detectors with that guarantee
+        (Theorem~\ref{thm:reliable}), with extensions to feedback, estimated models, condition-dependent noise and
+        sequential tests (Section~\ref{sec:reliable}).
+  \item \emph{Attribution:} two counts, sensor redundancy $r_s$ and equipment visibility $r_q$, that decide whether an
+        alarm can be assigned to a sensor, the equipment or the operating conditions
+        (Proposition~\ref{prop:attrib}).
+  \item \emph{Validation and design rules:} simulations, a gas-sensor network, wind turbines and the Tennessee Eastman
+        process in open and closed loop, including certified against observed detection times, and design rules for
+        monitoring under drift (Section~\ref{sec:rules}).
 \end{enumerate}
 \emph{Relation to existing work:} For additive faults in linear models, it is classical that faults in the residual
 subspace are detectable whatever the state of the process. This fact underlies parity-space
@@ -456,12 +444,12 @@ $w_A^\alpha(u):=\inf\{s\ge0:Q_0((A-su)^c)\ge\alpha\}$.
 The reach is how far the whole healthy cloud must be shifted in direction $u$ until a share $\alpha$ of it falls
 outside $A$ (Fig.~\ref{fig:intuition}c).
 
-\begin{theorem}[Time to failure]\label{thm:reach}
+\begin{theorem}[Time to detection]\label{thm:reach}
 Under E0, for any measurement model and law of conditions, if $\delta_t=vtu$ then $Q_t=Q_0(\cdot-vtu)$ and the first
 time with $\FAR(t)\ge\alpha$ is $t^\ast_\alpha=w_A^\alpha(u)/v$.
 \end{theorem}
 An offset ramp moves the whole cloud at speed $v$ without changing its shape, so the alarm rate reaches $\alpha$ when
-the shift equals the reach. The algorithm enters the time to failure \emph{only} through its reach.
+the shift equals the reach. The algorithm enters the time to detection \emph{only} through its reach.
 
 \begin{corollary}[Noise-scale and process-scale parts]\label{cor:split}
 Under Assumption~\ref{ass:gauss}, for the ellipsoid and $\delta_t=d\,t/T$,
@@ -622,7 +610,7 @@ controller that uses past measurements only.
         \end{equation}
   \item[(iii)] \emph{Optimality among pointwise detectors.} Every pointwise detector with guaranteed false-alarm rate $\nu$ alarms at $x_t=x$ with probability
         at most $\Phi(\|c_t(x)\|/\sigma-z_{1-\nu})$. Hence if $c_t(x_t)=0$ a.s.\ its alarm rate never exceeds $\nu$, and for
-        $\delta_t=vtu$ its time to failure is at least $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
+        $\delta_t=vtu$ its time to detection is at least $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
 \end{enumerate}
 \end{theorem}
 \emph{In words:} (i) the residual test raises false alarms at the nominal rate, whatever the conditions do. (ii) The
@@ -796,6 +784,12 @@ are flagged like degradation; telling them apart needs maintenance records.
 %======================================================================
 \section{What Does an Alarm Detect?}\label{sec:attribution}
 %======================================================================
+Sections~\ref{sec:level0}--\ref{sec:reliable} treated degradation of the monitored unit as one thing, a change of the
+map $h$. This is enough to decide whether degradation can be detected, and how fast, but not where it comes from. The
+residual test alarms whenever the signals leave $\mathcal M$, and a worn pump and a drifting flowmeter can both make
+them leave it. To tell the two apart, the model must say how the equipment and the sensors each enter the signals.
+This section adds that second layer; the results of Section~\ref{sec:reliable} then apply to each layer in turn.
+
 An alarm says that the signals left their reference behaviour. Three causes compete: the operating conditions changed
 (new load, a different atmosphere), the equipment degraded, or a sensor drifted. The map $h$ of~\eqref{eq:modelnl}
 lumps the last two together. To separate them, we write $h$ as a composition of two maps. The equipment maps
@@ -926,7 +920,7 @@ two sections test them on real and benchmark data.
 Prediction & Theory & Simulation\\\midrule
 P1 dip, Gaussian (Thm.~\ref{thm:dip}) & $\FAR(0.01)=0.0471$ & $0.0474$; all 4 dip\\\rowrule
 P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\\rowrule
-P3 failure-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (isolation forest, IF)\\\rowrule
+P3 detection-time law (Thm.~\ref{thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (isolation forest, IF)\\\rowrule
 P4 box calibration & no alarms on exact box & 88--100\% flagged near 0\\\rowrule
 P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\\rowrule
 P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; i.i.d.\ formula $2.6\times$ low\\\rowrule

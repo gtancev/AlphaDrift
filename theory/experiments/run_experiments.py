@@ -175,7 +175,7 @@ def p2():
                              np.mean(np.abs(s * D * x + z + s * mu * (1 - D) + e - m0) > zq * s0) for D in Ds)))
 
 
-# ================================================================ P3: failure-time law
+# ================================================================ P3: detection-time law
 def first_crossing(det, Y0, d, alpha=0.5, tmax=200.0, iters=22):
     f = lambda t: det.alarm(Y0 + t * d).mean() - alpha
     if f(tmax) < 0:
