@@ -233,7 +233,20 @@ def p4():
     out = {}
     for sname, fn in scen.items():
         out[sname] = {k: [float(d.alarm(fn(t) + noise).mean()) for t in ts] for k, d in dets.items()}
-    results["P4"] = dict(times=ts.tolist(), far=out)
+    # Where the learned regions cut the box: alarm share of uniform test points by how many faces they are near
+    # ("near" = within 5% of the side), and in the corner at the zero face of every coordinate.
+    rng_u = np.random.default_rng(SEED + 30)
+    W_NEAR = 0.05
+    u = rng_u.uniform(0, 1, (200000 if not QUICK else 20000, 3))
+    Yu = (u * B) @ S3.T + Z3 + sig_small * rng_u.standard_normal(u.shape)
+    nfaces = ((u < W_NEAR) | (u > 1 - W_NEAR)).sum(1)
+    zero_corner = (u < W_NEAR).all(1)
+    faces = {}
+    for k, d in dets.items():
+        a = d.alarm(Yu)
+        faces[k] = dict(by_faces=[float(a[nfaces == j].mean()) for j in range(4)],
+                        zero_corner=float(a[zero_corner].mean()))
+    results["P4"] = dict(times=ts.tolist(), far=out, near_width=W_NEAR, faces=faces)
 
 
 # ================================================================ P5: redundancy
