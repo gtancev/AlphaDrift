@@ -195,9 +195,9 @@ $P_s(A^c)$ at false-alarm rate $\nu$; by rotational invariance the ellipsoid's a
 
 \emph{Residual metric:} In the linear model, $\Pperp(y-\mu)\sim\mathcal N(\Pperp d\,t/T,\sigma^2\Pperp)$, so the ball
 $\|\Pperp(y-\mu)\|^2\le\sigma^2\chi^2_{r,1-\nu}$ is the maximin residual region. Autoscaling divides each signal by its
-total standard deviation $s_i$ before fitting PCA or an autoencoder. A drift $\delta$ on channel $i$ then enters the
-residual as $\delta/s_i$, whereas the threshold is set by the scaled noise $\sigma/s_j$ of the low-variance channels, so
-the speed-up shrinks by a factor of the order of $s_i/\min_js_j$. Weighting each residual by its own calibration
+total standard deviation $\varsigma_i$ before fitting PCA or an autoencoder. A drift $\delta$ on channel $i$ then
+enters the residual as $\delta/\varsigma_i$, whereas the threshold is set by the scaled noise $\sigma/\varsigma_j$ of the
+low-variance channels, so the speed-up shrinks by a factor of the order of $\varsigma_i/\min_j\varsigma_j$. Weighting each residual by its own calibration
 standard deviation, as a maximum per-sensor residual does, restores the noise metric~\cite{vandenberg2006}.
 
 \emph{Further limits of regions:} Symmetric regions cannot exploit skewness or envelope faces, and a region that covers
@@ -235,23 +235,7 @@ Mahalanobis speed, the detection time therefore grows as $m^{1/4}$ (dilution); i
 it shrinks as $m^{-1/4}$ (accumulation). Global quadratic scores suit fleet-wide ageing; maximum-type or
 higher-criticism statistics~\cite{donoho2004} suit drift on a few sensors.
 
-\begin{table}[t]\centering\footnotesize
-\caption{Detectability by Degradation Type (Envelope Prior $\Pclass_\X$)}\label{tab:synth}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright}p{3.0cm}>{\raggedright}p{1.95cm}>{\raggedright\arraybackslash}p{2.35cm}@{}}
-\toprule
-Degradation & $m=n$ & $m>n$\\\midrule
-Per-variable gain loss, dead instrument & 0 & 0\\\rowrule
-Common-mode drift & 0 & 0\\\rowrule
-Heterogeneous gain drift & 0 if $x'\in\X$ & 2 (noise scale)\\\rowrule
-Offset drift in $\range(S)$, away from faces & 0 & 0\\\rowrule
-Offset drift towards a visited face & 2 & 2\\\rowrule
-Offset drift off $\range(S)$ & --- & 2 (noise scale)\\\rowrule
-Onset of gain loss; cancellation & 1$^\ast$ & 1$^\ast$ on manifold\\\bottomrule
-\end{tabular}\\[2pt]
-\raggedright\footnotesize Numbers are detectability levels. $^\ast$Level~1 requires $\Pclass_{\rm stat}$; otherwise Level~0.
-\end{table}
-Table~\ref{tab:synth} summarises Levels~0--2 by degradation type.
+Table~\ref{M-tab:levels} of the main text summarises Levels~0--2 by degradation type.
 
 %======================================================================
 \section{Extensions of the Reliability Theorem}\label{sec:ext}
@@ -380,9 +364,11 @@ P11 CUSUM delay (Prop.~\ref{M-prop:seq}) & median $\le$ bound & holds at all 7 s
   \label{fig:synth}
 \end{figure*}
 
-\emph{Results:} First, the dip persists: at 60\% uniform gain loss the alarm rates lie between $0.003$ and $0.015$,
+\emph{Results:} First, the dip persists (Fig.~\ref{fig:synth}a): at 60\% uniform gain loss the alarm rates lie between $0.003$ and $0.015$,
 because the point of a dead sensor array lies inside the ellipsoid (squared Mahalanobis distance
-$5.48<\chi^2_{3,0.95}$). Second, in P5 with drift on sensor 2, where process spread and noise are comparable, all
+$5.48<\chi^2_{3,0.95}$). The reach law fits robust covariance to within 0.4\%, whereas isolation forest, whose region
+is a union of boxes rather than an ellipsoid, takes 21\% longer than the ellipsoid's reach (Fig.~\ref{fig:synth}b).
+Second, in P5 (Fig.~\ref{fig:synth}, bottom) with drift on sensor 2, where process spread and noise are comparable, all
 detectors need 1.2--1.4 periods (theory: 1.42 for one device, 1.35 for two), so redundancy gives little speed-up.
 Third, for drift on sensor 1, PCA-SPE needs 0.31 periods on raw signals but 8.5 on autoscaled ones; one-class SVM needs
 9.3 periods and LOF 7.3, and isolation forest saturates at an alarm rate of 18\%. The plain autoencoder needs 7.9
@@ -406,7 +392,7 @@ of one device; network detectors use all 18, including PCA-SPE and the maximum p
 three-component PCA model.
 
 \emph{A. Nuisance alarms:} Without injected degradation, every detector stays below its nominal false-alarm rate
-(daily rate 0.005--0.028). On the five high-CO days, single-device robust covariance raises alarms on 13.8\% of samples,
+(realised rates 0.005--0.028, Table~\ref{tab:caseB}; Fig.~\ref{fig:case}a). On the five high-CO days, single-device robust covariance raises alarms on 13.8\% of samples,
 against 0.5\% otherwise; network detectors halve this (7--9\%) but are not immune, because extreme episodes leave the
 linear subspace.
 
@@ -433,7 +419,7 @@ Network: max residual & .028 & 1.00 / .97 / .35 & .05 & 1.00 / 1.00 / .63\\\bott
 \raggedright\footnotesize FA: realised false-alarm rate on undegraded test data (nominal $\nu=0.05$). AE: autoencoder.
 \end{table}
 
-\emph{B. Injected degradation:} Beyond the main text: network robust covariance catches the CO offset on a single device
+\emph{B. Injected degradation:} Fig.~\ref{fig:case}b--d shows the alarm rates over time. Beyond the main text: network robust covariance catches the CO offset on a single device
 but not the NO$_2$ offset, whose channel has larger residual noise (dilution). On the offsets, the 95\% bootstrap
 intervals over the six targets of the residual detectors and of one-class SVM do not overlap (NO$_2$: PCA-SPE
 $[0.94,0.99]$, one-class SVM $[0.33,0.44]$), whereas the residual detectors cannot be told apart from one another (gain
@@ -493,7 +479,7 @@ itself, which is dominated by the realised false-alarm rate.
 
 \emph{Prediction:} For the ellipsoid, Corollary~\ref{M-cor:split} gives $t^\ast_{0.5}=\sqrt{\lambda^\ast}\,r_j/v$, with
 $v$ the drift speed in signal standard deviations and $r_j=(\Lambda_{jj})^{-1/2}$, from the fitted precision matrix
-$\Lambda$, the standardised residual spread of signal $j$ given all others.
+$\Lambda$, the standardised residual spread of signal $j$ given all others: the margin $r_j$ of Section~\ref{M-sec:reliable} of the main text, on standardised signals.
 
 \emph{Tennessee Eastman process:} Models are fitted on 150 training runs (25\,h each) of~\cite{rieth2018}, thresholds
 are set on 100 further runs, and 150 test runs (48\,h) receive the drift, starting at hour 8, either as an offset of
@@ -511,7 +497,7 @@ three-phase currents and voltages, winding, inverter and transformer temperature
 the fourth, and offset ramps of $0.05$ standard deviations per day are injected in the remaining weeks, so that the
 reference covers all seasons. Heavy tails put the threshold of the fitted ellipsoid at $11.6$ times the $\chi^2$
 quantile; with that threshold, observed over predicted time has a median of $0.98$ ($10$--$90\%$: $0.73$--$1.02$, 388
-pairs of signal and dataset), whereas with the $\chi^2$ quantile the prediction is off by a factor of six. On the least
+pairs of signal and dataset), whereas with the $\chi^2$ quantile the prediction is off by a factor of six (Fig.~\ref{fig:reach}c, d). On the least
 redundant signals, the 42-dimensional ellipsoid misses the drift within the test period (dilution), and isolation
 forest detects 9\% of the cases. When calibrated on the first half of a year instead, the false-alarm rates of one-class
 SVM, LOF and the autoencoders rise to 0.10--0.13, and those of robust covariance and the residual detectors to 0.06. All
@@ -581,7 +567,7 @@ signature with a neighbouring sensor.
 false-alarm rate depends on a prior. (2) Pointwise and sequential residual tests ask whether the unit changed; their
 false-alarm rate and delay are certified per sensor. (3) Sensor residuals and signatures ask whether an instrument is to
 blame. (4) Each alarm is reported together with what it can mean (Table~\ref{M-tab:attrib}), with the assumptions checked
-by C1--C5, and with what the design leaves unobservable (the Level~0 entries of Table~\ref{tab:synth}). In regulated
+by C1--C5, and with what the design leaves unobservable (the Level~0 entries of Table~\ref{M-tab:levels}). In regulated
 manufacturing, such as process analytical technology, this record is what lets an alarm count as evidence about a unit
 rather than about its operating conditions.
 
