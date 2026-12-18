@@ -364,8 +364,20 @@ Under~\eqref{eq:model} and A3:
         $(z_{1-\nu}-z_{1-\alpha})\sigma/(v\kappa(u))$.
 \end{enumerate}
 \end{theorem}
-The proof (\supp) rests on one identity: degraded data at $x$ equal healthy data at the induced operating point $x'$ of
-Theorem~\ref{thm:level0} plus $c_t(x)$. A detector that must hold its false-alarm rate at $x'$ can only use $c_t(x)$.
+\begin{proof}
+Since $SS^++\Pperp=I$, the noise-free degraded signal at $x$ is $S_tx+z_t=Sx'+z_0+c_t(x)$ with
+$x'=x+S^+(\Delta S_tx+\delta_t)$, the induced operating point of Theorem~\ref{thm:level0}. (i)--(ii): $\Pperp S=0$
+gives $\Pperp(y_t-z_0)=c_t(x_t)+\Pperp\varepsilon_t$. Given $x_t$, $\Pperp\varepsilon_t/\sigma$ is standard normal on the
+$r$-dimensional range of $\Pperp$, so $\|\Pperp(y_t-z_0)\|^2/\sigma^2\sim\chi^2_r(\|c_t(x_t)\|^2/\sigma^2)$; conditioning is
+legitimate because $\varepsilon_t$ is independent of $(x_s)_{s\le t}$, also under strictly causal feedback. In the
+healthy state $c\equiv0$, and the residuals $\Pperp\varepsilon_t$ are i.i.d. For $\delta_t=vtu$, $\|c_t\|=vt\kappa(u)$ is
+deterministic, and $F_r$ is increasing. (iii): the point mass at $x'$ is an admissible law, so
+$\Prob(Sx'+z_0+\varepsilon\notin A)\le\nu$: $\mathbf 1_{A^c}$ is a test of $\mathcal N(p,\sigma^2I)$ against
+$\mathcal N(p+c_t(x),\sigma^2I)$, $p=Sx'+z_0$, with false-alarm rate at most $\nu$. By the Neyman--Pearson lemma its
+power is at most $\Phi(\|c_t(x)\|/\sigma-z_{1-\nu})$; solving $\Phi(vt\kappa/\sigma-z_{1-\nu})\ge\alpha$ gives the bound.
+\end{proof}
+The proof rests on one identity: degraded data at $x$ equal healthy data at the induced operating point $x'$ plus
+$c_t(x)$. A detector that must hold its false-alarm rate at $x'$ can only use $c_t(x)$.
 Degradation is thus reliably detectable exactly where it has an off-manifold component. The residual test is within a
 factor $\sqrt{\lambda^\ast(r,\nu,\alpha)}/(z_{1-\nu}-z_{1-\alpha})$ of the best time: 1.7 for $r=7$ and 2.4 for $r=38$
 at $\nu=0.05$, $\alpha=0.5$, the price of not knowing the drift direction. Detectors that use process-scale information,
@@ -377,7 +389,10 @@ separate jobs: the first watches the health of the unit, the second the state of
 certified time $\bar t_j$ for each sensor, computed before deployment from calibration data alone: an offset drift of
 a given speed is flagged within $\bar t_j$, whatever the process does. For gain loss by a factor $g_t$ on sensor $j$,
 $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,\kappa_j$, so gain loss is certified only where the sensor reads well above its zero.
-With correlated noise, all statements hold after whitening.
+With correlated noise, all statements hold after whitening. In the running example, $\kappa_1=0.62$ and $\kappa_2=0.78$;
+with $\nu=0.05$ and $\alpha=0.5$ ($\lambda^\ast=3.84$), an offset of speed $v$ is certified within $3.1\,\sigma/v$ on sensor~1
+and $2.5\,\sigma/v$ on sensor~2, whatever the concentration does. No detector with the same guarantee can be faster than
+$2.6\,\sigma/v$ and $2.1\,\sigma/v$, so for $r=1$ the price of not knowing the direction is 19\%.
 
 \emph{Feedback:} A controller moves $x_t$, not the offset. If other sensors also measure the controlled variable, the
 loop only moves the displacement onto them, and~\eqref{eq:cert} still holds. If only the drifting transmitter measures
@@ -553,14 +568,19 @@ P11 CUSUM (Prop.~\ref{prop:seq}) & median $\le$ bound & at all 7 speeds\\\bottom
 for ten weeks~\cite{zimmerman2018} ($m=18$, $n=3$; 21 calibration days, 47 test days). Identical devices see the same
 air, so any disagreement is degradation. We degraded each device in turn by an offset drift of 0.25 calibration standard
 deviations per week on CO or NO$_2$, or by a uniform gain loss of 5\% per week, and report the median alarm rate in
-week 6 (Table~\ref{tab:caseB}). \emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}):
+week 6 (Table~\ref{tab:caseB}). \emph{Nuisance alarms:} without injected degradation, every detector stays below its
+nominal false-alarm rate, but on five days with reference CO about twice the usual concentration (an E2 shift),
+single-device robust covariance alarms on 13.8\% of samples, against 0.5\% otherwise; network detectors halve this,
+because extreme episodes leave the linear subspace. \emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}):
 single-device robust covariance stays at 0.00, whereas network detectors respond, because the loss of one device is
 heterogeneous within the network. \emph{Initial dip:} in the first two weeks of gain loss, all four single-device
 detectors raise fewer alarms than without degradation, in 24 of 24 cases. \emph{Thick regions:} at matched false-alarm
 rates the residual detectors reach 0.95--1.0 on the offsets, against 0.27--0.70 for network one-class SVM and LOF, and
 network isolation forest barely leaves its false-alarm rate (Proposition~\ref{prop:saturation}). \emph{Threshold
 transfer:} with held-out thresholds, realised false-alarm rates fall to 0.005--0.028, and this alone makes the flexible
-network detectors miss every fault. Real ageing of the sensors, measured against reference monitors, was large but
+network detectors miss every fault. These findings held when we varied the calibration window, $\nu$, the detection
+criterion and the seed: single-device robust covariance never detected gain loss, and no network detector detected more
+targets than the better residual detector. Real ageing of the sensors, measured against reference monitors, was large but
 largely common to all devices, and went undetected, as Corollary~\ref{cor:baseline} predicts.
 
 \begin{table}[t]\centering\footnotesize
@@ -605,7 +625,11 @@ a small $r_j$ means a highly redundant signal. On the plant, observed over predi
 0.92--1.17 for gain loss. Fig.~\ref{fig:monitor}b carries the main message: for robust covariance and the residual
 detectors, the more redundant the signal, the earlier the detection, whereas one-class SVM and LOF need 27--34\,h whatever
 $r_j$, per-variable limits barely depend on it, and isolation forest never reaches 50\%. On the most redundant turbine signals, robust
-covariance detects the drift in a median of 5 days, the maximum residual in 15 and per-variable limits in 51.
+covariance detects the drift in a median of 5 days, the maximum residual in 15 and per-variable limits in 51. Heavy
+tails put the threshold of the fitted ellipsoid at 11.6 times the $\chi^2$ quantile; with that threshold, observed over
+predicted time has a median of 0.98 over 388 pairs of signal and dataset, whereas the $\chi^2$ quantile misses by a
+factor of six. When calibrated on the first half of a year, the false-alarm rates of one-class SVM, LOF and the
+autoencoders rise to 0.10--0.13, and those of robust covariance and the residual detectors to 0.06.
 
 \emph{Certificates:} Before injecting any drift, we computed $\bar t_j$ from~\eqref{eq:cert} for the whitened residual
 test on the residual subspace of the PCA model ($r=7$ for the plant, $r=37$--38 for the turbines), with the threshold
@@ -616,7 +640,9 @@ time, however, the false-alarm rate doubles to 0.10: an unseen season changes th
 and power curves, the last row of Table~\ref{tab:validity}. The certificate of detection survived, but the false-alarm
 guarantee did not; this is why the false-alarm rate must be checked on time-ordered data. Inside the calibrated range of
 ambient temperature, a nonlinear residual restores it (0.039, against 0.077 for the linear residual); outside, it
-alarms on 46\% of healthy samples. Curvature is curable, extrapolation is not.
+alarms on 46\% of healthy samples. Curvature is curable, extrapolation is not. Refitting the plant model on fewer
+calibration samples keeps observed over certified times at 0.79--0.96 for $N=200$ and 0.89--1.03 for $N=10^4$, and the
+realised false-alarm rate varies as the Beta law predicts.
 
 \emph{Closed loop:} To test feedback, attribution and sequential tests, we simulated the revised Tennessee Eastman
 plant~\cite{bathelt2015} under decentralised control~\cite{ricker1996} and ramped an offset of 0.2 standard deviations
@@ -624,14 +650,18 @@ per hour into each sensor in turn (20 runs each). With the drifting reading seen
 certified times are 0.93--1.16 for all 20 sensors certified within 44\,h; with the controllers also seeing it,
 0.67--1.17. The exceptions are the four controlled variables measured only by their own transmitter (three liquid
 levels and the reactor temperature): they are never detected, because the loop turns the offset into a real change of
-the process (Level~0). For attribution, we fitted the condition space on normal runs ($r=13$) and the equipment
+the process (Level~0). Limits on the drifting signal itself are blind for six of the 13 controlled transmitters inside
+the loop. For attribution, we fitted the condition space on normal runs ($r=13$) and the equipment
 directions on runs with varying reaction kinetics ($r_s=11$). Under a slow kinetics drift (disturbance IDV13), the
 residual test alarms on 64\% of samples, whereas the sensor test stays at 2.3\%, below its false-alarm rate: the
 equipment fault is detected and not blamed on the sensors. Single-sensor offsets are attributed with observed over
-certified times of 0.98--1.12 for all 19 sensors certified within 44\,h, and 0.75--1.12 during the kinetics drift. A
+certified times of 0.98--1.12 for all 19 sensors certified within 44\,h, and 0.75--1.12 during the kinetics drift; attribution costs time,
+as its certified times are about twice those of detection. Compared with the single-sensor signatures, the alarms point
+to the drifting sensor in at least 98\% of cases (median 100\%), and in at least 80\% during the kinetics drift. A
 sticking cooling-water valve, absent from the reference data, raises sensor alarms; 42\% of them match no sensor
-signature and are flagged as unexplained, and the rest point to the sensor the valve moves directly. Attribution is
-only as good as $\mathcal E$. A bank of 22 CUSUMs on the directional residuals ($k=0.5$, at most 5\% false alarms per
+signature and are flagged as unexplained, and the rest point to the sensor the valve moves directly; a sticking
+condenser valve is absorbed by its control loop and detected by neither test. Attribution is only as good as
+$\mathcal E$. A bank of 22 CUSUMs on the directional residuals ($k=0.5$, at most 5\% false alarms per
 48-h run) gives a median first alarm at 0.74--1.00 of its certified bound for all 21 detected sensors, at a median of
 0.76 of the time the pointwise test needs, and names the drifting sensor in at least 80\% of runs for 17 of them.
 
@@ -670,10 +700,13 @@ faces, loads and seasons, with shifts beyond about $\sqrt{N/r}$ standard deviati
 re-estimate the residual covariance on time-ordered windows, refitting when it changes (A3). An excess whose residuals align with no sensor signature points to a
 violated assumption (new regime, unmodelled equipment) rather than to sensor drift.
 
-\emph{Architecture:} Process-scale statistics ask whether the conditions left their expected range, residual tests
-whether the unit changed, and sensor residuals whether an instrument is to blame. Each alarm is reported with what it
-can mean (Table~\ref{tab:attrib}) and with what the design leaves at Level~0 (Table~\ref{tab:levels}); in regulated
-manufacturing, this record lets an alarm count as evidence about a unit rather than about its conditions.
+\emph{Architecture:} The results suggest monitoring in layers, each answering one question. Process-scale statistics
+($T^2$, envelopes, densities) ask whether the conditions left their expected range, with a false-alarm rate that
+depends on a prior. Pointwise and sequential residual tests ask whether the unit changed, with a false-alarm rate and
+delay certified per sensor. Sensor residuals and signatures ask whether an instrument is to blame. Each alarm is
+reported with what it can mean (Table~\ref{tab:attrib}), with the checked assumptions, and with what the design leaves
+at Level~0 (Table~\ref{tab:levels}). In regulated manufacturing, such as process analytical technology, this record is
+what lets an alarm count as evidence about a unit rather than about its operating conditions.
 
 %======================================================================
 \section{Conclusion}
@@ -695,7 +728,8 @@ given the operating point; only the statement of what cannot be detected holds f
 inside the calibrated range: an unseen season broke the false-alarm guarantee on the turbines, although the detection
 certificate survived. The closed-loop, sequential and attribution results come from simulations of one plant under one
 decentralised control structure, and attribution is only as good as the modelled equipment space; industrial
-validation of attribution remains open.
+validation of attribution remains open. Where the line between conditions and degradation lies is a modelling decision
+that the signals cannot check.
 
 Open questions are a tight finite-sample bound for operating shifts, optimality among sequential tests, and guarantees
 for learned representations that do not depend on calibration coverage.
