@@ -4,6 +4,9 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,graphicx}
 \usepackage{cite}
+\usepackage{algorithm,algorithmic}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
 \usepackage{xr}
 \externaldocument[S-]{supplement}
 \usepackage[hidelinks]{hyperref}
@@ -406,7 +409,7 @@ statistics, $i=\lceil(N_h+1)(1-\nu)\rceil$, the realised false-alarm rate is $\m
 and noise law~\cite{vovk2013}; with $N_h=1000$ and $\nu=0.05$ it exceeds 0.062 with probability 5\%. (c) Noise that
 depends on the operating point keeps the false-alarm rate iff it varies only along $\mathcal M$; otherwise, scaling the
 test by the noise at the current, logged operating point restores it. Table~\ref{tab:validity} collects when the
-guarantees are exact, approximate or lost. Locally, a curved response is handled by linearising $h$ at the fitted
+guarantees are exact, approximate or lost, and Algorithm~\ref{alg:certify} turns the results into a procedure. Locally, a curved response is handled by linearising $h$ at the fitted
 operating point; this guarantee holds only inside the calibrated range. For learned models, Level~0 and the held-out
 false-alarm rate carry over, but independence from the law of the conditions holds only as far as the calibration data
 cover the operating range.
@@ -428,6 +431,33 @@ outside calibration; unseen season & lost; detected only by checking the false-a
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{algorithm}[t]
+\caption{Certifying a Monitor Before Deployment}\label{alg:certify}
+\small
+\begin{algorithmic}[1]
+\REQUIRE time-ordered healthy calibration data; false-alarm rate $\nu$; alarm share $\alpha$; largest tolerable drift
+  speed $v_j$ per sensor; recalibration interval $T_{\rm rec}$
+\ENSURE residual test with guaranteed false-alarm rate; certified time $\bar t_j$ per sensor; list of uncovered sensors
+\STATE Split the data in time order into a fitting part and a later held-out part.
+\STATE Fit the model on the fitting part: $\widehat\Pperp$ (residual subspace, $r$ directions) and the residual
+  covariance; whiten the residual with it.
+\STATE Set the threshold at the $\lceil(N_h{+}1)(1-\nu)\rceil$-th smallest held-out statistic; check the realised
+  false-alarm rate against its Beta interval.
+\STATE Find $\lambda^\ast$ with $\Prob(\chi^2_r(\lambda^\ast)>\text{threshold})=\alpha$.
+\FOR{each sensor $j$}
+  \STATE $\kappa_j\gets\|\widehat\Pperp e_j\|$ (whitened); $\bar t_j\gets\sqrt{\lambda^\ast}\,\sigma/(v_j\kappa_j)$ by~\eqref{eq:cert}.
+  \STATE Mark $j$ uncovered if $\bar t_j>T_{\rm rec}$, if its gain loss must be detected near its zero, or if it is
+    the only transmitter of a controlled variable.
+\ENDFOR
+\STATE Optional: a CUSUM per sensor on $g_t$ with certified median delay (Proposition~\ref{prop:seq}); a sensor
+  test $A_s$ if $r_s>0$ (Proposition~\ref{prop:attrib}).
+\STATE After deployment: compare the realised alarm rate on healthy periods with the Beta interval of step~3.
+\end{algorithmic}
+\end{algorithm}
+
+Every step needs only linear algebra on healthy data, and no degraded data are used for tuning. Uncovered sensors need
+added redundancy or periodic reference checks.
 
 %======================================================================
 \section{What Does an Alarm Mean?}\label{sec:attribution}
@@ -634,20 +664,16 @@ R12 & Accumulate evidence on the residual, not on the raw signals & Prop.~\ref{p
 \end{tabular}
 \end{table*}
 
-\emph{Deployment checklist:} The guarantees hold only while their assumptions do, and each can be checked. Whiten with
-the residual covariance and re-estimate it on time-ordered windows (A3); check that calibration covers the envelope
-faces, loads and seasons, with shifts beyond about $\sqrt{N/r}$ standard deviations treated as extrapolation (A6);
-set the threshold on held-out, time-ordered healthy data (at least 1000 samples); and after deployment, compare the
-realised alarm rate with its Beta interval. An excess whose residuals align with no sensor signature points to a
+\emph{Deployment checklist:} The guarantees hold only while their assumptions do. Algorithm~\ref{alg:certify} builds
+the threshold and alarm-rate checks into certification; two more remain. Check that calibration covers the envelope
+faces, loads and seasons, with shifts beyond about $\sqrt{N/r}$ standard deviations treated as extrapolation (A6), and
+re-estimate the residual covariance on time-ordered windows, refitting when it changes (A3). An excess whose residuals align with no sensor signature points to a
 violated assumption (new regime, unmodelled equipment) rather than to sensor drift.
 
-\emph{Architecture:} The results suggest monitoring in layers, each answering one question. Process-scale statistics
-($T^2$, envelopes, densities) ask whether the conditions left their expected range, with a false-alarm rate that
-depends on a prior. Pointwise and sequential residual tests ask whether the unit changed, with a false-alarm rate and
-delay certified per sensor. Sensor residuals and signatures ask whether an instrument is to blame. Each alarm is
-reported with what it can mean (Table~\ref{tab:attrib}), with the checked assumptions, and with what the design leaves
-at Level~0 (Table~\ref{tab:levels}). In regulated manufacturing, such as process analytical technology, this record is
-what lets an alarm count as evidence about a unit rather than about its operating conditions.
+\emph{Architecture:} Process-scale statistics ask whether the conditions left their expected range, residual tests
+whether the unit changed, and sensor residuals whether an instrument is to blame. Each alarm is reported with what it
+can mean (Table~\ref{tab:attrib}) and with what the design leaves at Level~0 (Table~\ref{tab:levels}); in regulated
+manufacturing, this record lets an alarm count as evidence about a unit rather than about its conditions.
 
 %======================================================================
 \section{Conclusion}
@@ -659,9 +685,18 @@ across the calibration manifold, the residual test detects it with a false-alarm
 conditions, within a time certified per sensor before deployment and close to the best possible; a CUSUM on the residual
 does so earlier. Observed times were typically 0.9--1.2 of the certified ones on the process plant, in open and closed
 loop, and on wind turbines. What an alarm means is decided by counting: sensor redundancy and equipment visibility say
-whether it points to a sensor, the equipment or the conditions. For practice, the results reduce to three steps:
-certify each sensor before deployment, accumulate evidence on the residual, and check the realised false-alarm rate on
-time-ordered data. What the design leaves at Level~0 needs redundancy or a reference check, not a better algorithm.
+whether it points to a sensor, the equipment or the conditions. For practice, the results reduce to three steps,
+collected in Algorithm~\ref{alg:certify}: certify each sensor before deployment, accumulate evidence on the residual,
+and check the realised false-alarm rate on time-ordered data. What the design leaves at Level~0 needs redundancy or a
+reference check, not a better algorithm.
+
+\emph{Limitations:} The explicit guarantees assume a linear or locally linear response and noise that is Gaussian
+given the operating point; only the statement of what cannot be detected holds for any nonlinear model. They hold
+inside the calibrated range: an unseen season broke the false-alarm guarantee on the turbines, although the detection
+certificate survived. The closed-loop, sequential and attribution results come from simulations of one plant under one
+decentralised control structure, and attribution is only as good as the modelled equipment space; industrial
+validation of attribution remains open.
+
 Open questions are a tight finite-sample bound for operating shifts, optimality among sequential tests, and guarantees
 for learned representations that do not depend on calibration coverage.
 
