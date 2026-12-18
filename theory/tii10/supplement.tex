@@ -170,12 +170,13 @@ region is blind, and the degradation shows only in second moments.
 \emph{Gaussian slope of the dip:} For Gaussian conditions and the ellipsoid
 $A=\{\|y-\mu\|^2_{\Sigma^{-1}}\le q\}$, $q=\chi^2_{m,1-\nu}$, the slope of Theorem~\ref{M-thm:dip} is
 $-2qf_m(q)\tr(K)/m$, where $f_m$ is the $\chi^2_m$ density and $K=\Sigma^{-1/2}S\Sigma_xS^\top\Sigma^{-1/2}$ the share of
-the whitened variance that comes from the process.
+the whitened variance that comes from the process. The larger that share, the steeper the dip.
 
 \emph{Optimal shape:} Among all regions with false-alarm rate $\nu$ under $Q_0=\mathcal N(\mu,\Sigma)$, and additive
 drift of a fixed Mahalanobis size, the ellipsoid maximises both the worst-case and the direction-averaged alarm rate,
 the maximin property of the $\chi^2$ test~\cite{lehmann2005}. When the drift direction $u$ is known, the half-space
-$\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal (Neyman--Pearson), which motivates directional tests per sensor.
+$\{u^\top\Sigma^{-1}(y-\mu)\le c\}$ is optimal (Neyman--Pearson), which motivates directional tests per sensor. In words: when the drift direction is unknown, no region does better
+than the ellipsoid; when it is known, a one-sided test along it does.
 \begin{proof}
 Whiten, so $Q_0=\mathcal N(0,I)$ and drifts are $su$, $\|u\|=1$. For any $A$, the infimum over $u$ is at most the
 average over $U$ uniform on the sphere, $P_s(A^c)$, where $P_s$ is the law of $g+sU$. Its likelihood ratio
@@ -185,9 +186,10 @@ $P_s(A^c)$ at false-alarm rate $\nu$; by rotational invariance the ellipsoid's a
 
 \emph{Residual metric:} In the linear model, $\Pperp(y-\mu)\sim\mathcal N(\Pperp d\,t/T,\sigma^2\Pperp)$, so the ball
 $\|\Pperp(y-\mu)\|^2\le\sigma^2\chi^2_{r,1-\nu}$ is the maximin residual region. Autoscaling divides each signal by its
-total standard deviation $\varsigma_i$ before fitting principal component analysis (PCA) or an autoencoder. A drift $\delta$ on channel $i$ then
-enters the residual as $\delta/\varsigma_i$, whereas the threshold is set by the scaled noise $\sigma/\varsigma_j$ of the
-low-variance channels, so the speed-up shrinks by a factor of the order of $\varsigma_i/\min_j\varsigma_j$. Weighting each residual by its own calibration
+total standard deviation $\varsigma_i$ before principal component analysis (PCA) or an autoencoder is fitted. A signal
+with large process variation is thereby shrunk, and so is a drift $\delta$ on it, which enters the residual as
+$\delta/\varsigma_i$; the threshold, however, is set by the scaled noise $\sigma/\varsigma_j$ of the quietest signals.
+The speed-up therefore shrinks by a factor of the order of $\varsigma_i/\min_j\varsigma_j$. Weighting each residual by its own calibration
 standard deviation, as a maximum per-sensor residual does, restores the noise metric~\cite{vandenberg2006}.
 
 \emph{Further limits of regions:} Symmetric regions cannot exploit skewness or envelope faces, and a region that covers
@@ -212,18 +214,19 @@ autocorrelation $\rho_k$. The alarm rate $\widehat\FAR_W$ over a window of $W$ s
 \end{equation}
 for $W\gg\tau_{\rm int}$: correlated conditions make a window behave as if it held $2\tau_{\rm int}$ times fewer
 independent samples. For the residual, $\Pperp(y_t-z_0)$ is $\mathcal N(0,\sigma^2\Pperp)$ whatever the process
-does~\cite{chow1984,gertler1998}, so $\rho_k=0$.
+does~\cite{chow1984,gertler1998}, so its alarms are uncorrelated over time ($\rho_k=0$).
 
 \emph{Regime changes (E2):} In the Gaussian case the mean shift splits into $\delta_t+\Delta S_t\mu_{x,t}$ from
 degradation and $S(\mu_{x,t}-\mu_{x,0})\in\range(S)$ from the operating regime. With $m=n$ the two cannot be separated;
 separating them needs redundancy, references, logged conditions or a dynamic prior.
 
 \emph{Excitation:} If the conditions are known and the degradation is constant over a window, $(\Delta S,\delta)$ is
-identifiable iff the conditions in the window affinely span $\R^n$. Low-load or clean periods expose offset drift, and
+identifiable iff the conditions in the window affinely span $\R^n$, that is, if they vary in every direction. Low-load or clean periods expose offset drift, and
 high-load periods expose gain drift.
 
 \emph{Dimension:} For a drift direction drawn uniformly at random, $\E\|\Pperp d\|^2/\|d\|^2=r/m$. A Berry--Esseen
-argument gives $\lambda^\ast(m,\nu,\alpha)=(z_{1-\nu}-z_{1-\alpha})\sqrt{2m}+O(1)$. If one sensor drifts at a fixed
+argument gives $\lambda^\ast(m,\nu,\alpha)=(z_{1-\nu}-z_{1-\alpha})\sqrt{2m}+O(1)$: the squared shift a drift must reach grows
+as $\sqrt m$. If one sensor drifts at a fixed
 Mahalanobis speed, the detection time therefore grows as $m^{1/4}$ (dilution); if all $m$ whitened coordinates drift,
 it shrinks as $m^{-1/4}$ (accumulation). Global quadratic scores suit fleet-wide ageing; maximum-type or
 higher-criticism statistics~\cite{donoho2004} suit drift on a few sensors.
@@ -279,6 +282,8 @@ Given the calibration data, held-out and test statistics are i.i.d.\ with contin
 the $i$-th order statistic is the $i$-th of $N_h$ uniform order statistics, $\mathrm{Beta}(i,N_h{+}1{-}i)$, and the
 false-alarm rate is one minus it, with mean $(N_h{+}1{-}i)/(N_h{+}1)\le\nu$~\cite{vovk2013,bates2023}.
 \end{proof}
+A threshold set on finite data is itself random, so the false-alarm rate it delivers is random too; the proposition
+gives its exact spread, whatever the model.
 
 \begin{proposition}[Condition-dependent noise]\label{prop:hetero}
 Let $\varepsilon_t\mid x_t\sim\mathcal N(0,\Sigma(x_t))$ with $\Sigma(x)\succ0$, independent of the past, and
@@ -307,9 +312,9 @@ $\Pperp(\hat x)=I-JJ^+$. This guarantee is local and fails under extrapolation. 
 contrast, is global: the nonlinear theory says what no method can detect, whereas what is reliably detected, and how
 fast, rests on the linear or locally linear form.
 
-\emph{Learned representations:} For a manifold learned by an autoencoder, Level~0 holds for any $h$, the held-out
-false-alarm rate of Proposition~\ref{prop:finite} holds for any fitted model as long as operation stays exchangeable
-with calibration, and the local certificate applies with $J$ the Jacobian of the decoder. What does not carry over is the
+\emph{Learned representations:} For a manifold learned by an autoencoder, three results carry over: Level~0 holds for
+any $h$; the held-out false-alarm rate of Proposition~\ref{prop:finite} holds for any fitted model as long as operation
+stays exchangeable with calibration; and the local certificate applies with $J$ the Jacobian of the decoder. What does not carry over is the
 independence of the false-alarm rate from the law of the conditions; this needs a learned residual that removes exactly
 what the conditions can do. Guarantees for learned representations are therefore conditional on calibration coverage.
 
@@ -366,7 +371,7 @@ $5.48<\chi^2_{3,0.95}$). The reach law fits robust covariance to within 0.4\%, w
 is a union of boxes rather than an ellipsoid, takes 21\% longer than the ellipsoid's reach (Fig.~\ref{fig:synth}b).
 Second, in P5 (Fig.~\ref{fig:synth}, bottom) with drift on sensor 2, where process spread and noise are comparable, all
 detectors need 1.2--1.4 periods (theory: 1.42 for one device, 1.35 for two), so redundancy gives little speed-up.
-Third, for drift on sensor 1, PCA-SPE needs 0.31 periods on raw signals but 8.5 on autoscaled ones; one-class support vector machine (SVM) needs
+Third, for drift on sensor 1, whose process spread is large compared with its noise, PCA-SPE needs 0.31 periods on raw signals but 8.5 on autoscaled ones; one-class support vector machine (SVM) needs
 9.3 periods and the local outlier factor (LOF) 7.3, and isolation forest saturates at an alarm rate of 18\%. The plain autoencoder needs 7.9
 periods; its reconstruction registers 73\% of the drift, close to the 76\% of PCA, so the loss comes from the metric,
 and residual weighting brings it down to 0.50 periods. Fourth, in P4 the learned regions flag at most 0.5\% of the interior
@@ -456,7 +461,7 @@ gain per month, largely in common, and this common part is invisible to the netw
 Adding the measured displacement to the held-out residuals predicts a mean daily alarm rate of 0.063, of which 0.054 is
 the rate at zero displacement and 0.009 comes from the drift. The off-manifold part of the ageing reaches a whitened
 norm of 4.8 after 66 days, against a threshold radius of 9.1 (heavy-tailed residuals put the threshold at 3.3 times
-the $\chi^2$ quantile). The observed rate, 0.024, lies below the held-out false-alarm rate of 0.052, as the realised
+the $\chi^2$ quantile), so the ageing stays well inside the region of the residual test. The observed rate, 0.024, lies below the held-out false-alarm rate of 0.052, as the realised
 false-alarm rates of all detectors in Table~\ref{tab:caseB} do, and predicted and observed daily rates are uncorrelated
 ($-0.12$). The comparison confirms that the ageing goes undetected, as Level~0 requires; it does not confirm the rate
 itself, which is dominated by the realised false-alarm rate.
