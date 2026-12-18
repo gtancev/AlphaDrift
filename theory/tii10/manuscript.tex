@@ -334,7 +334,8 @@ Across $\mathcal M$ the healthy cloud is only as wide as the noise, along it as 
 that leaves the manifold is therefore measured against sensor noise, and drift along it against process variability.
 The speed-up is $\sqrt{\gamma_k+\sigma^2}/\sigma$, about 60 for a CO sensor with 120\,nA process spread and 2\,nA noise.
 Since $\lambda^\ast(m,\nu,\alpha)=(z_{1-\nu}-z_{1-\alpha})\sqrt{2m}+O(1)$, the time to detect drift on one sensor grows
-as $m^{1/4}$ when signals are added (dilution).
+as $m^{1/4}$ when signals are added (dilution): each added signal brings its own noise into the test, whereas the drift
+sits on one signal, so a statistic of the whole vector averages the evidence away.
 
 \emph{What sets the reach:} the speed-up requires a region that is thin across $\mathcal M$, as an ellipsoid or a $Q$
 limit is. Kernel and nearest-neighbour level sets are no thinner than their bandwidth, axis-aligned boxes approximate an
@@ -432,16 +433,20 @@ $\delta_t=v(t-t_0)u$, with $a:=v\kappa(u)/\sigma$ per sample, its median delay i
 $a\,t(t+1)/2\ge kt+H$, about $(k+\sqrt{k^2+2aH})/a$; this bound holds for any zero-mean Gaussian noise sequence,
 also an autocorrelated one.
 \end{proposition}
-For slow drift the bound is about $2k/a+H/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best pointwise test. With
+A pointwise test waits for a single sample that is clearly off; a CUSUM adds up many small excesses, so a slow drift
+is found long before any single sample stands out. For slow drift the bound is about $2k/a+H/k$, against $(z_{1-\nu}-z_{1-\alpha})/a$ for the best pointwise test. With
 $k=0.5$, the CUSUM detects slow drift earlier and raises a false alarm only every few thousand samples instead of every
 $1/\nu=20$.
 
 \emph{Estimated models and real noise:} Three results, stated and proved in the \supp\ (Section~\ref{S-sec:ext}),
-relax the remaining hypotheses. (a) With $\Pperp$ estimated from $N$ Gaussian calibration samples, process variation
+relax the remaining hypotheses. (a) A manifold estimated from finite data is slightly tilted, so far from the
+calibration data process variation spills into the residual, the more so the farther out. With $\Pperp$ estimated from
+$N$ Gaussian calibration samples, process variation
 leaks into the residual at an operating point displaced by $\omega_k$ calibration standard deviations along principal
 direction $k$, with mean noncentrality $(r/N)\sum_k\omega_k^2(1+\sigma^2/\gamma_k)^2$. The false-alarm rate survives
 shifts up to about $\sqrt{N/r}$ standard deviations; the weak points are directions barely excited during calibration,
-and the certificate needs no correction. (b) With the threshold at the $i$-th smallest of $N_h$ held-out healthy
+and the certificate needs no correction. (b) A threshold set on a finite healthy sample is itself random, so the false-alarm rate it delivers is random too,
+but its spread is known exactly. With the threshold at the $i$-th smallest of $N_h$ held-out healthy
 statistics, $i=\lceil(N_h+1)(1-\nu)\rceil$, the realised false-alarm rate is $\mathrm{Beta}(N_h{+}1{-}i,i)$ for any model
 and noise law~\cite{vovk2013}; with $N_h=1000$ and $\nu=0.05$ it exceeds 0.062 with probability 5\%. (c) Noise that
 depends on the operating point keeps the false-alarm rate iff it varies only along $\mathcal M$; otherwise, scaling the
