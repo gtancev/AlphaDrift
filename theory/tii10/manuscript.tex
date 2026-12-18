@@ -77,7 +77,7 @@ through sensors that measure its operating conditions and its response. Both can
 or loses efficiency, and the sensors drift, losing sensitivity or shifting their zero. When faults are rare and
 unlabelled, the standard tool is unsupervised anomaly detection: a model of normal behaviour is fitted on a reference
 period, and unusual samples are flagged. Process monitoring uses principal component models with Hotelling's $T^2$
-and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003}; machine-learning practice uses
+and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003}. Machine-learning practice uses
 robust covariance~\cite{rousseeuw1999}, one-class support vector machines (SVMs)~\cite{scholkopf2001}, the local
 outlier factor (LOF)~\cite{breunig2000}, isolation forests~\cite{liu2008} and autoencoders~\cite{pang2021}.
 
@@ -86,22 +86,23 @@ In deployment, two kinds of change occur at once. The monitored unit degrades, t
 blades delivers less power at the same wind speed. Meanwhile, the operating conditions (load, feed, speed, weather,
 upstream upsets) move the data. In machine-learning terms, the first is concept drift and the second covariate
 shift~\cite{gama2014,lu2019}. Simulation studies show that alarm rates rise with accumulated drift~\cite{tancev2021},
-but they do not say when detection \emph{must} fail. Deployment needs exactly this: which degradation a monitor misses whatever
-algorithm it uses, and whether its alarms can be trusted before it goes live.
+but they do not say when detection \emph{must} fail. Deployment needs exactly this: to know which degradation a monitor misses
+whatever algorithm it uses, and whether its alarms can be trusted before it goes live.
 
-We ask three questions: what can be detected, how reliably, and what an alarm means. The key observation is that a
-pointwise detector is an acceptance region in signal space; algorithms differ only in its shape. One distinction then
-carries the paper. A change of operating conditions can move the signals \emph{along} the set of healthy signals, but
+We ask three questions: what can be detected, how reliably, and what an alarm means. The key observation is that most
+detectors judge each sample on its own and raise an alarm when it falls outside a region of normal data; algorithms
+differ only in the shape of that region. One distinction then carries the paper. A change of operating conditions can move the signals \emph{along} the set of healthy signals, but
 not \emph{across} it. Degradation entirely along the set is undetectable (Level~0). The part across it is what a
-residual test sees, and because the conditions cannot produce it, both the false-alarm rate and the detection time can
-be certified before deployment. Splitting this part once more separates sensor faults from equipment degradation.
+residual test sees. Because the conditions cannot produce this part, both the false-alarm rate and the detection time
+of the test can be certified before deployment. Splitting this part once more separates sensor faults from equipment degradation.
 
 \emph{Contributions:}
 \begin{enumerate}
   \item \emph{Limits:} a characterisation of degradation that no method can tell apart from a change of operating
         conditions, for nonlinear and linear models (Theorems~\ref{thm:level0nl}--\ref{thm:level0}); early gain loss
         even \emph{lowers} the alarm rate (Theorem~\ref{thm:dip}).
-  \item \emph{Speed:} the detection time of any region equals its reach divided by the drift speed
+  \item \emph{Speed:} the detection time of any region equals its reach, how far the data must shift to leave it, divided by the drift
+        speed
         (Theorem~\ref{thm:reach}), which explains why redundancy helps and why flexible detectors lose that advantage.
   \item \emph{Certified monitoring:} a residual test whose false-alarm rate holds whatever the conditions do, whose
         detection time is certified per sensor before deployment, and which is near-optimal among detectors with that
@@ -114,16 +115,17 @@ be certified before deployment. Splitting this part once more separates sensor f
         traced to the results and assumptions they rest on.
 \end{enumerate}
 
-\emph{Related work:} For additive faults in linear models, faults in the residual subspace are detectable whatever the
-state of the process; this underlies parity-space methods~\cite{chow1984,gertler1998} and the detectability analysis
+\emph{Related work:} In linear models, additive faults in the residual subspace are detectable whatever the state of
+the process. This fact underlies parity-space methods~\cite{chow1984,gertler1998} and the detectability analysis
 of PCA monitoring~\cite{dunia1998,qin2003}. Multiplicative and drift faults have been assessed through detection delays
 of $T^2$ and $Q$~\cite{zhangjfi2017}, incipient gain faults with windowed statistics~\cite{ji2021}, and sensor faults
-with self-supervised autoencoders~\cite{tian2026}; drift of low-cost sensors remains an open problem~\cite{hayward2024}.
+with self-supervised autoencoders~\cite{tian2026}. Drift of low-cost sensors remains an open problem~\cite{hayward2024}.
 Nonstationary monitoring separates normal operating changes from faults~\cite{zhao2022}, and drift detection and
-localisation are surveyed in~\cite{hinder2024}; both ask whether the data changed. Adaptive monitoring and concept-drift
-adaptation~\cite{gama2014,lu2019} follow the process and necessarily absorb Level~0 degradation. We add (a) the
-equivalence of multiplicative faults and admissible changes of conditions, with the operating envelope as the deciding
-constraint; (b) a region-level analysis that covers learned detectors; (c) false-alarm and detection-time guarantees
+localisation are surveyed in~\cite{hinder2024}. Both ask whether the data changed, not whether the change can be told
+apart from a change of conditions. Adaptive monitoring and concept-drift
+adaptation~\cite{gama2014,lu2019} follow the process and necessarily absorb Level~0 degradation. We add (a) when
+multiplicative faults are indistinguishable from admissible changes of conditions, with the operating envelope as the
+deciding constraint; (b) a region-level analysis that covers learned detectors; (c) false-alarm and detection-time guarantees
 that hold before deployment, for pointwise and sequential tests; and (d) conditions under which an alarm can be
 attributed. Proofs, extensions and further experiments are in the \supp.
 
