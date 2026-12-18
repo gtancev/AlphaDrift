@@ -106,7 +106,7 @@ of the test can be certified before deployment. Splitting this part once more se
         (Theorem~\ref{thm:reach}), which explains why redundancy helps and why flexible detectors lose that advantage.
   \item \emph{Certified monitoring:} a residual test whose false-alarm rate holds whatever the conditions do, whose
         detection time is certified per sensor before deployment, and which is near-optimal among detectors with that
-        guarantee (Theorem~\ref{thm:reliable}); a CUSUM on the residual with a certified delay
+        guarantee (Theorem~\ref{thm:reliable}); a cumulative-sum (CUSUM) test on the residual with a certified delay
         (Proposition~\ref{prop:seq}).
   \item \emph{Attribution:} two counts, sensor redundancy $r_s$ and equipment visibility $r_q$, that decide whether an
         alarm can be assigned to a sensor, the equipment or the conditions (Proposition~\ref{prop:attrib}).
@@ -424,12 +424,16 @@ it, the loop turns the offset into a real change of that variable, $\delta\in\ra
 on these data is wrong there. Under gain loss, the loop raises $|s_j^\top x|$ and with it $\|c_t\|$. Feedback thus
 hides degradation from the drifting signal itself (Section~\ref{sec:validation}).
 
-\emph{Sequential tests:} Part (iii) covers pointwise detectors only. Sequential tests~\cite{page1954} accumulate
-evidence and detect slow drift earlier; they inherit part (i), and their delay can be certified as well.
+\emph{Sequential tests:} Part (iii) covers pointwise detectors only. Sequential tests accumulate evidence over time
+and detect slow drift earlier; they inherit part (i), and their delay can be certified as well. The best known is the
+cumulative-sum (CUSUM) test~\cite{page1954}. It adds up, sample by sample, how far the statistic exceeds a reference
+value $k$, restarts from zero whenever this sum would turn negative, and alarms when the sum passes a threshold $H$.
+Under noise alone the excesses are mostly negative and the sum stays near zero; under drift they turn positive and
+the sum grows. The reference value sets how small a shift the test is tuned to, and $H$ sets its false-alarm rate.
 \begin{proposition}[Sequential residual tests]\label{prop:seq}
 Under the hypotheses of Theorem~\ref{thm:reliable}: (i) the healthy residuals are i.i.d.\ $\mathcal N(0,\sigma^2\Pperp)$
-for every law and dynamics of the conditions, so every sequential statistic of the residuals (CUSUM, EWMA, windowed
-tests) has the in-control run-length distribution of pure noise. (ii) Let $g_t:=u_\perp^\top\Pperp(y_t-z_0)/\sigma$
+for every law and dynamics of the conditions, so every sequential statistic of the residuals (CUSUM, exponentially weighted moving
+averages, windowed tests) has the in-control run-length distribution of pure noise. (ii) Let $g_t:=u_\perp^\top\Pperp(y_t-z_0)/\sigma$
 with $u_\perp:=\Pperp u/\kappa(u)$, and the CUSUM $L_t=\max(0,L_{t-1}+g_t-k)$, $L_0=0$, alarm when $L_t>H$. Under
 $\delta_t=v(t-t_0)u$, with $a:=v\kappa(u)/\sigma$ per sample, its median delay is at most the smallest $t$ with
 $a\,t(t+1)/2\ge kt+H$, about $(k+\sqrt{k^2+2aH})/a$; this bound holds for any zero-mean Gaussian noise sequence,
