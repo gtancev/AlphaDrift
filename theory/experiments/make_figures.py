@@ -453,7 +453,69 @@ def fig_intuition():
     fs.panel(a, "c")
     fs.save(fig, FIG / "fig_intuition")
 
-ALL = dict(intuition=fig_intuition, synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify, ageing=fig_ageing)
+def fig_monitoring():
+    """10-page version: initial dip, redundancy (TEP) and certificates (TEP, turbines) in one row."""
+    R, T, Ce = load("results.json"), load("tep/tep.json"), load("certify.json")
+    fig, (a, b, c, d) = plt.subplots(1, 4, figsize=(fs.DOUBLE, 2.3), gridspec_kw=dict(width_ratios=[1, 1.1, 1, 1]))
+    # (a) P1: initial dip under uniform gain loss
+    P = R["P1"]
+    e = np.array(P["eps"])
+    for n, f in P["far"].items():
+        if n == "Ideal ellipsoid":
+            a.plot(e, f, color=fs.INK2, lw=fs.LW, zorder=3)
+        else:
+            a.plot(e, f, **fs.det_style(n), lw=fs.LW)
+    ee = np.linspace(0, 0.15, 10)
+    fs.theory(a, ee, NU + P["slope"] * ee)
+    fs.nominal(a, NU)
+    a.set(xlabel=r"uniform gain loss $\varepsilon$", ylabel="alarm rate", ylim=(0, 0.062))
+    fs.panel(a, "a")
+    # (b) TEP: time to 50% alarms against the residual spread
+    r = np.array(T["r"])
+    lam, v = T["pred"]["lambda_star"], T["config"]["v_offset"]
+    get = lambda n: np.array([np.nan if T["offset"][cc][n] is None else T["offset"][cc][n] for cc in T["cols"]], float)
+    o = np.argsort(r)
+    NOT = 43
+    rr = np.geomspace(0.04, 1.05, 60)
+    b.plot(rr, np.sqrt(lam) * rr / v, color=fs.INK, ls="--", lw=fs.LW)
+    for n in REACH_SHOW:
+        y = get(n)
+        b.plot(r[o], np.where(np.isnan(y), NOT, y)[o], **fs.det_style(n), ms=fs.MS, lw=fs.LW)
+    b.axhline(NOT, color=fs.REFLINE, lw=fs.LW_REF)
+    b.text(0.6, NOT + 1, "not detected", fontsize=6.3, color=fs.INK2, ha="right")
+    b.set(xscale="log", ylim=(0, 47), xlabel="residual sd $r_j$", ylabel="$t^\\ast_{0.5}$ [h]")
+    fmt_log(b)
+    fs.panel(b, "b")
+    # (c), (d) certified versus observed times of the whitened residual test
+    st = dict(s=fs.S, marker="s", color=fs.MAGENTA, lw=0, zorder=3)
+
+    def diag(ax, lim, unit):
+        fs.theory(ax, lim, lim, label=None)
+        ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xlabel=f"certified $\\bar t_j$ [{unit}]",
+               ylabel=f"observed $t^\\ast_{{0.5}}$ [{unit}]")
+        fmt_log(ax), fmt_log(ax, "y")
+
+    t = Ce["tep"]
+    cc_, oo = np.array(t["cert_fitted"]), np.array([np.nan if x is None else x for x in t["obs"]["fitted"]], float)
+    diag(c, (0.8, 45), "h")
+    c.scatter(cc_[cc_ < 40], oo[cc_ < 40], **st)
+    fs.panel(c, "c")
+    C, N = Ce["care"]["datasets"], Ce["care"]["normal"]
+    cc_ = np.concatenate([C[str(k)]["cert_fitted"] for k in N])
+    oo = np.array(sum([C[str(k)]["obs"] for k in N], []), float)
+    diag(d, (0.4, 150), "days")
+    d.axvspan(0.4, 3, color=fs.GRID, lw=0, zorder=0)
+    d.text(0.5, 90, "below\nresolution", fontsize=6.3, color=fs.INK2, va="top")
+    d.scatter(cc_, np.maximum(oo, 0.45), **(st | dict(s=fs.S_CLOUD, alpha=0.5)))
+    fs.panel(d, "d")
+    hs = [Line2D([], [], color=fs.INK2, lw=fs.LW, label="ideal level set")] + [h(n, ms=fs.MS) for n in REACH_SHOW] + [
+        Line2D([], [], ls="none", marker="s", color=fs.MAGENTA, label="residual test"),
+        Line2D([], [], color=fs.INK, ls="--", lw=fs.LW, label="theory")]
+    fig.legend(handles=hs, loc="outside upper center", ncol=6, columnspacing=0.9, handlelength=1.6)
+    fs.save(fig, FIG / "fig_monitoring")
+
+
+ALL = dict(intuition=fig_intuition, synthetic=fig_synthetic, p5=fig_p5, p2=fig_p2, p4=fig_p4, p6=fig_p6, case=fig_case, reach=fig_reach, certify=fig_certify, ageing=fig_ageing, monitoring=fig_monitoring)
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         try:
