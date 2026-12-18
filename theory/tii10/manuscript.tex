@@ -86,7 +86,7 @@ In deployment, two kinds of change occur at once. The monitored unit degrades, t
 blades delivers less power at the same wind speed. Meanwhile, the operating conditions (load, feed, speed, weather,
 upstream upsets) move the data. In machine-learning terms, the first is concept drift and the second covariate
 shift~\cite{gama2014,lu2019}. Simulation studies show that alarm rates rise with accumulated drift~\cite{tancev2021},
-but not when detection \emph{must} fail. Deployment needs exactly this: which degradation a monitor misses whatever
+but they do not say when detection \emph{must} fail. Deployment needs exactly this: which degradation a monitor misses whatever
 algorithm it uses, and whether its alarms can be trusted before it goes live.
 
 We ask three questions: what can be detected, how reliably, and what an alarm means. The key observation is that a
@@ -147,10 +147,11 @@ $\delta_t:=z_t-z_0$. The matrix $\Pperp:=I-SS^+$ projects onto $\range(S)^\perp$
 \emph{redundancy}. Operating changes move the noise-free signal \emph{within} $\mathcal M=S\X+z_0$; offset drift shifts
 $\mathcal M$, and gain drift deforms it. For equipment, $x_t$ are the external conditions (load, wind, feed), and
 redundancy comes from physical relations among the signals (balances, power curves, duplicate sensors).
-Nothing depends on the sensing principle; only the form of~\eqref{eq:modelnl} is used. For an optical spectrometer,
+
+\emph{Sensing principles:} Nothing depends on the sensing principle; only the form of~\eqref{eq:modelnl} is used. For an optical spectrometer,
 $y$ are absorbances at $m$ wavelengths, $x$ the concentrations of $n$ components and, by Beer--Lambert, $S$ the matrix
 of pure-component spectra, so~\eqref{eq:model} is exact and $r$ is large; lamp decay adds the same absorbance at every
-wavelength, an offset that is invisible whenever a baseline term lies in $\range(S)$. For vibration and acoustic
+wavelength, an offset that is invisible whenever a baseline term lies in $\range(S)$ (Section~\ref{sec:level0}). For vibration and acoustic
 sensors, $y$ are spectral features and $x$ are speed and load; for cameras, $h$ is learned and nonlinear, and lens
 soiling and dark signal act as gain and offset.
 
@@ -404,19 +405,19 @@ separate jobs: the first watches the health of the unit, the second the state of
 
 \emph{Certificate:} For offset drift on sensor $j$, let $\kappa_j:=\|\Pperp e_j\|$. Equation~\eqref{eq:cert} gives a
 certified time $\bar t_j$ for each sensor, computed before deployment from calibration data alone: an offset drift of
-a given speed is flagged within $\bar t_j$, whatever the process does. The ellipsoid of Corollary~\ref{cor:split} works with the smaller margin
-$r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, the residual spread of signal $j$ given all others, because it also
-uses the part along $\mathcal M$; its time, however, holds only for the assumed law of the conditions. For gain loss
+a given speed is flagged within $\bar t_j$, whatever the process does. For gain loss
 by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,\kappa_j$ with $s_j^\top$ the $j$th row of $S$, so gain loss is certified only where the sensor reads well above its zero.
 With correlated noise, all statements hold after whitening. In the running example, $\kappa_1=0.62$ and $\kappa_2=0.78$;
 with $\nu=0.05$ and $\alpha=0.5$ ($\lambda^\ast=3.84$), an offset of speed $v$ is certified within $3.1\,\sigma/v$ on sensor~1
 and $2.5\,\sigma/v$ on sensor~2, whatever the concentration does. No detector with the same guarantee can be faster than
-$2.6\,\sigma/v$ and $2.1\,\sigma/v$, so for $r=1$ the price of not knowing the direction is 19\%.
+$2.6\,\sigma/v$ and $2.1\,\sigma/v$, so for $r=1$ the price of not knowing the direction is 19\%. The ellipsoid of Corollary~\ref{cor:split} works with the
+smaller margin $r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, the residual spread of signal $j$ given all others,
+because it also uses the part along $\mathcal M$; its time, however, holds only for the assumed law of the conditions.
 
 \emph{Feedback:} A controller moves $x_t$, not the offset. If other sensors also measure the controlled variable, the
 loop only moves the displacement onto them, and~\eqref{eq:cert} still holds. If only the drifting transmitter measures
 it, the loop turns the offset into a real change of that variable, $\delta\in\range(S)$, and the drift becomes Level~0
-(Corollary~\ref{cor:baseline}). In closed-loop calibration data that direction does not move, so a certificate fitted
+(Corollary~\ref{cor:baseline}). In closed-loop calibration data the controlled variable does not move, so a certificate fitted
 on these data is wrong there. Under gain loss, the loop raises $|s_j^\top x|$ and with it $\|c_t\|$. Feedback thus
 hides degradation from the drifting signal itself (Section~\ref{sec:validation}).
 
@@ -602,7 +603,9 @@ the regions compare at equal false-alarm rates.
 \emph{Nuisance alarms:} Without injected degradation, every detector stays below its
 nominal false-alarm rate, but on five days with reference CO about twice the usual concentration (an E2 shift),
 single-device robust covariance alarms on 13.8\% of samples, against 0.5\% otherwise; network detectors halve this,
-because extreme episodes leave the linear subspace. \emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}):
+because extreme episodes leave the linear subspace.
+
+\emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}):
 single-device robust covariance stays at 0.00, whereas network detectors respond, because the loss of one device is
 heterogeneous within the network. Even so, no detector exceeds 0.63: gain loss shows only in proportion to the
 reading (Section~\ref{sec:reliable}), so it is invisible while the concentration is low. \emph{Initial dip:} in the first two weeks of gain loss, all four single-device
