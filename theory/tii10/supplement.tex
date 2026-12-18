@@ -115,10 +115,10 @@ The proof of Theorem~\ref{M-thm:reliable} is given in full in the main text.
 
 
 \begin{proof}[Proof of Proposition~\ref{M-prop:seq}]
-\emph{Idea:} the CUSUM dominates the running sum since the onset, and that sum is Gaussian with a quadratically growing
+\emph{Idea:} the cumulative-sum (CUSUM) statistic dominates the running sum since the onset, and that sum is Gaussian with a quadratically growing
 mean. (i) is Theorem~\ref{M-thm:reliable}(i): the healthy residual sequence has a law that does not involve the
 conditions. (ii) Since $\max(0,\cdot)\ge\cdot$ and $L_{t_0}\ge0$, $L_{t_0+t}\ge\sum_{s=1}^t(g_{t_0+s}-k)$. Given the
-conditions, $g_{t_0+s}=as+\xi_s$ with $\xi_s=u_\perp^\top\Pperp\varepsilon_{t_0+s}/\sigma$ i.i.d.\ $\mathcal N(0,1)$,
+conditions, $g_{t_0+s}=as+\xi_s$ with $\xi_s=u_\perp^\top\Pperp\varepsilon_{t_0+s}/\sigma$ independent and identically distributed (i.i.d.) $\mathcal N(0,1)$,
 because $u_\perp^\top\Pperp\delta_{t_0+s}=sv\kappa(u)$. The sum is $\mathcal N(a\,t(t+1)/2-kt,\,t)$, so the CUSUM alarms
 within $t$ samples with probability at least $\Phi\big((a\,t(t+1)/2-kt-H)/\sqrt t\big)$. For any zero-mean Gaussian
 sequence $(\xi_s)$ the sum is Gaussian with mean $a\,t(t+1)/2-kt$, so it exceeds $H$ with probability at least $1/2$
@@ -157,7 +157,7 @@ Shrinking a bell-shaped cloud towards its centre can only move probability into 
 that becomes less responsive produces data that look, if anything, more normal.
 
 \begin{proposition}[Cancellation]\label{prop:cancel}
-The mean is preserved iff $\delta_t=-\Delta S_t\mu_x$. For a single-variable sensor $i$ under the drift law
+The mean is preserved if and only if (iff) $\delta_t=-\Delta S_t\mu_x$. For a single-variable sensor $i$ under the drift law
 $S_t=S\odot D^{t/T}$, $z_t=z_0+d\,t/T$, this is, to first order in $t/T$, the line $d_i=-s_i\mu_x\ln D_i$; on it the mean
 shift is $\tfrac12s_i\mu_x(\ln D_i)^2(t/T)^2+O((t/T)^3)$.
 \end{proposition}
@@ -185,7 +185,7 @@ $P_s(A^c)$ at false-alarm rate $\nu$; by rotational invariance the ellipsoid's a
 
 \emph{Residual metric:} In the linear model, $\Pperp(y-\mu)\sim\mathcal N(\Pperp d\,t/T,\sigma^2\Pperp)$, so the ball
 $\|\Pperp(y-\mu)\|^2\le\sigma^2\chi^2_{r,1-\nu}$ is the maximin residual region. Autoscaling divides each signal by its
-total standard deviation $\varsigma_i$ before fitting PCA or an autoencoder. A drift $\delta$ on channel $i$ then
+total standard deviation $\varsigma_i$ before fitting principal component analysis (PCA) or an autoencoder. A drift $\delta$ on channel $i$ then
 enters the residual as $\delta/\varsigma_i$, whereas the threshold is set by the scaled noise $\sigma/\varsigma_j$ of the
 low-variance channels, so the speed-up shrinks by a factor of the order of $\varsigma_i/\min_j\varsigma_j$. Weighting each residual by its own calibration
 standard deviation, as a maximum per-sensor residual does, restores the noise metric~\cite{vandenberg2006}.
@@ -320,9 +320,9 @@ what the conditions can do. Guarantees for learned representations are therefore
 $S=\begin{psmallmatrix}0.5&0&0\\0&-0.4&0\\0&-0.5&-0.5\end{psmallmatrix}$ (sensor 3 is cross-sensitive), and the
 conditions are Gaussian with means $(263,10.9,22.1)$, standard deviations $(237,7.5,11.5)$ and correlation $0.3$ between
 variables 2 and 3; $\sigma=2$, $\nu=0.05$ and $N=3000$ reference samples. Learned detectors are fitted on standardised
-signals. P5 adds a second co-located device whose gains are perturbed by up to $\pm20\%$ ($m=6$), PCA-SPE on raw and
+signals. P5 adds a second co-located device whose gains are perturbed by up to $\pm20\%$ ($m=6$), PCA with the squared prediction error (PCA-SPE) on raw and
 autoscaled signals, and a tanh autoencoder (32--3--32, threshold on held-out calibration data) with plain and
-residual-weighted reconstruction error. P6 uses AR(1) operating conditions with coefficient 0.97. P7 uses two
+residual-weighted reconstruction error. P6 uses first-order autoregressive (AR(1)) operating conditions with coefficient 0.97. P7 uses two
 log-normal variables (coefficients of variation 0.8 and 0.6); the condition law is uniform over 3000 draws, which makes
 $p_0$ and $\Cov(\eta\mid y)$ exact. P8 uses $m=10$, $n=3$, process variances $(400,100,25)\sigma^2$, $N=1000$ or $300$
 calibration samples, a held-out threshold, and an operating shift of ten calibration standard deviations along the
@@ -338,11 +338,11 @@ to $0.1$ noise standard deviations per sample (2000 runs each).
 Prediction & Theory & Simulation\\\midrule
 P1 dip, Gaussian (Thm.~\ref{M-thm:dip}) & $\FAR(0.01)=0.0471$ & $0.0474$; all 4 dip\\\rowrule
 P2 cancellation (Prop.~\ref{prop:cancel}) & $\FAR\le\nu$ on line & $\le0.049$\\\rowrule
-P3 detection-time law (Thm.~\ref{M-thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust cov.), $1.21$ (isolation forest)\\\rowrule
+P3 detection-time law (Thm.~\ref{M-thm:reach}) & $t^\ast=\sqrt{\lambda^\ast}T/\|d\|_{\Sigma^{-1}}$ & ratio $0.996$ (robust covariance), $1.21$ (isolation forest)\\\rowrule
 P4 box calibration & no alarms on exact box & 93--100\% flagged at the corners\\\rowrule
 P5 redundancy (Cor.~\ref{M-cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35; Fig.~\ref{fig:synth}\\\rowrule
 P6 noise floor \eqref{eq:floor} & $\tau_{\rm int}\approx6.5$ & within 4\%; i.i.d.\ formula $2.6\times$ low\\\rowrule
-P7 dip, log-normal (Thm.~\ref{M-thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite diff.)\\\rowrule
+P7 dip, log-normal (Thm.~\ref{M-thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$ (finite differences)\\\rowrule
 P8 estimated $\widehat\Pperp$ (Prop.~\ref{prop:estimated}) & false-alarm rate 0.080 / 0.170 ($N=1000$ / 300) & 0.082 / 0.173\\\rowrule
 P9 noise, fault types (Thm.~\ref{M-thm:reliable}, Prop.~\ref{prop:hetero}) & AR(1) noise: $\tau_{\rm int}=2.65$; false-alarm rate with condition-dependent noise 0.196 & 2.63; 0.197, and 0.050 whitened; $t_4$ noise: 5\% late\\\rowrule
 P10 finite calibration (Prop.~\ref{prop:finite}) & 95\% quantile of the false-alarm rate 0.062 & 0.062\\\rowrule
@@ -366,8 +366,8 @@ $5.48<\chi^2_{3,0.95}$). The reach law fits robust covariance to within 0.4\%, w
 is a union of boxes rather than an ellipsoid, takes 21\% longer than the ellipsoid's reach (Fig.~\ref{fig:synth}b).
 Second, in P5 (Fig.~\ref{fig:synth}, bottom) with drift on sensor 2, where process spread and noise are comparable, all
 detectors need 1.2--1.4 periods (theory: 1.42 for one device, 1.35 for two), so redundancy gives little speed-up.
-Third, for drift on sensor 1, PCA-SPE needs 0.31 periods on raw signals but 8.5 on autoscaled ones; one-class SVM needs
-9.3 periods and LOF 7.3, and isolation forest saturates at an alarm rate of 18\%. The plain autoencoder needs 7.9
+Third, for drift on sensor 1, PCA-SPE needs 0.31 periods on raw signals but 8.5 on autoscaled ones; one-class support vector machine (SVM) needs
+9.3 periods and the local outlier factor (LOF) 7.3, and isolation forest saturates at an alarm rate of 18\%. The plain autoencoder needs 7.9
 periods; its reconstruction registers 73\% of the drift, close to the 76\% of PCA, so the loss comes from the metric,
 and residual weighting brings it down to 0.50 periods. Fourth, in P4 the learned regions flag at most 0.5\% of the interior
 points but 56--80\% of the points near two faces and 93--100\% of those near three faces of the box (within 5\% of
@@ -380,7 +380,7 @@ Theorem~\ref{M-thm:reliable}(ii) within ensemble error.
 \section{Sensor Network}\label{sec:network}
 %======================================================================
 \emph{Data:} Raw signals of the low-cost air-quality network of~\cite{zimmerman2018}: six devices, each with
-electrochemical CO, NO$_2$ and oxidising-gas (OX) sensors, operated side by side from 30 Oct.\ 2016 to 8 Jan.\ 2017
+electrochemical carbon monoxide (CO), nitrogen dioxide (NO$_2$) and oxidising-gas (OX) sensors, operated side by side from 30 Oct.\ 2016 to 8 Jan.\ 2017
 (15-min samples, 5279 complete samples). The median correlation between devices is 0.97 for CO and OX and 0.91 for
 NO$_2$; three principal components explain 96.8\% of the variance of the 18 channels. The first 21 days serve for
 calibration (fitting on two thirds, thresholds at $\nu=0.05$ on the remaining third); the remaining 47 days, with five
@@ -400,12 +400,12 @@ linear subspace.
  & \multicolumn{2}{c}{Held-out threshold} & \multicolumn{2}{c}{Matched FA}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Detector & FA & CO / NO$_2$ / gain & FA & CO / NO$_2$ / gain\\\midrule
-Device: robust cov. & .021 & .00 / .00 / .00 & .05 & .89 / .06 / .00\\
-Device: isol.\ forest & .010 & .00 / .00 / .00 & .05 & .07 / .40 / .00\\
+Device: robust covariance & .021 & .00 / .00 / .00 & .05 & .89 / .06 / .00\\
+Device: isolation forest & .010 & .00 / .00 / .00 & .05 & .07 / .40 / .00\\
 Device: one-class SVM & .005 & .81 / .06 / .00 & .05 & .97 / .77 / .08\\
 Device: LOF & .013 & .94 / .27 / .00 & .05 & .97 / .59 / .02\\\midrule
-Network: robust cov. & .024 & 1.00 / .01 / .02 & .05 & 1.00 / .04 / .06\\
-Network: isol.\ forest & .010 & .00 / .00 / .00 & .05 & .04 / .06 / .03\\
+Network: robust covariance & .024 & 1.00 / .01 / .02 & .05 & 1.00 / .04 / .06\\
+Network: isolation forest & .010 & .00 / .00 / .00 & .05 & .04 / .06 / .03\\
 Network: one-class SVM & .005 & .00 / .00 / .00 & .05 & .59 / .39 / .19\\
 Network: LOF & .012 & .00 / .00 / .00 & .05 & .70 / .27 / .08\\
 Network: autoencoder & .008 & .01 / .01 / .01 & .05 & 1.00 / .96 / .38\\
@@ -488,7 +488,7 @@ instead of 1.8--4.3\,h for each pressure alone. On the most redundant sensors, t
 the plain one 18\,h: unlike in the sensor network, the residual metric matters here.
 
 \emph{Wind turbines:} Wind Farm A of the CARE benchmark~\cite{guck2024} has 22 datasets of about one year of 10-min
-SCADA averages from five onshore turbines. We monitor 42 signals in normal production, with physical redundancy from
+supervisory control and data acquisition (SCADA) averages from five onshore turbines. We monitor 42 signals in normal production, with physical redundancy from
 three-phase currents and voltages, winding, inverter and transformer temperatures, and generator and rotor speed
 ($r_j=0.002$--$0.65$). On the 11 normal datasets, models are fitted on three of every six weeks, thresholds are set on
 the fourth, and offset ramps of $0.05$ standard deviations per day are injected in the remaining weeks, so that the

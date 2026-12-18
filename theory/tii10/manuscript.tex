@@ -76,7 +76,7 @@ Anomaly detection, fault detection, industrial monitoring, sensor drift, statist
 through sensors that measure its operating conditions and its response. Both can degrade: the equipment wears, fouls
 or loses efficiency, and the sensors drift, losing sensitivity or shifting their zero. When faults are rare and
 unlabelled, the standard tool is unsupervised anomaly detection: a model of normal behaviour is fitted on a reference
-period, and unusual samples are flagged. Process monitoring uses principal component models with Hotelling's $T^2$
+period, and unusual samples are flagged. Process monitoring uses principal component analysis (PCA) with Hotelling's $T^2$
 and the squared prediction error (SPE, $Q$)~\cite{jackson1979,macgregor1995,qin2003}. Machine-learning practice uses
 robust covariance~\cite{rousseeuw1999}, one-class support vector machines (SVMs)~\cite{scholkopf2001}, the local
 outlier factor (LOF)~\cite{breunig2000}, isolation forests~\cite{liu2008} and autoencoders~\cite{pang2021}.
@@ -135,9 +135,9 @@ attributed. Proofs, extensions and further experiments are in the \supp.
 \emph{Measurement model:} Latent operating conditions $x_t\in\X\subseteq\R^n$ generate signals $y_t\in\R^m$ through
 a health-dependent map,
 \begin{equation}\label{eq:modelnl}
-  y_t=h_{\theta_t}(x_t)+\varepsilon_t,\qquad \varepsilon_t\overset{\text{iid}}{\sim}\mathcal N(0,\sigma^2I_m),
+  y_t=h_{\theta_t}(x_t)+\varepsilon_t,\qquad \varepsilon_t\sim\mathcal N(0,\sigma^2I_m),
 \end{equation}
-with health state $\theta_t$ of the monitored unit (equipment, sensors or both), reference map $h:=h_{\theta_0}$ and
+with noise that is independent and identically distributed (i.i.d.) over time, health state $\theta_t$ of the monitored unit (equipment, sensors or both), reference map $h:=h_{\theta_0}$ and
 $h_t:=h_{\theta_t}$. Degradation changes the response, not the conditions. The set $\X$ is the \emph{operating
 envelope} (non-negative flows, rated load ranges) and $\mathcal M:=h(\X)$ the \emph{calibration manifold}. The explicit
 results use the linear (or linearised) model
@@ -197,7 +197,7 @@ $r_s$, $r_q$ & checks only a sensor fault can break; directions in which the equ
 stationary but dependent over time (E1, batches, weather), or shifting (E2, new grade, season). Prior knowledge is a
 class $\Pclass$ of admissible laws: any law ($\Pclass_{\rm all}$), laws supported in $\X$ ($\Pclass_\X$), or stationary
 ones ($\Pclass_{\rm stat}$). A \emph{pointwise detector} is an acceptance region $A\subset\R^m$; $y_t$ raises an alarm
-iff $y_t\notin A$. With $Q_t:=\Law(y_t)$, its false-alarm rate is $\nu=Q_0(A^c)$ and its alarm rate
+if and only if (iff) $y_t\notin A$. With $Q_t:=\Law(y_t)$, its false-alarm rate is $\nu=Q_0(A^c)$ and its alarm rate
 $\FAR(t):=Q_t(A^c)$. A \emph{general detector} is any function of the history. Robust covariance returns an ellipsoid,
 one-class SVM and LOF return level sets of kernel and nearest-neighbour densities, isolation forest a union of
 axis-aligned boxes, an autoencoder a tube around its learned manifold, and PCA with $T^2$ and $Q$ limits a slab around
@@ -232,7 +232,7 @@ If healthy equipment under some other plausible conditions would produce the sam
 degradation from that change of conditions (Fig.~\ref{fig:intuition}a).
 \begin{theorem}[Indistinguishability]\label{thm:level0nl}
 Under A1--A3, degradation $(h_s)_{s\le t}$ is Level~0 with respect to $\Pclass$ iff (a) $h_s(x_s)\in h(\mathcal D)$
-a.s.\ for all $s\le t$ (\emph{manifold condition}), and (b) the law of the \emph{induced conditions}
+almost surely (a.s.) for all $s\le t$ (\emph{manifold condition}), and (b) the law of the \emph{induced conditions}
 $x'_s:=h^{-1}(h_s(x_s))$ belongs to $\Pclass$ (\emph{admissibility}). Then the degraded scenario and the healthy one
 with conditions $(x'_s)$ give pathwise identical signals, so every general detector behaves identically in both.
 \end{theorem}
@@ -334,7 +334,7 @@ components of $SS^+d$ and the eigenvalues of $S\Sigma_xS^\top$.
 \end{corollary}
 Across $\mathcal M$ the healthy cloud is only as wide as the noise, along it as wide as the process variation. Drift
 that leaves the manifold is therefore measured against sensor noise, and drift along it against process variability.
-The speed-up is $\sqrt{\gamma_k+\sigma^2}/\sigma$, about 60 for a CO sensor with 120\,nA process spread and 2\,nA noise.
+The speed-up is $\sqrt{\gamma_k+\sigma^2}/\sigma$, about 60 for a carbon monoxide (CO) sensor with 120\,nA process spread and 2\,nA noise.
 Since $\lambda^\ast(m,\nu,\alpha)=(z_{1-\nu}-z_{1-\alpha})\sqrt{2m}+O(1)$, the time to detect drift on one sensor grows
 as $m^{1/4}$ when signals are added (dilution): each added signal brings its own noise into the test, whereas the drift
 sits on one signal, so a statistic of the whole vector averages the evidence away.
@@ -594,7 +594,7 @@ with $N=1000$ (P8).
 Prediction & Theory & Simulation\\\midrule
 P1 dip, Gaussian & $\FAR(0.01)=0.0471$ & 0.0474; all 4 dip\\\rowrule
 P2 cancellation & $\FAR\le\nu$ & $\le0.049$\\\rowrule
-P3 detection time (Thm.~\ref{thm:reach}) & reach law & ratio 0.996 (robust cov.)\\\rowrule
+P3 detection time (Thm.~\ref{thm:reach}) & reach law & ratio 0.996 (robust covariance)\\\rowrule
 P5 redundancy (Cor.~\ref{cor:split}) & 14.2 vs.\ 0.36 periods & 14.1 vs.\ 0.35\\\rowrule
 P6 alarm-rate noise floor & $\tau_{\rm int}\approx6.5$ & within 4\%\\\rowrule
 P7 dip, log-normal (Thm.~\ref{thm:dip}) & slope $-0.182$ & $-0.181$, $-0.183$\\\rowrule
@@ -606,7 +606,7 @@ P11 CUSUM (Prop.~\ref{prop:seq}) & median $\le$ bound & at all 7 speeds\\\bottom
 \raggedright\footnotesize FA: false-alarm rate. P4 (box calibration) is in the \supp.
 \end{table}
 
-\emph{Sensor network:} Six devices with electrochemical CO, NO$_2$ and oxidising-gas sensors were operated side by side
+\emph{Sensor network:} Six devices with electrochemical CO, nitrogen dioxide (NO$_2$) and oxidising-gas sensors were operated side by side
 for ten weeks~\cite{zimmerman2018} ($m=18$, $n=3$; 21 calibration days, 47 test days). Identical devices see the same
 air, so any disagreement is degradation. We degraded each device in turn by an offset drift of 0.25 calibration standard
 deviations per week on CO or NO$_2$, or by a uniform gain loss of 5\% per week, and report the median alarm rate in
@@ -638,10 +638,10 @@ largely common to all devices, and went undetected, as Corollary~\ref{cor:baseli
  & \multicolumn{2}{c}{Held-out threshold} & \multicolumn{2}{c}{Matched FA}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Detector & FA & CO / NO$_2$ / gain & FA & CO / NO$_2$ / gain\\\midrule
-Device: robust cov. & .021 & .00 / .00 / .00 & .05 & .89 / .06 / .00\\
+Device: robust covariance & .021 & .00 / .00 / .00 & .05 & .89 / .06 / .00\\
 Device: LOF & .013 & .94 / .27 / .00 & .05 & .97 / .59 / .02\\\midrule
-Network: robust cov. & .024 & 1.00 / .01 / .02 & .05 & 1.00 / .04 / .06\\
-Network: isol.\ forest & .010 & .00 / .00 / .00 & .05 & .04 / .06 / .03\\
+Network: robust covariance & .024 & 1.00 / .01 / .02 & .05 & 1.00 / .04 / .06\\
+Network: isolation forest & .010 & .00 / .00 / .00 & .05 & .04 / .06 / .03\\
 Network: one-class SVM & .005 & .00 / .00 / .00 & .05 & .59 / .39 / .19\\
 Network: LOF & .012 & .00 / .00 / .00 & .05 & .70 / .27 / .08\\
 Network: autoencoder & .008 & .01 / .01 / .01 & .05 & 1.00 / .96 / .38\\
