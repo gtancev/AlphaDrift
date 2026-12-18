@@ -147,6 +147,12 @@ $\delta_t:=z_t-z_0$. The matrix $\Pperp:=I-SS^+$ projects onto $\range(S)^\perp$
 \emph{redundancy}. Operating changes move the noise-free signal \emph{within} $\mathcal M=S\X+z_0$; offset drift shifts
 $\mathcal M$, and gain drift deforms it. For equipment, $x_t$ are the external conditions (load, wind, feed), and
 redundancy comes from physical relations among the signals (balances, power curves, duplicate sensors).
+Nothing depends on the sensing principle; only the form of~\eqref{eq:modelnl} is used. For an optical spectrometer,
+$y$ are absorbances at $m$ wavelengths, $x$ the concentrations of $n$ components and, by Beer--Lambert, $S$ the matrix
+of pure-component spectra, so~\eqref{eq:model} is exact and $r$ is large; lamp decay adds the same absorbance at every
+wavelength, an offset that is invisible whenever a baseline term lies in $\range(S)$. For vibration and acoustic
+sensors, $y$ are spectral features and $x$ are speed and load; for cameras, $h$ is learned and nonlinear, and lens
+soiling and dark signal act as gain and offset.
 
 \emph{Running example (Fig.~\ref{fig:intuition}):} Two sensors read one gas concentration $x\in[0,1]$ with
 $S=(1,0.8)^\top$, so $r=1$. Healthy signals lie, up to noise, on a line segment. $\Pperp$ keeps the part across the line,
@@ -260,7 +266,10 @@ a sensor must be checked where the true value is known, such as in clean air or 
 break Level~0: redundancy combined with \emph{heterogeneous} degradation, an envelope constraint that the induced
 conditions violate, and a dynamic prior such as $\Pclass_{\rm stat}$, which is only as reliable as the stationarity of
 the process. Adaptive monitors that follow the process necessarily absorb Level~0 degradation.
-Table~\ref{tab:levels} summarises the levels by degradation type, including Level~1 and~2 of Section~\ref{sec:level2}.
+Table~\ref{tab:levels} summarises the levels by degradation type, including Levels~1 and~2 of
+Section~\ref{sec:level2}. Read by column, it shows that redundancy helps against only two kinds of degradation,
+heterogeneous gain drift and offset drift off $\range(S)$; against the others, only the envelope or a reference check
+helps.
 
 \begin{table}[t]\centering\footnotesize
 \caption{Detectability by Degradation Type (Envelope Prior $\Pclass_\X$)}\label{tab:levels}
@@ -329,8 +338,8 @@ as $m^{1/4}$ when signals are added (dilution).
 \emph{What sets the reach:} the speed-up requires a region that is thin across $\mathcal M$, as an ellipsoid or a $Q$
 limit is. Kernel and nearest-neighbour level sets are no thinner than their bandwidth, axis-aligned boxes approximate an
 oblique manifold poorly, and an autoencoder's tube is as thick as its reconstruction threshold. Residuals must be
-scaled by the noise of each signal: autoscaling by the total standard deviation $s_i$ of each signal
-shrinks the speed-up by up to $s_i/\min_js_j$ for a sensor with large process variation. Bounded scores are worse still:
+scaled by the noise of each signal: autoscaling by the total standard deviation of each signal shrinks the speed-up,
+for a sensor with large process variation by up to the ratio of its standard deviation to the smallest one. Bounded scores are worse still:
 \begin{proposition}[Saturation of isolation forests]\label{prop:saturation}
 If every split threshold on coordinate $j$ lies within the training range of its node, the anomaly score does not depend
 on $y_j$ beyond the training maximum $M_j$. Under $\delta_t=vt\,e_j$ the alarm rate converges to a limit
@@ -395,8 +404,10 @@ separate jobs: the first watches the health of the unit, the second the state of
 
 \emph{Certificate:} For offset drift on sensor $j$, let $\kappa_j:=\|\Pperp e_j\|$. Equation~\eqref{eq:cert} gives a
 certified time $\bar t_j$ for each sensor, computed before deployment from calibration data alone: an offset drift of
-a given speed is flagged within $\bar t_j$, whatever the process does. For gain loss by a factor $g_t$ on sensor $j$,
-$\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,\kappa_j$, so gain loss is certified only where the sensor reads well above its zero.
+a given speed is flagged within $\bar t_j$, whatever the process does. The ellipsoid of Corollary~\ref{cor:split} works with the smaller margin
+$r_j:=(\Sigma^{-1})_{jj}^{-1/2}\le\sigma/\kappa_j$, the residual spread of signal $j$ given all others, because it also
+uses the part along $\mathcal M$; its time, however, holds only for the assumed law of the conditions. For gain loss
+by a factor $g_t$ on sensor $j$, $\|c_t(x)\|=|1-g_t|\,|s_j^\top x|\,\kappa_j$ with $s_j^\top$ the $j$th row of $S$, so gain loss is certified only where the sensor reads well above its zero.
 With correlated noise, all statements hold after whitening. In the running example, $\kappa_1=0.62$ and $\kappa_2=0.78$;
 with $\nu=0.05$ and $\alpha=0.5$ ($\lambda^\ast=3.84$), an offset of speed $v$ is certified within $3.1\,\sigma/v$ on sensor~1
 and $2.5\,\sigma/v$ on sensor~2, whatever the concentration does. No detector with the same guarantee can be faster than
@@ -405,7 +416,9 @@ $2.6\,\sigma/v$ and $2.1\,\sigma/v$, so for $r=1$ the price of not knowing the d
 \emph{Feedback:} A controller moves $x_t$, not the offset. If other sensors also measure the controlled variable, the
 loop only moves the displacement onto them, and~\eqref{eq:cert} still holds. If only the drifting transmitter measures
 it, the loop turns the offset into a real change of that variable, $\delta\in\range(S)$, and the drift becomes Level~0
-(Corollary~\ref{cor:baseline}).
+(Corollary~\ref{cor:baseline}). In closed-loop calibration data that direction does not move, so a certificate fitted
+on these data is wrong there. Under gain loss, the loop raises $|s_j^\top x|$ and with it $\|c_t\|$. Feedback thus
+hides degradation from the drifting signal itself (Section~\ref{sec:validation}).
 
 \emph{Sequential tests:} Part (iii) covers pointwise detectors only. Sequential tests~\cite{page1954} accumulate
 evidence and detect slow drift earlier; they inherit part (i), and their delay can be certified as well.
@@ -435,7 +448,9 @@ test by the noise at the current, logged operating point restores it. A curved r
 linearising $h$ at the fitted operating point; this guarantee holds only inside the calibrated range. For learned
 models, Level~0 and the held-out false-alarm rate carry over, but independence from the law of the conditions holds
 only as far as the calibration data cover the operating range. Table~\ref{tab:validity} collects when the guarantees
-are exact, approximate or lost, and Algorithm~\ref{alg:certify} turns the results into a procedure.
+are exact, approximate or lost. Departures of the noise cost at most exactness; only operation outside the calibrated
+range breaks the guarantees, and only a check on time-ordered data reveals it. Algorithm~\ref{alg:certify} turns the
+results into a procedure.
 
 \begin{table}[t]\centering\footnotesize
 \caption{When the Guarantees of Theorem~\ref{thm:reliable} Hold}\label{tab:validity}
@@ -548,7 +563,11 @@ model is fitted on an earlier part of the healthy data, and its threshold is the
 held-out part. Details, robustness checks and further results are in the \supp.
 
 \emph{Synthetic:} Eleven predictions were tested in simulation, where the truth is known (Table~\ref{tab:valid}).
-Wherever their hypotheses hold, they match within simulation error; Fig.~\ref{fig:monitor}a shows the initial dip.
+Wherever their hypotheses hold, they match within simulation error. Fig.~\ref{fig:monitor}a shows the initial dip:
+as gain loss starts, every detector raises fewer alarms, the ideal level set at the slope of Theorem~\ref{thm:dip},
+and none of them returns to its false-alarm rate. Redundancy shortens detection by a factor of about 40 (P5),
+whitening restores the false-alarm rate under condition-dependent noise (P9), and the finite-calibration and CUSUM
+bounds hold (P10, P11).
 Two rows are warnings: windowed alarm rates fluctuate 2.6 times more than independent samples suggest (P6), and a
 shift of ten calibration standard deviations, near the trusted range $\sqrt{N/r}$, raises the false-alarm rate to 0.08
 with $N=1000$ (P8).
@@ -577,14 +596,16 @@ P11 CUSUM (Prop.~\ref{prop:seq}) & median $\le$ bound & at all 7 speeds\\\bottom
 for ten weeks~\cite{zimmerman2018} ($m=18$, $n=3$; 21 calibration days, 47 test days). Identical devices see the same
 air, so any disagreement is degradation. We degraded each device in turn by an offset drift of 0.25 calibration standard
 deviations per week on CO or NO$_2$, or by a uniform gain loss of 5\% per week, and report the median alarm rate in
-week 6 (Table~\ref{tab:caseB}).
+week 6 (Table~\ref{tab:caseB}). Its left half shows what a deployed detector does, its right half how the shapes of
+the regions compare at equal false-alarm rates.
 
-\emph{Nuisance alarms:} without injected degradation, every detector stays below its
+\emph{Nuisance alarms:} Without injected degradation, every detector stays below its
 nominal false-alarm rate, but on five days with reference CO about twice the usual concentration (an E2 shift),
 single-device robust covariance alarms on 13.8\% of samples, against 0.5\% otherwise; network detectors halve this,
 because extreme episodes leave the linear subspace. \emph{A device hardly sees its own gain loss} (Corollary~\ref{cor:separable}):
 single-device robust covariance stays at 0.00, whereas network detectors respond, because the loss of one device is
-heterogeneous within the network. \emph{Initial dip:} in the first two weeks of gain loss, all four single-device
+heterogeneous within the network. Even so, no detector exceeds 0.63: gain loss shows only in proportion to the
+reading (Section~\ref{sec:reliable}), so it is invisible while the concentration is low. \emph{Initial dip:} in the first two weeks of gain loss, all four single-device
 detectors raise fewer alarms than without degradation, in 24 of 24 cases. \emph{Thick regions:} at matched false-alarm
 rates the residual detectors reach 0.95--1.0 on the offsets, against 0.27--0.70 for network one-class SVM and LOF, and
 network isolation forest barely leaves its false-alarm rate (Proposition~\ref{prop:saturation}). \emph{Threshold
@@ -631,7 +652,7 @@ plant~\cite{downs1993} (22 variables at 3-min sampling; 150 training, 100 thresh
 of the CARE benchmark~\cite{guck2024}, a normal-behaviour setting for supervisory control and data acquisition (SCADA)
 signals~\cite{chesterman2023} (42 signals, 11 normal datasets of about one year of 10-min averages). An offset ramp
 (0.1 standard deviations per hour on the plant, 0.05 per day on the turbines) or a gain loss is injected on one signal
-at a time. The prediction for the ellipsoid uses the standardised residual spread $r_j$ of signal $j$ given all others;
+at a time. The prediction for the ellipsoid uses the margin $r_j$ of Section~\ref{sec:reliable}, on standardised signals;
 a small $r_j$ means a highly redundant signal. On the plant, observed over predicted times are 0.88--1.02 for offsets and
 0.92--1.17 for gain loss. Fig.~\ref{fig:monitor}b carries the main message: for robust covariance and the residual
 detectors, the more redundant the signal, the earlier the detection, whereas one-class SVM and LOF need 27--34\,h whatever
