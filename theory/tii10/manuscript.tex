@@ -49,20 +49,20 @@
 \maketitle
 
 \begin{abstract}
-Alarms of unsupervised monitors on industrial equipment are useful only if they mean that something has degraded, not
-that operating conditions changed. We ask, independently of the algorithm, which degradation can be detected, how
-reliably, and what an alarm means. The answers rest on one distinction: a change of operating conditions moves the
-signals only in ways that the healthy system allows, whereas degradation can also move them in ways it does not.
-First, some degradation cannot be detected by any method, because a plausible change of conditions would produce the
-same data, as when all sensors of a quantity lose the same share of sensitivity. Second, a test on the part of the
-signals that the conditions cannot explain, the residual, keeps its false-alarm rate whatever the process does. Its
-detection time is certified per sensor before deployment, from calibration data alone, and no detector with the same
-guarantee is much faster; a cumulative-sum version detects slow drift earlier, with a certified delay. Third,
-splitting the residual further shows whether an alarm points to a sensor or to the equipment, and when this cannot be
-decided. Simulations, a gas-sensor network, the Tennessee Eastman process in open and closed loop, and wind turbines
-confirm the predictions: observed detection times are typically 0.9--1.2 times the certified ones. The results reduce
-to three steps for practice: certify each sensor before deployment, accumulate evidence on the residual, and check
-the realised false-alarm rate on time-ordered data.
+Alarms of unsupervised monitors on industrial equipment are useful only if they mean something has degraded, not
+that operating conditions changed. We ask three questions independent of the algorithm: which degradation can
+be detected, how reliably, and what an alarm means. The answers rest on one distinction: a change of operating
+conditions moves the signals only in ways the healthy system allows, whereas degradation can also move them in
+ways it does not. First, some degradation cannot be detected by any method, because a plausible change of conditions
+would produce the same data, as when all sensors of a quantity lose the same share of sensitivity. Second, a test on
+the residual, the part of the signals the conditions cannot explain, keeps its false-alarm rate whatever the
+process does. Before deployment, its detection time can be certified per sensor from calibration data alone, and
+no detector with the same guarantee is much faster. A cumulative-sum version detects slow drift earlier, with a
+certified delay. Third, splitting the residual further shows whether an alarm points to a sensor or to the equipment,
+and when this cannot be decided. The predictions are confirmed in simulations and three case studies: a gas-sensor network, the
+Tennessee Eastman process in open and closed loop, and wind turbines. Observed detection times are typically 0.9--1.2
+times the certified ones. In practice, the results reduce to three steps: certify each sensor before deployment,
+accumulate evidence on the residual, and check the realised false-alarm rate on time-ordered data.
 \end{abstract}
 
 \begin{IEEEkeywords}
