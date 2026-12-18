@@ -686,6 +686,29 @@ alarms on 46\% of healthy samples. Curvature is curable, extrapolation is not. R
 calibration samples keeps observed over certified times at 0.79--0.96 for $N=200$ and 0.89--1.03 for $N=10^4$, and the
 realised false-alarm rate varies as the Beta law predicts.
 
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Design Rules: Statement, Results and Assumptions It Rests On, and Experiments That Tested It}\label{tab:trace}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright}p{0.43\textwidth}>{\raggedright}p{0.17\textwidth}>{\raggedright}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Rule & Statement & Results & Assumptions & Tested in\\\midrule
+R1 & Do not expect a unit to reveal its own gain loss; budget redundancy, physical relations or reference checks & Thm.~\ref{thm:level0nl}, Cor.~\ref{cor:separable} & A1--A3, A4 ($\Pclass_\X$) & sensor network\\\rowrule
+R2 & Monitor the residual space: drift off the manifold is measured against noise, whatever the process does & Cor.~\ref{cor:split}, Thm.~\ref{thm:reliable} & A1 (linear), A2, A3 & P5, network, plant\\\rowrule
+R3 & Match the statistic to the sparsity of drift: per-sensor statistics for single faults, global ones for fleet ageing & Thm.~\ref{thm:reliable}(iii), dilution & A1, A3, A5 & Table~\ref{tab:caseB}\\\rowrule
+R4 & Do not apply flexible density estimators to raw redundant signals; isolation forests saturate & Thm.~\ref{thm:reach}, Prop.~\ref{prop:saturation} & A4 (E0), A5 & P3, P5, network, plant\\\rowrule
+R5 & Treat a falling alarm rate as a possible sign of degradation & Thm.~\ref{thm:dip} & A1--A3, A4 (E0), A5 & P1, P7, network\\\rowrule
+R6 & Add a distributional test: contraction and cancellation change only second moments & Level~1 (\supp) & A1, A3, A4, A5 & P2\\\rowrule
+R7 & Make alarm-rate windows long compared with process memory; compare detectors at matched realised false-alarm rates & noise floor (\supp) & A4 (E1), A5 & P6, network\\\rowrule
+R8 & Cover the envelope faces and seasons in the reference period; use a local or nonlinear residual inside the range & Cor.~\ref{cor:baseline} & A1, A2, A4, A6 & turbines\\\rowrule
+R9 & Scale residuals by their noise, not by the signal variance & Cor.~\ref{cor:split} & A1 (linear), A3 & P5, plant\\\rowrule
+R10 & Certify before deploying: compute $\bar t_j$ per sensor; sensors with $\bar t_j$ beyond the recalibration interval, gain loss near zero and single-transmitter controlled variables need redundancy or reference checks & Thm.~\ref{thm:reliable}, Sec.~\ref{sec:reliable} & A1--A3, A6 & P8--P10, plant, turbines, closed loop\\\rowrule
+R11 & Decide what an alarm is to mean before choosing the signals: sensors need $r_s>0$, equipment needs $r_q>0$ and $r_s>0$ & Prop.~\ref{prop:attrib} & A1 (two-layer), A2, A3 & closed loop\\\rowrule
+R12 & Accumulate evidence on the residual, not on the raw signals & Prop.~\ref{prop:seq} & A1 (linear), A2, A3 & P11, closed loop\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \emph{Closed loop:} To test feedback, attribution and sequential tests, we simulated the revised Tennessee Eastman
 plant~\cite{bathelt2015} under decentralised control~\cite{ricker1996} and ramped an offset of 0.2 standard deviations
 per hour into each sensor in turn (20 runs each). With the drifting reading seen only by the monitor, observed over
@@ -716,29 +739,6 @@ $\mathcal E$.
 %======================================================================
 The rules are consequences of the results, not recommendations from experience alone; Table~\ref{tab:trace} traces each
 to its results, its assumptions and the experiments that tested it. A rule is only as safe as its assumptions.
-
-\begin{table*}[!t]
-\centering\footnotesize
-\caption{Design Rules: Statement, Results and Assumptions It Rests On, and Experiments That Tested It}\label{tab:trace}
-\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l>{\raggedright}p{0.43\textwidth}>{\raggedright}p{0.17\textwidth}>{\raggedright}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
-\toprule
-Rule & Statement & Results & Assumptions & Tested in\\\midrule
-R1 & Do not expect a unit to reveal its own gain loss; budget redundancy, physical relations or reference checks & Thm.~\ref{thm:level0nl}, Cor.~\ref{cor:separable} & A1--A3, A4 ($\Pclass_\X$) & sensor network\\\rowrule
-R2 & Monitor the residual space: drift off the manifold is measured against noise, whatever the process does & Cor.~\ref{cor:split}, Thm.~\ref{thm:reliable} & A1 (linear), A2, A3 & P5, network, plant\\\rowrule
-R3 & Match the statistic to the sparsity of drift: per-sensor statistics for single faults, global ones for fleet ageing & Thm.~\ref{thm:reliable}(iii), dilution & A1, A3, A5 & Table~\ref{tab:caseB}\\\rowrule
-R4 & Do not apply flexible density estimators to raw redundant signals; isolation forests saturate & Thm.~\ref{thm:reach}, Prop.~\ref{prop:saturation} & A4 (E0), A5 & P3, P5, network, plant\\\rowrule
-R5 & Treat a falling alarm rate as a possible sign of degradation & Thm.~\ref{thm:dip} & A1--A3, A4 (E0), A5 & P1, P7, network\\\rowrule
-R6 & Add a distributional test: contraction and cancellation change only second moments & Level~1 (\supp) & A1, A3, A4, A5 & P2\\\rowrule
-R7 & Make alarm-rate windows long compared with process memory; compare detectors at matched realised false-alarm rates & noise floor (\supp) & A4 (E1), A5 & P6, network\\\rowrule
-R8 & Cover the envelope faces and seasons in the reference period; use a local or nonlinear residual inside the range & Cor.~\ref{cor:baseline} & A1, A2, A4, A6 & turbines\\\rowrule
-R9 & Scale residuals by their noise, not by the signal variance & Cor.~\ref{cor:split} & A1 (linear), A3 & P5, plant\\\rowrule
-R10 & Certify before deploying: compute $\bar t_j$ per sensor; sensors with $\bar t_j$ beyond the recalibration interval, gain loss near zero and single-transmitter controlled variables need redundancy or reference checks & Thm.~\ref{thm:reliable}, Sec.~\ref{sec:reliable} & A1--A3, A6 & P8--P10, plant, turbines, closed loop\\\rowrule
-R11 & Decide what an alarm is to mean before choosing the signals: sensors need $r_s>0$, equipment needs $r_q>0$ and $r_s>0$ & Prop.~\ref{prop:attrib} & A1 (two-layer), A2, A3 & closed loop\\\rowrule
-R12 & Accumulate evidence on the residual, not on the raw signals & Prop.~\ref{prop:seq} & A1 (linear), A2, A3 & P11, closed loop\\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 \emph{Deployment checklist:} The guarantees hold only while their assumptions do. Algorithm~\ref{alg:certify} builds
 the threshold and alarm-rate checks into certification; two more remain. Check that calibration covers the envelope
